@@ -168,12 +168,13 @@
      l1-<base>-complete-well-1232x336.png
      l1-<base>-complete-well-1848x444.png
      and the copied l2-<base>-result-well-1232x336.png / 1848x444.png.
-     Pack 2 uses the same names and is not drawn until those files are added here:
-     look, want, give, find, need, mean, tell, call, show, feel, try, leave, own, point.
      know stays out while its art is being revised. */
   var ART = {
     be: 1, have: 1, do: 1, say: 1, go: 1, get: 1, like: 1, think: 1, make: 1,
-    see: 1, take: 1, come: 1, work: 1, use: 1, write: 1, help: 1, ask: 1, meet: 1
+    see: 1, take: 1, come: 1, work: 1, use: 1,
+    look: 1, want: 1, give: 1, find: 1, need: 1,
+    mean: 1, tell: 1, call: 1, show: 1, feel: 1, write: 1, try: 1, leave: 1, own: 1, point: 1,
+    help: 1, ask: 1, meet: 1
   };
 
   /* Measured signboard boxes on the painted maps. Visible board = hit target.
@@ -364,15 +365,16 @@
     if (get.base !== 'get' || get.pp !== 'got') errors.push('get lock');
     if (items[49].pp !== 'read') errors.push('read lock');
     var illustrated = items.filter(function (item) { return item.art; }).map(function (item) { return item.base; });
-    var expectArt = ['be', 'have', 'do', 'say', 'go', 'get', 'like', 'think', 'make', 'see', 'take', 'come', 'work', 'use', 'write', 'help', 'ask', 'meet'];
+    var expectArt = ['be', 'have', 'do', 'say', 'go', 'get', 'like', 'think', 'make', 'see', 'take', 'come', 'work', 'use', 'look', 'want', 'give', 'find', 'need', 'mean', 'tell', 'call', 'show', 'feel', 'write', 'try', 'leave', 'own', 'point', 'help', 'ask', 'meet'];
     if (illustrated.join(',') !== expectArt.join(',')) errors.push('illustrated set ' + illustrated.join(','));
+    if (illustrated.length !== 32) errors.push('illustrated count ' + illustrated.length);
     if (items[5].base !== 'know' || items[5].art) errors.push('know must stay unillustrated');
     function qBases(route) {
       return questionsFor(route).map(function (item) { return item.base; }).join(',');
     }
     if (qBases(1) !== 'be,have,do,say,go,get,like,think,make') errors.push('harbour pool ' + qBases(1));
-    if (qBases(2) !== 'see,take,come,work,use') errors.push('market pool ' + qBases(2));
-    if (qBases(3) !== 'write') errors.push('ferry pool ' + qBases(3));
+    if (qBases(2) !== 'see,take,come,work,use,look,want,give,find,need') errors.push('market pool ' + qBases(2));
+    if (qBases(3) !== 'mean,tell,call,show,feel,write,try,leave,own,point') errors.push('ferry pool ' + qBases(3));
     if (qBases(4) !== 'help,ask,meet') errors.push('beach pool ' + qBases(4));
     if (qBases(5) !== '' || qBases(6) !== '') errors.push('later coral places should wait for art');
     ['1280', '1920'].forEach(function (key) {
