@@ -218,7 +218,7 @@
       height: var(--well-h);
       margin: 0 auto;
       position: relative;
-      background-color: #F2F8FD;
+      background-color: transparent;
       background-repeat: no-repeat;
       background-position: center;
       background-size: contain;
@@ -230,7 +230,8 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: fill;
+      object-fit: contain;
+      background: transparent;
       pointer-events: none;
     }
     .well-stamp {
@@ -316,10 +317,13 @@
       line-height: var(--lh-main);
       letter-spacing: 0;
     }
-    .opt.l2 { width: var(--l2-w); }
+    .opt.l2 { width: var(--l2-w); background-image: var(--choice-default); }
     .opt.wrong { background-image: var(--stone-wrong); }
     .opt.locked { background-image: var(--stone-locked); }
     .opt.selected, .opt.reveal { background-image: var(--stone-selected); }
+    .opt.l2.wrong { background-image: var(--choice-wrong); }
+    .opt.l2.locked { background-image: var(--choice-locked); }
+    .opt.l2.selected, .opt.l2.reveal { background-image: var(--choice-selected); }
     .opt:disabled { cursor: default; }
     .opt .word {
       display: flex;
@@ -598,26 +602,32 @@
       }
 
       function applyStones() {
-        var size = artCanvas() === 1920 ? '444x252' : '296x168';
+        var card = artCanvas() === 1920 ? '444x252' : '296x168';
+        var choice = artCanvas() === 1920 ? '912x252' : '608x168';
         ['default', 'selected', 'locked', 'wrong'].forEach(function (name) {
-          stage.style.setProperty('--stone-' + name, 'url("./art/option-stone-' + name + '-' + size + '.png")');
+          stage.style.setProperty('--stone-' + name, 'url("./art/option-stone-' + name + '-' + card + '.png")');
+          stage.style.setProperty('--choice-' + name, 'url("./art/l2-choice-' + name + '-' + choice + '.png")');
         });
       }
 
       function setWell(place, item, complete) {
-        well.style.backgroundImage = 'url("./art/bg-' + place.slug + '-well-1920x540.png")';
-        var showVerb = !!(item && item.art && state.screen !== 'clear');
-        if (showVerb) {
-          var size = artCanvas() === 1920 ? '1848x444' : '1232x336';
-          var file = place.level === 1
-            ? 'l1-' + item.art + '-' + (complete ? 'complete' : 'incomplete')
-            : 'l2-' + item.art + '-result';
-          verbImg.src = './art/' + file + '-well-' + size + '.png';
-          verbImg.hidden = false;
-        } else {
+        well.style.backgroundImage = 'none';
+        well.style.backgroundColor = 'transparent';
+        wellStamp.hidden = true;
+        if (!(item && item.art)) {
           verbImg.hidden = true;
+          return;
         }
-        wellStamp.hidden = !(complete && !showVerb);
+        var size = artCanvas() === 1920 ? '1848x444' : '1232x336';
+        var file = place.level === 1
+          ? 'l1-' + item.art + '-' + (complete ? 'complete' : 'incomplete')
+          : 'l2-' + item.art + '-result';
+        verbImg.src = './art/' + file + '-well-' + size + '.png';
+        verbImg.hidden = false;
+      }
+
+      function currentItem() {
+        return state.queue[state.q];
       }
 
       function renderHotspots() {
@@ -635,6 +645,7 @@
           btn.style.width = box[2] + 'px';
           btn.style.height = box[3] + 'px';
           btn.setAttribute('aria-label', place.name);
+          if (!QC.questions(place.route).length) btn.setAttribute('aria-disabled', 'true');
           if (saved[place.slug] && saved[place.slug].done) {
             var stamp = document.createElement('img');
             stamp.className = 'hot-stamp';
@@ -651,11 +662,12 @@
       function renderChrome() {
         if (!state.place) return;
         var place = state.place;
-        var item = state.screen === 'clear' ? null : QC.item(place.route, state.q);
+        var item = state.queue[Math.min(state.q, state.queue.length - 1)];
         plaque.src = './art/topbar-' + place.slug + '-' + artCanvas() + '.png';
         plaque.alt = place.name;
         setWell(place, item, state.solved || state.screen === 'clear');
-        progressEl.textContent = (state.screen === 'clear' ? 10 : state.q + 1) + ' / 10';
+        var shown = state.screen === 'clear' ? state.queue.length : state.q + 1;
+        progressEl.textContent = shown + ' / ' + state.queue.length;
         starCount.textContent = String(state.stars);
       }
 
@@ -709,7 +721,7 @@
 
       function renderQuestion() {
         var place = state.place;
-        var item = QC.item(place.route, state.q);
+        var item = currentItem();
         state.screen = 'play';
         optionsEl.hidden = false;
         clearActions.hidden = true;
@@ -748,7 +760,7 @@
       function onPick(index, word) {
         if (state.solved || state.screen !== 'play' || !state.place) return;
         var place = state.place;
-        var item = QC.item(place.route, state.q);
+        var item = currentItem();
         var right = place.level === 1 ? index === item.answer : word.toLowerCase() === item.aux.toLowerCase();
         var btn = optionsEl.querySelector('[data-i="' + index + '"]');
         if (!right) {
@@ -822,7 +834,7 @@
       function onNext() {
         if (!state.solved || state.screen !== 'play') return;
         stopSpeech();
-        if (state.q >= 9) {
+        if (state.q >= state.queue.length - 1) {
           showClear();
           return;
         }
@@ -833,8 +845,11 @@
       }
 
       function openStage(place) {
+        var queue = QC.questions(place.route);
+        if (!queue.length) return;
         stopSpeech();
         state.place = place;
+        state.queue = queue;
         state.q = 0;
         state.misses = 0;
         state.stars = 0;
@@ -890,7 +905,7 @@
       document.getElementById('btn-listen').addEventListener('click', function () {
         if (state.screen === 'clear') { speak('Well done!'); return; }
         if (state.screen !== 'play' || !state.place) return;
-        var item = QC.item(state.place.route, state.q);
+        var item = currentItem();
         var revealed = state.solved || state.misses >= 2;
         speak(revealed ? answerSpeech(item, state.place) : promptSpeech(item, state.place));
       });

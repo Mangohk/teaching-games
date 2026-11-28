@@ -162,7 +162,19 @@
     feel: ['thought']
   };
 
-  var ART = { write: 1, go: 1, make: 1 };
+  /* Playable only when comic wells are in art/:
+     l1-<base>-incomplete-well-1232x336.png
+     l1-<base>-incomplete-well-1848x444.png
+     l1-<base>-complete-well-1232x336.png
+     l1-<base>-complete-well-1848x444.png
+     and the copied l2-<base>-result-well-1232x336.png / 1848x444.png.
+     Pack 2 uses the same names and is not drawn until those files are added here:
+     look, want, give, find, need, mean, tell, call, show, feel, try, leave, own, point.
+     know stays out while its art is being revised. */
+  var ART = {
+    be: 1, have: 1, do: 1, say: 1, go: 1, get: 1, like: 1, think: 1, make: 1,
+    see: 1, take: 1, come: 1, work: 1, use: 1, write: 1, help: 1, ask: 1, meet: 1
+  };
 
   /* Measured signboard boxes on the painted maps. Visible board = hit target.
      1280: [x, y, w, h] on map-overview-1280x800.png
@@ -277,6 +289,16 @@
     };
   });
 
+  function questionsFor(route) {
+    var start = (route - 1) * 10;
+    var out = [];
+    var i;
+    for (i = 0; i < 10; i++) {
+      if (items[start + i].art) out.push(items[start + i]);
+    }
+    return out;
+  }
+
   function boxesOverlap(a, b) {
     return a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
   }
@@ -341,6 +363,18 @@
     var get = items[6];
     if (get.base !== 'get' || get.pp !== 'got') errors.push('get lock');
     if (items[49].pp !== 'read') errors.push('read lock');
+    var illustrated = items.filter(function (item) { return item.art; }).map(function (item) { return item.base; });
+    var expectArt = ['be', 'have', 'do', 'say', 'go', 'get', 'like', 'think', 'make', 'see', 'take', 'come', 'work', 'use', 'write', 'help', 'ask', 'meet'];
+    if (illustrated.join(',') !== expectArt.join(',')) errors.push('illustrated set ' + illustrated.join(','));
+    if (items[5].base !== 'know' || items[5].art) errors.push('know must stay unillustrated');
+    function qBases(route) {
+      return questionsFor(route).map(function (item) { return item.base; }).join(',');
+    }
+    if (qBases(1) !== 'be,have,do,say,go,get,like,think,make') errors.push('harbour pool ' + qBases(1));
+    if (qBases(2) !== 'see,take,come,work,use') errors.push('market pool ' + qBases(2));
+    if (qBases(3) !== 'write') errors.push('ferry pool ' + qBases(3));
+    if (qBases(4) !== 'help,ask,meet') errors.push('beach pool ' + qBases(4));
+    if (qBases(5) !== '' || qBases(6) !== '') errors.push('later coral places should wait for art');
     ['1280', '1920'].forEach(function (key) {
       var limit = key === '1280' ? [1280, 800] : [1920, 1080];
       var i2, j2;
@@ -367,6 +401,7 @@
     items: items,
     places: PLACES,
     item: function (route, qIndex) { return items[(route - 1) * 10 + qIndex]; },
+    questions: questionsFor,
     selfTest: selfTest
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
