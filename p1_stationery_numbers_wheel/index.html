@@ -1,0 +1,4145 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stationery & Numbers Spinning Wheel — P1 English</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+/* ===== P.1 IWB local CSS (works if Tailwind CDN is blocked) ===== */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+body {
+  font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", "Segoe UI", sans-serif;
+  background-color: #E8F4FD;
+  color: #1E293B;
+  user-select: none;
+  -webkit-user-select: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  height: 100vh;
+  max-height: 100vh;
+}
+:root {
+  --fs-word: 56px;
+  --fs-sentence: 36px;
+  --fs-title: 36px;
+  --fs-h1: 28px;
+  --fs-tab: 22px;
+  --fs-btn: 28px;
+  --fs-chrome: 22px;
+  --hit: 96px;
+  --header-inset: 24px;
+  --wheel-p3: 200px;
+  --wheel-p4: 164px;
+  --wheel-p5: 150px;
+  --green-solid: #065f46;
+  --sky-solid: #075985;
+  --rose-solid: #9f1239;
+  --pink-solid: #9d174d;
+  --purple-solid: #6b21a8;
+  --amber-solid: #fbbf24;
+  --amber-ink: #451a03;
+  --amber-deep: #92400e;
+  --ink: #0f172a;
+  --page: #E8F4FD;
+  --footer-ink: #0c4a6e;
+}
+@media (min-width: 1600px) {
+  :root {
+    --fs-word: 68px;
+    --fs-sentence: 44px;
+    --fs-title: 44px;
+    --fs-h1: 32px;
+    --fs-tab: 25px;
+    --fs-btn: 34px;
+    --fs-chrome: 25px;
+    --header-inset: 28px;
+    --wheel-p3: 250px;
+    --wheel-p4: 200px;
+    --wheel-p5: 190px;
+  }
+}
+@media (min-width: 1920px) {
+  :root {
+    --fs-word: 80px;
+    --fs-sentence: 52px;
+    --fs-title: 52px;
+    --fs-h1: 36px;
+    --fs-tab: 28px;
+    --fs-btn: 40px;
+    --fs-chrome: 28px;
+    --hit: 108px;
+    --header-inset: 36px;
+    --wheel-p3: 300px;
+    --wheel-p4: 236px;
+    --wheel-p5: 220px;
+  }
+}
+
+/* Hidden / tab switching — must work without Tailwind */
+.hidden { display: none !important; }
+.part-section { display: none !important; }
+.part-section:not(.hidden) {
+  display: flex !important;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  gap: 6px;
+}
+
+/* Layout chrome */
+.iwb-header {
+  flex: 0 0 auto;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255,255,255,0.97);
+  border-bottom: 4px solid #7dd3fc;
+  box-shadow: 0 1px 0 rgba(15,23,42,0.06);
+  padding: 6px var(--header-inset);
+}
+.iwb-header-inner {
+  width: 100%;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.iwb-title-block {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-height: var(--hit);
+  max-width: 11.5rem;
+}
+.iwb-logo { font-size: 32px; line-height: 1; }
+.iwb-header h1 {
+  margin: 0;
+  font-size: var(--fs-h1);
+  font-weight: 800;
+  color: #0c4a6e;
+  line-height: 1.05;
+}
+.iwb-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  justify-content: center;
+  min-width: 0;
+}
+.iwb-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+@media (max-width: 1100px) {
+  .iwb-header-inner { flex-wrap: wrap; }
+  .iwb-tabs { flex-wrap: wrap; }
+}
+.fs-hint {
+  margin: 4px 0 0;
+  font-size: var(--fs-chrome);
+  font-weight: 700;
+  color: var(--rose-solid);
+  text-align: right;
+}
+.iwb-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 6px 16px 6px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.iwb-footer {
+  flex: 0 0 auto;
+  text-align: center;
+  padding: 4px 16px;
+  font-size: var(--fs-chrome);
+  font-weight: 700;
+  color: var(--footer-ink);
+  background: #E8F4FD;
+  line-height: 1.2;
+}
+
+/* Hit targets */
+.hit {
+  min-height: var(--hit);
+  min-width: var(--hit);
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-btn);
+  font-weight: 800;
+  line-height: 1.1;
+  border-radius: 16px;
+  border-width: 2px;
+  border-style: solid;
+  cursor: pointer;
+  gap: 8px;
+  font-family: inherit;
+}
+.hit.is-disabled,
+.hit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+.nav-tab {
+  min-height: var(--hit);
+  min-width: var(--hit);
+  width: 7.2rem;
+  padding: 4px 6px;
+  font-size: var(--fs-tab);
+  font-weight: 800;
+  border-radius: 16px;
+  border: 3px solid;
+  cursor: pointer;
+  font-family: inherit;
+  line-height: 1.05;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+  flex: 0 0 auto;
+}
+@media (min-width: 1920px) {
+  .nav-tab { width: 8.6rem; }
+}
+.nav-tab.theme-sky { background: #e0f2fe; color: #0c4a6e; border-color: #38bdf8; }
+.nav-tab.theme-num { background: #e0f2fe; color: #0c4a6e; border-color: #7dd3fc; }
+.nav-tab.theme-emerald { background: #d1fae5; color: #064e3b; border-color: #34d399; }
+.nav-tab.theme-amber { background: #fef3c7; color: #78350f; border-color: #fbbf24; }
+.nav-tab.theme-purple { background: #f3e8ff; color: #3b0764; border-color: #c084fc; }
+.nav-tab.theme-rose { background: #ffe4e6; color: #881337; border-color: #fb7185; }
+.nav-tab.theme-sky.is-active { background: #075985; color: #fff; border-color: #0c4a6e; }
+.nav-tab.theme-num.is-active { background: #075985; color: #fff; border-color: #0c4a6e; }
+.nav-tab.theme-emerald.is-active { background: #065f46; color: #fff; border-color: #064e3b; }
+.nav-tab.theme-amber.is-active { background: #92400e; color: #fff; border-color: #78350f; }
+.nav-tab.theme-purple.is-active { background: #6b21a8; color: #fff; border-color: #581c87; }
+.nav-tab.theme-rose.is-active { background: #9f1239; color: #fff; border-color: #881337; }
+.nav-tab.is-active { box-shadow: 0 0 0 4px #fbbf24; }
+
+/* Buttons — contrast ≥ 7:1 where possible */
+.btn-green-solid { background: #065f46; color: #fff; border-color: #064e3b; }
+.btn-green-solid:hover { background: #047857; }
+.btn-green-soft { background: #d1fae5; color: #064e3b; border-color: #34d399; }
+.btn-sky-solid { background: #075985; color: #fff; border-color: #0c4a6e; }
+.btn-sky-solid:hover { background: #0369a1; }
+.btn-sky-soft { background: #e0f2fe; color: #0c4a6e; border-color: #38bdf8; }
+.btn-rose-solid { background: #9f1239; color: #fff; border-color: #881337; }
+.btn-rose-solid:hover { background: #be123c; }
+.btn-rose-soft { background: #ffe4e6; color: #881337; border-color: #fb7185; }
+.btn-pink-solid { background: #9d174d; color: #fff; border-color: #831843; }
+.btn-pink-solid:hover { background: #be185d; }
+.btn-pink-soft { background: #fce7f3; color: #831843; border-color: #f9a8d4; }
+.btn-purple-solid { background: #6b21a8; color: #fff; border-color: #581c87; }
+.btn-purple-solid:hover { background: #7e22ce; }
+.btn-purple-soft { background: #f3e8ff; color: #3b0764; border-color: #c084fc; }
+.btn-amber-solid { background: #fbbf24; color: #451a03; border-color: #92400e; }
+.btn-amber-solid:hover { background: #f59e0b; }
+.btn-amber-soft { background: #fef3c7; color: #451a03; border-color: #f59e0b; }
+.btn-slate-soft { background: #f1f5f9; color: #1e293b; border-color: #94a3b8; }
+
+.btn-3d {
+  box-shadow: 0 5px 0 rgba(15, 23, 42, 0.2);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+.btn-3d:active:not(:disabled):not(.is-disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.2);
+}
+
+/* Type roles */
+.word-text { font-size: var(--fs-word) !important; line-height: 1.15 !important; font-weight: 800; color: #0f172a; }
+.sentence-text { font-size: var(--fs-sentence) !important; line-height: 1.2 !important; font-weight: 800; color: #0f172a; }
+.question-text { font-size: var(--fs-title) !important; line-height: 1.15 !important; font-weight: 800; }
+.part-badge, .badge {
+  display: inline-block;
+  font-size: var(--fs-chrome);
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  line-height: 1.2;
+}
+.badge-sky { background: #e0f2fe; color: #0c4a6e; }
+.badge-emerald { background: #065f46; color: #fff; }
+.badge-amber { background: #fbbf24; color: #451a03; }
+.badge-purple { background: #6b21a8; color: #fff; }
+.badge-rose { background: #9f1239; color: #fff; }
+
+.mark-green { color: #065f46; }
+.mark-rose, .plural-s, .question-word {
+  color: #9f1239 !important;
+  font-weight: 800;
+}
+.underline { text-decoration: underline; }
+
+.word-chip {
+  font-size: var(--fs-word) !important;
+  font-weight: 800;
+  line-height: 1.15;
+  display: inline-block;
+  padding: 0 0.28em;
+  border-radius: 0.35em;
+  vertical-align: middle;
+}
+.chip-num { background: #bae6fd; color: #0c4a6e; }
+.chip-item { background: #fde68a; color: #451a03; }
+.chip-col { background: #fff1f2; color: #881337; }
+.chip-name { background: #fff; color: #3b0764; border: 2px solid #c084fc; }
+.chip-have, .chip-has { background: #065f46; color: #fff; }
+.chip-has { background: #6b21a8; color: #fff; }
+.chip-and { background: #fcd34d; color: #0f172a; border: 2px solid #d97706; }
+.chip-blank { background: #e2e8f0; color: #64748b; }
+.chip-pronoun-he { background: #075985; color: #fff; }
+.chip-pronoun-she { background: #9d174d; color: #fff; }
+
+/* Part toolbars and cards */
+.part-toolbar, .card-panel, .classmate-strip, .sentence-band, .wheel-card, .rule-banner {
+  background: #fff;
+  border: 4px solid #7dd3fc;
+  border-radius: 20px;
+  padding: 6px 10px;
+  box-shadow: 0 1px 2px rgba(15,23,42,0.06);
+  flex: 0 0 auto;
+}
+.part-toolbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.part-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; flex: 1 1 0; }
+.part-heading h2 { margin: 0; }
+.part-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 0 1 auto; }
+@media (max-width: 1100px) {
+  .part-toolbar { flex-wrap: wrap; }
+}
+.card-emerald, .band-emerald { border-color: #34d399; }
+.card-amber, .band-amber { border-color: #fbbf24; }
+.card-purple, .band-purple { border-color: #c084fc; }
+.card-rose, .band-rose { border-color: #fb7185; }
+.card-sky { border-color: #7dd3fc; }
+
+.rule-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: #fffbeb;
+  border-color: #fcd34d;
+  font-size: var(--fs-chrome);
+  font-weight: 800;
+}
+.rule-ok { background: #065f46; color: #fff; padding: 6px 12px; border-radius: 12px; }
+.rule-many { background: #9f1239; color: #fff; padding: 6px 12px; border-radius: 12px; }
+.rule-many .plural-s { color: #fff !important; text-decoration: underline; }
+
+/* Grids */
+.items-grid-3, #stationeryGrid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  overflow: hidden;
+}
+.numbers-grid, #numbersGrid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  overflow: hidden;
+}
+.item-card, .num-card {
+  background: #fff;
+  border: 3px solid #7dd3fc;
+  border-radius: 16px;
+  padding: 4px 8px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  cursor: pointer;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.item-card.mode-sing { border-color: #34d399; }
+.item-card.mode-plur { border-color: #fb7185; }
+.item-card .icon-row, .item-icons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+.item-card .word-text, .num-card .word-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  margin: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.num-card {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  padding: 4px;
+}
+.num-card .num-digit {
+  font-size: var(--fs-word);
+  font-weight: 800;
+  line-height: 1;
+  color: #0f172a;
+}
+.num-card .word-text { text-align: center; }
+.dot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 16px;
+}
+.count-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #0284c7;
+  border: 2px solid #075985;
+  display: inline-block;
+}
+@media (min-width: 1920px) {
+  .count-dot { width: 22px; height: 22px; }
+}
+.item-card svg, .item-icons svg, .visual-icons svg {
+  width: 44px;
+  height: 44px;
+  max-width: 44px;
+  max-height: 44px;
+}
+@media (min-width: 1920px) {
+  .item-card svg, .item-icons svg, .visual-icons svg {
+    width: 64px; height: 64px; max-width: 64px; max-height: 64px;
+  }
+}
+
+/* Wheels + reserved sentence band */
+.wheels-row {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  gap: 6px;
+  overflow: hidden;
+  align-items: stretch;
+}
+.wheels-2 { grid-template-columns: 1fr 1fr; }
+.wheels-3 { grid-template-columns: 1fr 1fr 1fr; }
+.wheel-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  overflow: hidden;
+  padding: 4px 8px 6px;
+}
+.wheel-card .wheel-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.wheel-label {
+  font-size: var(--fs-chrome);
+  font-weight: 800;
+  color: #0c4a6e;
+  white-space: nowrap;
+}
+.wheel-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.wheel-pointer {
+  position: absolute;
+  top: -2px;
+  z-index: 2;
+  font-size: 22px;
+  line-height: 1;
+  filter: drop-shadow(0 1px 1px rgba(15,23,42,0.35));
+  pointer-events: none;
+}
+.wheel-canvas {
+  display: block;
+  border-radius: 999px;
+  border: 4px solid #1e293b;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.2);
+  transition: transform 3.4s cubic-bezier(0.15, 0.85, 0.22, 1);
+  will-change: transform;
+  aspect-ratio: 1 / 1;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+#canvas-p3-num, #canvas-p3-item { max-width: min(var(--wheel-p3), 100%); max-height: 100%; }
+#canvas-p4-num, #canvas-p4-col, #canvas-p4-item { max-width: min(var(--wheel-p4), 100%); max-height: 100%; }
+#canvas-p5-num, #canvas-p5-col, #canvas-p5-item { max-width: min(var(--wheel-p5), 100%); max-height: 100%; }
+
+.sentence-band {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  overflow: hidden;
+  min-height: var(--hit);
+  padding: 6px 10px;
+  flex: 0 0 auto;
+}
+.sentence-block { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sentence-block p { margin: 0; }
+.sentence-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.visual-icons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  min-height: 0;
+  max-height: 52px;
+  overflow: hidden;
+}
+@media (min-width: 1920px) {
+  .visual-icons { max-height: 76px; }
+}
+.visual-icons .icon-frame {
+  background: #fff;
+  border: 2px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 1px;
+}
+
+/* Part 5 / 6 split stages so the sentence stays on-screen */
+.part5-stage, .part6-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 6px;
+  overflow: hidden;
+}
+.part5-stage .sentence-band,
+.part6-stage .sentence-band {
+  flex-direction: column;
+  align-items: stretch;
+  overflow: hidden;
+  min-height: 0;
+  height: 100%;
+  flex: 1 1 auto;
+}
+.part5-stage .sentence-actions,
+.part6-stage .sentence-actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.pronoun-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.pronoun-result {
+  background: #fff;
+  border: 2px solid #fcd34d;
+  border-radius: 12px;
+  padding: 4px 8px;
+  min-height: 0;
+}
+.pronoun-result.is-ok { background: #ecfdf5; border-color: #059669; }
+.pronoun-result.is-bad { background: #fff1f2; border-color: #e11d48; }
+
+.classmate-strip {
+  border-color: #c084fc;
+  padding: 4px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+.classmate-row, .pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.classmate-hint {
+  font-size: var(--fs-chrome);
+  font-weight: 800;
+  color: #3b0764;
+  margin: 0;
+}
+.name-input {
+  min-height: var(--hit);
+  min-width: 180px;
+  border: 3px solid #c084fc;
+  border-radius: 16px;
+  padding: 0 12px;
+  font-size: var(--fs-btn);
+  font-weight: 800;
+  font-family: inherit;
+  color: #0f172a;
+  outline: none;
+}
+.name-input:focus { border-color: #6b21a8; }
+.name-hint {
+  margin: 0;
+  font-size: var(--fs-chrome);
+  font-weight: 800;
+  color: #9f1239;
+}
+.pill-btn {
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 2px solid #c084fc;
+  background: #faf5ff;
+  color: #3b0764;
+  font-size: var(--fs-chrome);
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
+.pill-btn.is-active { background: #6b21a8; color: #fff; border-color: #581c87; }
+@media (min-width: 1920px) {
+  .pill-btn { min-height: 56px; }
+}
+
+#p6SlotsContainer {
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  gap: 6px;
+  overflow: hidden;
+}
+#p6SlotsContainer.slots-2 { grid-template-columns: 1fr 1fr; }
+#p6SlotsContainer.slots-3 { grid-template-columns: 1fr 1fr 1fr; }
+.p6-slot {
+  background: #fff;
+  border: 4px solid #bae6fd;
+  border-radius: 16px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  gap: 4px;
+}
+.p6-slot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.p6-slot-icons {
+  flex: 1 1 auto;
+  min-height: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  overflow: hidden;
+  background: #fffdf7;
+  border: 2px solid #fde68a;
+  border-radius: 12px;
+  padding: 4px;
+  cursor: pointer;
+}
+.cycle-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* SVG size fallbacks (JS still sets Tailwind-like classes) */
+svg.w-11, svg.h-11 { width: 36px; height: 36px; }
+svg.w-14, svg.h-14 { width: 44px; height: 44px; }
+svg.w-16, svg.h-16, svg.sm\:w-16, svg.sm\:h-16 { width: 48px; height: 48px; }
+svg.w-20, svg.h-20 { width: 44px; height: 44px; }
+@media (min-width: 1920px) {
+  svg.w-11, svg.h-11 { width: 48px; height: 48px; }
+  svg.w-14, svg.h-14 { width: 56px; height: 56px; }
+  svg.w-16, svg.h-16, svg.sm\:w-16, svg.sm\:h-16 { width: 64px; height: 64px; }
+  svg.w-20, svg.h-20 { width: 64px; height: 64px; }
+}
+
+/* Utility leftovers used by JS / rings */
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.flex-wrap { flex-wrap: wrap; }
+.items-center { align-items: center; }
+.items-stretch { align-items: stretch; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+.gap-1 { gap: 4px; } .gap-1\.5 { gap: 6px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; }
+.grid { display: grid; }
+.cursor-pointer { cursor: pointer; }
+.text-center { text-align: center; }
+.font-bold { font-weight: 700; }
+.font-extrabold { font-weight: 800; }
+.w-full { width: 100%; }
+.relative { position: relative; }
+.absolute { position: absolute; }
+.ring-4 { box-shadow: 0 0 0 4px #fbbf24; }
+.ring-amber-400 { box-shadow: 0 0 0 4px #fbbf24; }
+.ring-emerald-400 { box-shadow: 0 0 0 4px #34d399; }
+.scale-105 { transform: scale(1.05); }
+.opacity-40 { opacity: 0.4; }
+.opacity-45 { opacity: 0.45; }
+.shrink-0 { flex-shrink: 0; }
+
+@keyframes popBounce {
+  0% { transform: scale(0.88); opacity: 0; }
+  60% { transform: scale(1.03); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.pop-in { animation: popBounce 0.35s ease-out forwards; }
+@keyframes dotPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.35); background-color: #F59E0B; }
+}
+.dot-active {
+  animation: dotPulse 0.4s ease-in-out;
+  background-color: #F59E0B !important;
+  border-color: #B45309 !important;
+}
+#confettiCanvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+}
+
+@media (max-width: 1100px) {
+  .wheels-2, .wheels-3,
+  .part5-stage, .part6-stage,
+  #stationeryGrid, #numbersGrid,
+  #p6SlotsContainer.slots-2, #p6SlotsContainer.slots-3 {
+    /* IWB target is 1280+; keep grids, do not collapse to a tall stack */
+  }
+}
+
+#part-6 .part-toolbar { flex-wrap: wrap; }
+#part-6 .part-heading { flex: 1 1 100%; }
+#part-6 .part-actions { flex: 1 1 auto; }
+#part-5 .pill-row { flex-wrap: nowrap; gap: 4px; overflow: hidden; }
+#part-5 .pill-btn { min-height: 40px; padding: 0 8px; }
+#part-5 .sentence-band { justify-content: flex-start; }
+#part-5 .p5-bottom-controls {
+  flex-direction: row !important;
+  flex-wrap: nowrap;
+  flex: 0 0 auto;
+  width: 100%;
+  gap: 6px;
+}
+#part-5 .p5-bottom-controls .hit {
+  flex: 1 1 0;
+  min-width: 96px;
+  padding-left: 8px;
+  padding-right: 8px;
+  text-align: center;
+  white-space: normal;
+}
+#part-5 .sentence-block {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+#part-5 .pronoun-result {
+  padding: 2px 6px;
+  max-height: none;
+}
+#part-5 #pronounSentenceText5.sentence-text {
+  font-size: var(--fs-sentence) !important;
+}
+#part-5 .visual-icons { max-height: 44px; }
+
+  
+/* ===== v4 playtest fixes ===== */
+#part-5 .part-toolbar {
+  flex-wrap: nowrap !important;
+  align-items: center;
+  min-height: var(--hit);
+  max-height: var(--hit);
+  overflow: hidden;
+}
+#part-5 .part-heading {
+  min-width: 0;
+  max-height: var(--hit);
+  overflow: hidden;
+  flex: 1 1 12rem;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+#part-5 .part-heading h2 {
+  line-height: 1.05;
+  max-height: calc(var(--fs-sentence) * 2.2);
+  overflow: hidden;
+}
+
+#part-5 .sentence-band {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: visible;
+  min-height: 0;
+}
+#part-5 .sentence-block {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+#part-5 .pronoun-result {
+  flex: 0 0 auto;
+  overflow: visible;
+  padding: 4px 8px;
+  margin-top: 2px;
+}
+#part-5 .pronoun-result.hidden { display: none !important; }
+#part-5 .pronoun-result:not(.hidden) {
+  min-height: calc(var(--fs-word) * 2.15 + 8px);
+}
+#part-5 #pronounSentenceText5 {
+  display: block;
+  overflow: visible;
+  white-space: normal;
+  line-height: 1.15 !important;
+}
+#part-5 #pronounSentenceText5 .word-chip {
+  font-size: var(--fs-word) !important;
+  margin: 1px 2px;
+  white-space: nowrap;
+}
+#part-5 .p5-bottom-controls {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 2;
+}
+#part-5.has-feedback .visual-icons {
+  display: none;
+}
+
+/* Part 6: reserve cycle row + Listen inside a height-capped stage (no locked clip). */
+#speechHint {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  transform: none;
+  z-index: 80;
+  text-align: left;
+  max-width: 11.25rem;
+  max-height: calc(100% - 8px);
+  overflow: hidden;
+  padding: 3px 6px;
+  font-size: 16px;
+  line-height: 1.15;
+  background: #fff7ed;
+  color: #7f1d1d;
+  border: 3px solid #9a3412;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(15,23,42,0.18);
+  pointer-events: none;
+}
+#speechHint.hidden { display: none !important; }
+
+#part-6.part-section:not(.hidden) {
+  overflow: hidden;
+  min-height: 0;
+  max-height: 100%;
+}
+#part-6 .part-toolbar {
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  gap: 6px;
+}
+#part-6 .part-heading {
+  flex: 1 1 100%;
+  min-height: 0;
+  max-height: none;
+}
+#part-6 .part-actions {
+  flex: 1 1 100%;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  min-height: var(--hit);
+  gap: 6px;
+}
+#part-6 .part-actions .hit {
+  flex: 1 1 auto;
+  min-width: var(--hit);
+  min-height: var(--hit);
+}
+#part-6 #p6ClassmateBar {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 4px;
+  min-height: var(--hit);
+  max-height: none;
+  overflow: visible;
+}
+#part-6 #p6ClassmateBar .classmate-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+#part-6 #p6ClassmateBar .pill-row {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+}
+#part-6 #p6ClassmateBar .name-input {
+  min-width: 8rem;
+  max-width: 14rem;
+  flex: 0 1 14rem;
+}
+#part-6 .part6-stage {
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+}
+#part-6 #p6SlotsContainer {
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+#part-6 .p6-slot {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+#part-6 .p6-slot-head { min-height: 0; padding: 0 2px; grid-row: 1; }
+#part-6 .p6-slot-icons {
+  grid-row: 2;
+  min-height: 0;
+  overflow: hidden;
+}
+#part-6 .p6-slot .word-text,
+#part-6 .p6-slot .p6-word {
+  grid-row: 3;
+  min-height: 0;
+  overflow: hidden;
+}
+#part-6 .p6-slot .cycle-row {
+  grid-row: 4;
+  flex-wrap: wrap;
+  gap: 4px;
+  overflow: visible;
+}
+#part-6 .p6-slot .cycle-row .hit {
+  flex: 1 1 calc(50% - 4px);
+  min-width: var(--hit);
+  min-height: var(--hit);
+}
+#part-6 .sentence-band {
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+#part-6 .sentence-block {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+#part-6 .sentence-actions {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+}
+
+
+/* ===== v5 playtest fixes ===== */
+#part-5 .part-badge { flex: 0 0 auto; white-space: nowrap; }
+#part-5 .part-heading h2 { line-height: 1.05; }
+#part-5 .classmate-strip { padding: 4px 8px; gap: 4px; }
+#part-5 .pill-row { min-height: 0; }
+
+/* Model sentence must keep 2 lines visible; feedback sits below, not on top */
+#part-5 .sentence-block {
+  flex: 1 1 auto;
+  min-height: calc(var(--fs-sentence) * 2.2 + var(--fs-word) * 2.25 + 8px);
+  overflow: visible;
+}
+#part-5 #questionText5 { line-height: 1.05; margin: 0 0 4px; }
+#part-5 #answerText5 {
+  overflow: visible;
+  min-height: calc(var(--fs-word) * 2.2);
+  line-height: 1.1;
+  margin: 0;
+}
+#part-5 #answerText5 .word-chip { margin: 1px 2px; }
+#part-5 .pronoun-result { margin-top: 6px; position: relative; z-index: 1; }
+#part-5 .pronoun-result:not(.hidden) {
+  min-height: calc(var(--fs-word) * 2.15 + 8px);
+  flex: 0 0 auto;
+}
+
+/* Part 6 name field: full placeholder, Use Name must not cover it */
+#part-6 #p6ClassmateBar {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--hit);
+  max-height: var(--hit);
+  overflow: visible;
+  padding: 4px 10px;
+}
+#part-6 #p6ClassmateBar .classmate-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+#part-6 #p6ClassmateBar .name-input {
+  flex: 0 0 16em;
+  width: 16em;
+  min-width: 16em;
+  max-width: 16em;
+  box-sizing: content-box;
+}
+#part-6 #p6ClassmateBar .classmate-row .hit { flex: 0 0 auto; }
+#part-6 #p6ClassmateBar .pill-row {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 40px;
+  align-items: center;
+}
+#part-6 .part-toolbar { gap: 4px; padding: 4px 8px; }
+
+/* 3-item + classmate + colour: no hidden sentence scroll; Listen below full sentence */
+#part-6.p6-full .part6-stage {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+#part-6.p6-full .sentence-band { overflow: hidden; }
+#part-6.p6-full .sentence-block {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: visible;
+}
+#part-6.p6-full #questionText6 { line-height: 1.05; margin: 0 0 2px; }
+#part-6.p6-full #answerText6 {
+  overflow: visible;
+  line-height: 1.1;
+  margin: 0 0 4px;
+}
+#part-6.p6-full #answerText6 .word-chip { margin: 1px 2px; }
+
+/* Card words (number / colour / item) sit fully above reserved choice buttons */
+#part-6 .p6-slot {
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  overflow: hidden;
+}
+#part-6 .p6-slot .word-text,
+#part-6 .p6-slot .p6-word {
+  grid-row: 3;
+  overflow: visible;
+  min-height: calc(var(--fs-word) * 1.15);
+  line-height: 1.1;
+}
+#part-6 .p6-slot-icons { grid-row: 2; min-height: 0; overflow: hidden; }
+#part-6 .p6-slot .cycle-row { grid-row: 4; flex: 0 0 auto; }
+
+
+/* v5b: fit Part 5 feedback+controls above footer; Part 6 2x2 buttons; tighter chips */
+#part-5 .part-toolbar {
+  max-height: max(var(--hit), calc(var(--fs-sentence) * 2.25 + 10px));
+  overflow: visible;
+}
+#part-5 .part-heading,
+#part-5 .part-heading h2 { max-height: none; overflow: visible; }
+#part-5 .part5-stage { min-height: 0; overflow: hidden; }
+#part-5 .sentence-band { overflow: hidden; gap: 4px; }
+#part-5 .sentence-block {
+  min-height: calc(var(--fs-sentence) * 2.1 + var(--fs-word) * 2.1);
+  overflow: visible;
+}
+#part-5 #questionText5 { line-height: 1.05; margin: 0 0 2px; }
+#part-5 #answerText5 { min-height: calc(var(--fs-word) * 2.1); line-height: 1.05; }
+#part-5 #answerText5 .word-chip,
+#part-5 #pronounSentenceText5 .word-chip {
+  line-height: 1.05 !important;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin: 0 2px 2px;
+}
+#part-5 .pronoun-result { margin-top: 4px; padding: 2px 6px; }
+#part-5 .pronoun-result:not(.hidden) { min-height: calc(var(--fs-word) * 2.1 + 4px); }
+#part-5 .p5-bottom-controls { flex: 0 0 auto; margin-top: 2px; }
+#part-5 .classmate-strip { padding: 4px 8px; gap: 2px; }
+#part-5 .pill-row { max-height: 44px; }
+
+#part-6 .p6-slot .cycle-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+#part-6 .p6-slot .cycle-row .hit {
+  flex: 0 0 calc(50% - 4px);
+  width: calc(50% - 4px);
+  max-width: calc(50% - 4px);
+  min-width: 0;
+  min-height: var(--hit);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+#part-6 .p6-slot .word-text { overflow: hidden; line-height: 1.05; }
+#part-6.p6-full #questionText6 { line-height: 1.05; }
+#part-6.p6-full #answerText6 { line-height: 1.05; }
+#part-6.p6-full #answerText6 .word-chip { line-height: 1.05; margin: 0 2px 2px; padding-top: 0; padding-bottom: 0; }
+
+
+/* v5c: reclaim one header-row of height on Parts 5 and 6 at 1280 */
+#part-5 .classmate-strip {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--hit);
+  max-height: calc(var(--hit) + 8px);
+  padding: 4px 8px;
+  overflow: hidden;
+}
+#part-5 .classmate-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+#part-5 .name-input {
+  flex: 0 0 12em;
+  width: 12em;
+  min-width: 12em;
+  max-width: 12em;
+}
+#part-5 .classmate-row .hit { flex: 0 0 auto; }
+#part-5 .pill-row {
+  flex: 1 1 auto;
+  min-width: 8rem;
+  max-height: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+#part-6 .part-toolbar {
+  flex-wrap: nowrap;
+  align-items: center;
+  min-height: var(--hit);
+  max-height: var(--hit);
+  overflow: hidden;
+  gap: 6px;
+}
+#part-6 .part-heading {
+  flex: 0 1 16rem;
+  min-width: 9rem;
+  max-height: var(--hit);
+}
+#part-6 .part-heading h2 { line-height: 1.05; }
+#part-6 .part-actions {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  min-width: 0;
+}
+#part-6.p6-full .part6-stage {
+  grid-template-columns: minmax(36.5rem, 1.15fr) minmax(0, 1fr);
+}
+#part-6 .p6-slot .word-text {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2px 4px;
+  overflow: hidden;
+}
+#part-6 .p6-slot .cycle-row .hit {
+  min-width: var(--hit);
+}
+
+
+/* v5d: last 1280 pixels — Part 5 controls above footer; Part 6 last chip line; tidy chrome */
+#part-5 .classmate-row { flex: 0 0 auto; min-width: 0; }
+#part-5 .name-input { flex: 0 1 12em; min-width: 10em; max-width: 12em; width: auto; }
+#part-5 .classmate-hint { max-width: 7.5rem; line-height: 1.05; }
+#part-5 .pill-row { flex: 1 1 0; min-width: 6rem; }
+#part-5 .pronoun-result { margin-top: 2px; padding: 0 6px; }
+#part-5 .pronoun-result:not(.hidden) { min-height: calc(var(--fs-word) * 2.05); }
+#part-5 #pronounSentenceText5 .word-chip { margin: 0 2px; }
+#part-5 .p5-bottom-controls { margin-top: 0; }
+
+#part-6 .part-heading {
+  flex: 0 0 18rem;
+  min-width: 18rem;
+  overflow: visible;
+}
+#part-6 .part-heading h2 { overflow: visible; line-height: 1.05; }
+#part-6.p6-full #questionText6 { margin: 0; line-height: 1; }
+#part-6.p6-full #answerText6 .word-chip { line-height: 1; margin: 0 2px; }
+#part-6.p6-full .sentence-actions { margin-top: 0; }
+#part-6:not(.p6-full) .p6-slot .cycle-row .hit {
+  flex: 1 1 auto;
+  width: auto;
+  max-width: none;
+  min-width: var(--hit);
+}
+
+
+#part-6 .p6-title-rest { display: block; font-size: inherit; font-weight: inherit; }
+#part-6 .part-toolbar { overflow: visible; }
+#part-6 .part-heading {
+  flex: 0 0 18rem;
+  width: 18rem;
+  min-width: 18rem;
+  height: var(--hit);
+  max-height: var(--hit);
+  overflow: visible;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#part-6 .part-heading h2 {
+  overflow: visible;
+  line-height: 1.1 !important;
+  margin: 0;
+}
+#part-6.p6-full .sentence-block { overflow: hidden; }
+
+#part-6 .part-toolbar { overflow: hidden !important; }
+#part-6 .part-heading {
+  height: var(--hit);
+  max-height: var(--hit);
+  overflow: hidden;
+  align-items: center;
+}
+#part-6 .part-heading h2 { line-height: 1.08 !important; }
+
+/* ===== v6 playtest fixes ===== */
+
+/* 1) Five Part 5 controls: equal grid, wrap labels inside, never overlap, stay above footer */
+#part-5 .part5-stage {
+  padding-bottom: 8px;
+  box-sizing: border-box;
+}
+#part-5 .sentence-band {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 8px;
+  box-sizing: border-box;
+}
+#part-5 .p5-bottom-controls {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-rows: minmax(var(--hit), auto);
+  flex-direction: unset;
+  flex-wrap: unset;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  flex: 0 0 auto;
+  min-height: var(--hit);
+  overflow: visible;
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+}
+#part-5 .p5-bottom-controls .hit {
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  min-height: var(--hit);
+  height: auto;
+  box-sizing: border-box;
+  padding: 4px 4px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  text-align: center;
+  white-space: normal;
+  overflow: visible;
+  line-height: 1.1;
+  font-size: var(--fs-btn) !important;
+  word-break: keep-all;
+}
+
+/* 2) Clear gap between model sentence and feedback; do not overlay.
+   Feedback uses sentence type (36 / 52), not word type, so the five
+   control buttons still fit above the footer at 1280 after Listen appears. */
+#part-5 .sentence-block {
+  overflow: visible;
+  flex: 0 1 auto;
+  min-height: calc(var(--fs-sentence) * 2.2 + var(--fs-word) * 2.3 + 8px);
+  padding-bottom: 0;
+}
+#part-5 #answerText5 {
+  overflow: visible;
+  min-height: calc(var(--fs-word) * 2.25);
+  margin-bottom: 10px;
+  padding-bottom: 2px;
+  line-height: 1.1;
+}
+#part-5 .pronoun-result {
+  margin-top: 0;
+  margin-bottom: 6px;
+  position: relative;
+  z-index: 0;
+  padding: 4px 6px;
+  flex: 0 0 auto;
+}
+#part-5 .pronoun-result:not(.hidden) {
+  min-height: calc(var(--fs-sentence) * 2.15);
+}
+#part-5 #pronounSentenceText5.sentence-text,
+#part-5 #pronounSentenceText5,
+#part-5 #pronounSentenceText5 .word-chip {
+  font-size: var(--fs-sentence) !important;
+  line-height: 1.15 !important;
+}
+
+/* 3) v6 one-line title at 1600px+ removed in v7 — use the same planned two-line title at both sizes */
+
+
+/* 5) Part 5 name-row label fully visible */
+#part-5 .classmate-hint {
+  max-width: none;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  line-height: 1.1;
+  overflow: visible;
+}
+#part-5 .name-input {
+  flex: 0 1 10em;
+  min-width: 10em;
+  max-width: 12em;
+}
+
+/* 4) Part 6 title is the complete phrase "Using and" — keep the yellow and, fit inside the toolbar */
+#part-6 .p6-title-rest { display: none; }
+#part-6 .part-heading h2 {
+  overflow: visible;
+  white-space: nowrap;
+  line-height: 1 !important;
+  max-height: 100%;
+}
+#part-6 .part-heading h2 .word-chip {
+  font-size: inherit !important;
+  line-height: 1 !important;
+  padding: 0 0.35em;
+  margin: 0 2px;
+  vertical-align: baseline;
+}
+
+
+/* ===== v7 playtest fixes (official viewport recheck) ===== */
+
+/* 1) Contain each Part 5 control label inside its own button.
+      Icon and word are separate flex items so "Question" cannot
+      paint over "Answer". Overflow is clipped to the button box
+      only after the full word is laid out on its own line. */
+#part-5 .p5-bottom-controls {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: minmax(var(--hit), auto);
+  gap: 4px;
+  width: 100%;
+  flex: 0 0 auto;
+  min-height: var(--hit);
+  overflow: visible;
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+}
+#part-5 .p5-bottom-controls .hit {
+  min-width: 0 !important;
+  width: 100%;
+  max-width: 100%;
+  min-height: var(--hit);
+  height: auto;
+  box-sizing: border-box;
+  padding: 2px 2px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  text-align: center;
+  white-space: normal;
+  overflow: hidden; /* contain glyphs; label sits on its own line inside */
+  line-height: 1.05;
+  font-size: var(--fs-btn) !important;
+  word-break: normal;
+}
+#part-5 .p5-bottom-controls .btn-ico {
+  flex: 0 0 auto;
+  line-height: 1;
+  font-size: calc(var(--fs-btn) * 0.95);
+}
+#part-5 .p5-bottom-controls .btn-label {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  font-size: var(--fs-btn) !important;
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: center;
+  white-space: nowrap;
+  overflow: visible;
+  letter-spacing: -0.04em;
+}
+
+/* At 1280 only, give the sentence column more width so "Question"
+   fits at 28px (including Comic Sans MS). Keep the original wheel
+   share at 1920 so "3. Stationery" + Spin stay on one unclipped row. */
+#part-5 .part5-stage {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+}
+@media (max-width: 1599px) {
+  #part-5 .part5-stage {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr);
+  }
+}
+
+/* 2) Keep every Part 5 Spin button fully inside its own wheel column
+      at 1280, so "Spin" is not cut to "Spi" by the sentence card. */
+#part-5 .wheels-row {
+  min-width: 0;
+  overflow: hidden;
+}
+#part-5 .wheel-card {
+  min-width: 0;
+  overflow: hidden;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+#part-5 .wheel-card .wheel-head {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  gap: 4px;
+}
+#part-5 .wheel-label {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: visible;
+  white-space: nowrap;
+}
+@media (min-width: 1600px) {
+  #part-5 .wheel-label {
+    flex: 0 1 auto;
+    min-width: min-content;
+  }
+}
+#part-5 .wheel-label {
+  white-space: nowrap;
+}
+#part-5 .wheel-head [data-spin] {
+  flex: 0 0 auto;
+  min-width: var(--hit);
+  box-sizing: border-box;
+  padding: 2px 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+#part-5 .wheel-head [data-spin] .btn-label {
+  font-size: var(--fs-btn) !important;
+  white-space: nowrap;
+  overflow: visible;
+  line-height: 1.05;
+}
+
+/* At 1280 the "3. Stationery" label plus a 96px Spin cannot sit on one
+   row. Stack the Spin under the label so the full word "Spin" stays
+   inside the column. 1920 already has room for one row — keep that. */
+@media (max-width: 1599px) {
+  #part-5 .wheel-card .wheel-head {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+  #part-5 .wheel-head [data-spin] {
+    width: 100%;
+    max-width: 100%;
+    align-self: stretch;
+    justify-content: center;
+  }
+}
+
+/* 3) Same planned two-line Part 5 title at 1280 and 1920.
+      Do not collapse to one line — that ran under the Colour button. */
+#part-5 .part-toolbar {
+  overflow: hidden;
+  align-items: center;
+}
+#part-5 .part-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: visible;
+  max-height: none;
+}
+#part-5 .part-heading h2 {
+  white-space: normal;
+  overflow: visible;
+  max-height: none;
+  line-height: 1.08;
+}
+#part-5 .part-heading h2 br { display: block; }
+#part-5 .part-actions {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+@media (min-width: 1600px) {
+  #part-5 .part-toolbar {
+    min-height: var(--hit);
+    max-height: none;
+    height: auto;
+    overflow: visible;
+  }
+  #part-5 .part-heading h2 {
+    line-height: 1.08;
+  }
+  #part-5 .part-heading h2 br { display: block; }
+}
+
+
+/* ===== v8 comfortable spacing — sentence / main may scroll downward ===== */
+:root {
+  --space-block: 20px;
+  --space-card: 16px;
+}
+
+/* Keep the site header and footer on screen; the main content area
+   is the obvious, normal downward scroll if a part is taller than
+   the viewport. Do not clip words with overflow:hidden. */
+main {
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.part-section:not(.hidden) {
+  overflow: visible !important;
+  height: auto;
+  min-height: 100%;
+  gap: 10px;
+}
+
+#part-5 .part5-stage,
+#part-6 .part6-stage,
+#part-6.p6-full .part6-stage {
+  overflow: visible;
+  height: auto;
+  min-height: 0;
+  padding-bottom: 12px;
+  align-items: stretch;
+}
+
+/* Wheel / item-card columns grow with the row; do not clip Spin or words */
+#part-5 .wheels-row,
+#part-6 #p6SlotsContainer,
+#p6SlotsContainer {
+  overflow: visible;
+  height: auto;
+  min-height: 280px;
+  gap: 10px;
+}
+
+/* Looser sentence cards in Parts 3–6 */
+#part-3 .sentence-band,
+#part-4 .sentence-band,
+#part-5 .sentence-band,
+#part-6 .sentence-band,
+#part-6.p6-full .sentence-band {
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  padding: var(--space-card) 18px 20px;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+#part-3 .sentence-block,
+#part-4 .sentence-block,
+#part-5 .sentence-block,
+#part-6 .sentence-block,
+#part-6.p6-full .sentence-block {
+  overflow: visible;
+  min-height: 0;
+  height: auto;
+  flex: 0 0 auto;
+  gap: 12px;
+  padding-bottom: 0;
+}
+
+#part-5 #questionText5,
+#part-6 #questionText6,
+#part-3 .sentence-block .question-text,
+#part-4 .sentence-block .question-text {
+  margin: 0;
+  line-height: 1.2;
+  padding-bottom: 2px;
+}
+
+#part-5 .visual-icons,
+#part-3 .visual-icons,
+#part-4 .visual-icons {
+  max-height: none;
+  margin: 4px 0 2px;
+}
+
+#part-5 #answerText5,
+#part-6 #answerText6,
+#part-6.p6-full #answerText6,
+#part-3 #answerText3,
+#part-4 #answerText4 {
+  overflow: visible;
+  margin: 8px 0 0;
+  padding: 6px 2px 4px;
+  line-height: 1.2;
+}
+
+#part-5 #answerText5 .word-chip,
+#part-6 #answerText6 .word-chip,
+#part-3 #answerText3 .word-chip,
+#part-4 #answerText4 .word-chip {
+  margin: 3px 5px;
+}
+
+/* Clear comfortable gap: model sentence → feedback → five buttons */
+#part-5 .pronoun-result {
+  margin-top: var(--space-block) !important;
+  margin-bottom: 0;
+  padding: 12px 14px;
+  position: relative;
+  z-index: 0;
+}
+#part-5 .pronoun-result:not(.hidden) {
+  min-height: calc(var(--fs-sentence) * 2.15);
+}
+#part-5 .p5-bottom-controls {
+  margin-top: var(--space-block) !important;
+  margin-bottom: 2px;
+}
+
+#part-6 .sentence-actions,
+#part-3 .sentence-actions,
+#part-4 .sentence-actions {
+  margin-top: var(--space-block);
+  gap: 10px;
+}
+
+/* Part 6 item cards: looser padding; words stay above the 2×2 buttons */
+#part-6 .p6-slot,
+#p6SlotsContainer .p6-slot {
+  padding: 10px 10px 12px;
+  gap: 8px;
+  overflow: visible;
+  height: auto;
+  max-height: none;
+}
+#part-6 .p6-slot .p6-slot-icons,
+#part-6 .p6-slot .word-text,
+#part-6 .p6-slot .p6-word {
+  overflow: visible;
+}
+#part-6 .p6-slot .word-text,
+#part-6 .p6-slot .p6-word {
+  margin-bottom: 6px;
+}
+#part-6 .p6-slot .cycle-row {
+  margin-top: 4px;
+  gap: 6px;
+}
+
+#part-5 .classmate-strip,
+#part-6 #p6ClassmateBar {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+/* Parts 3 / 4 wheel rows may also grow instead of clipping */
+#part-3 .wheels-row,
+#part-4 .wheels-row {
+  overflow: visible;
+  min-height: 240px;
+}
+
+
+/* ===== v8 e-board: large stationery icons + larger names ===== */
+
+/* Name pills must be easy to read from across the classroom.
+   Horizontal scroll of the pill row is still allowed. */
+.pill-btn,
+#part-5 .pill-btn,
+#part-6 .pill-btn {
+  min-height: 64px !important;
+  padding: 6px 14px !important;
+  font-size: var(--fs-btn) !important;
+  line-height: 1.1;
+  border-width: 3px;
+  border-radius: 16px;
+  font-weight: 800;
+}
+@media (min-width: 1920px) {
+  .pill-btn,
+  #part-5 .pill-btn,
+  #part-6 .pill-btn {
+    min-height: 80px !important;
+    padding: 8px 18px !important;
+  }
+}
+#part-5 .classmate-strip,
+#part-6 #p6ClassmateBar {
+  max-height: none;
+  overflow: visible;
+}
+#part-5 .pill-row,
+#part-6 #p6ClassmateBar .pill-row {
+  max-height: none !important;
+  min-height: 64px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Names in questions and sentences (e.g. Hazel) use word type, with spare room */
+.classmate-name,
+#part-5 .classmate-name,
+#part-6 .classmate-name,
+.word-chip.chip-name {
+  font-size: var(--fs-word) !important;
+  font-weight: 800;
+  line-height: 1.15;
+  padding: 0 0.2em;
+}
+
+/* Part 1 vocabulary cards: large reused stationery icons (CSS was capping them at 44px) */
+#stationeryGrid .item-card svg,
+#part-1 .item-card svg,
+#part-1 .item-icons svg {
+  width: 80px;
+  height: 80px;
+  max-width: 80px;
+  max-height: 80px;
+}
+@media (min-width: 1920px) {
+  #stationeryGrid .item-card svg,
+  #part-1 .item-card svg,
+  #part-1 .item-icons svg {
+    width: 112px;
+    height: 112px;
+    max-width: 112px;
+    max-height: 112px;
+  }
+}
+
+/* Result / question pictures also larger, but still wrap if the count is high */
+.visual-icons svg,
+#part-3 .visual-icons svg,
+#part-4 .visual-icons svg,
+#part-5 .visual-icons svg {
+  width: 64px;
+  height: 64px;
+  max-width: 64px;
+  max-height: 64px;
+}
+@media (min-width: 1920px) {
+  .visual-icons svg,
+  #part-3 .visual-icons svg,
+  #part-4 .visual-icons svg,
+  #part-5 .visual-icons svg {
+    width: 88px;
+    height: 88px;
+    max-width: 88px;
+    max-height: 88px;
+  }
+}
+
+/* Part 6 item-card icons (no circular wheel in this part — enlarge the same SVGs) */
+#part-6 .p6-slot-icons svg {
+  width: 72px;
+  height: 72px;
+  max-width: 72px;
+  max-height: 72px;
+}
+#part-6 #p6SlotsContainer.slots-3 .p6-slot-icons svg {
+  width: 64px;
+  height: 64px;
+  max-width: 64px;
+  max-height: 64px;
+}
+@media (min-width: 1920px) {
+  #part-6 .p6-slot-icons svg {
+    width: 96px;
+    height: 96px;
+    max-width: 96px;
+    max-height: 96px;
+  }
+  #part-6 #p6SlotsContainer.slots-3 .p6-slot-icons svg {
+    width: 84px;
+    height: 84px;
+    max-width: 84px;
+    max-height: 84px;
+  }
+}
+
+
+/* Part 6 cards must stack: head → icons → words → 2×2 buttons, no overlap.
+   Cards grow with content; main scrolls if needed. */
+#part-6 .part6-stage,
+#part-6.p6-full .part6-stage {
+  align-items: start;
+  height: auto !important;
+  overflow: visible;
+}
+#p6SlotsContainer,
+#part-6 #p6SlotsContainer {
+  height: auto !important;
+  max-height: none;
+  min-height: 0;
+  align-items: start;
+  overflow: visible;
+}
+#part-6 .p6-slot,
+#p6SlotsContainer .p6-slot,
+#part-6 #p6SlotsContainer .p6-slot {
+  display: flex !important;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible;
+  align-items: stretch;
+}
+#part-6 .p6-slot-head { flex: 0 0 auto; }
+#part-6 .p6-slot-icons {
+  flex: 0 0 auto;
+  overflow: visible;
+  min-height: 0;
+  position: relative;
+  z-index: 0;
+}
+#part-6 .p6-slot .word-text,
+#part-6 .p6-slot .p6-word {
+  flex: 0 0 auto;
+  overflow: visible;
+  position: relative;
+  z-index: 1;
+  margin-top: 4px;
+  margin-bottom: 8px;
+}
+#part-6 .p6-slot .cycle-row {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+
+/* ===== v9: root-level scrolling (fix v8 scroll failure) =====
+   Root cause: html, body { overflow: hidden; height/max-height: 100vh }
+   AND the more specific .iwb-main { overflow: hidden } overrode
+   v8's main { overflow-y: auto }. overflow:hidden still reports
+   scrollHeight > clientHeight, so programmatic scrollTop can move,
+   but mouse wheel, Page Down, End and drag cannot, leaving content
+   clipped under the footer. v9 makes the document (html) the real
+   user-scrollable container so DevTools Responsive matches classroom Chrome.
+*/
+html {
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scrollbar-gutter: stable;
+}
+body {
+  height: auto !important;
+  max-height: none !important;
+  min-height: 100%;
+  min-height: 100vh;
+  overflow: visible !important;
+}
+main.iwb-main,
+.iwb-main {
+  flex: 1 0 auto;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0;
+  overflow: visible !important;
+}
+.part-section:not(.hidden) {
+  overflow: visible !important;
+  height: auto !important;
+  min-height: 0;
+  flex: 1 0 auto;
+}
+.iwb-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  flex: 0 0 auto;
+}
+.iwb-footer {
+  position: relative;
+  z-index: 20;
+  flex: 0 0 auto;
+}
+
+/* Name pills: allow obvious horizontal scroll when the row overflows */
+#part-5 .pill-row,
+#part-6 #p6ClassmateBar .pill-row {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  min-width: 0;
+}
+
+/* Avoid mid-word hyphenation such as "col- / our" on Part 1 cards */
+.item-card .word-text,
+.num-card .word-text,
+#stationeryGrid .word-text {
+  hyphens: none;
+  -webkit-hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+
+/* ===== v10: full-width name strip + unclipped Use Name hint =====
+   Root cause: v5c packed #part-5 .classmate-strip (and later Part 6)
+   into a single row. After the type field, Girl, Boy and Use Name,
+   the leftover pill track was narrower than one enlarged pill, so
+   horizontal scroll only ever revealed fragments ("rson", "Gi", "L").
+   The red hint lived in that same leftover slot and was clipped to
+   "Please typ" at 1280, and at 1920 it squeezed the pills further.
+   v10 stacks a control row, then a full-width hint, then a full-width
+   name strip. Pills wrap so every visible name is complete. */
+#part-5 .classmate-strip,
+#part-6 #p6ClassmateBar {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  overflow: visible !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  height: auto !important;
+  gap: 8px;
+  padding: 8px 10px;
+}
+#part-5 .classmate-row,
+#part-6 #p6ClassmateBar .classmate-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  flex: 0 0 auto;
+  min-width: 0;
+  overflow: visible;
+}
+#part-5 .name-hint,
+#part-6 #p6ClassmateBar .name-hint,
+#customNameHint,
+#p6CustomNameHint {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  width: max-content;
+  max-width: 100%;
+  min-width: 18em;
+  margin: 0;
+  padding: 2px 12px 2px 2px;
+  white-space: nowrap;
+  overflow: visible;
+  font-size: var(--fs-chrome);
+  font-weight: 800;
+  line-height: 1.25;
+  color: #9f1239;
+}
+#part-5 .pill-row,
+#part-6 #p6ClassmateBar .pill-row,
+#classmatePills,
+#p6ClassmatePills {
+  display: flex !important;
+  flex-direction: row;
+  flex-wrap: wrap !important;
+  overflow-x: auto;
+  overflow-y: visible;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100%;
+  flex: 0 0 auto !important;
+  gap: 8px;
+  align-items: center;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 8px;
+}
+#part-5 .pill-btn,
+#part-6 .pill-btn,
+#classmatePills .pill-btn,
+#p6ClassmatePills .pill-btn {
+  flex: 0 0 auto !important;
+  width: max-content;
+  max-width: none !important;
+  min-height: 80px !important;
+  white-space: nowrap;
+  overflow: visible !important;
+  text-overflow: clip;
+  scroll-snap-align: start;
+}
+@media (min-width: 1920px) {
+  #part-5 .pill-btn,
+  #part-6 .pill-btn,
+  #classmatePills .pill-btn,
+  #p6ClassmatePills .pill-btn {
+    min-height: 110px !important;
+  }
+}
+
+</style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <header class="iwb-header">
+    <div class="iwb-header-inner">
+      <div class="iwb-title-block">
+        <span class="iwb-logo" aria-hidden="true">🎡</span>
+        <h1>P1 Stationery Wheel</h1>
+      </div>
+      <nav class="iwb-tabs" aria-label="Lesson Parts">
+        <button type="button" onclick="switchTab(1)" id="tab-1" class="nav-tab btn-3d theme-sky is-active">1.<br>Stationery</button>
+        <button type="button" onclick="switchTab(2)" id="tab-2" class="nav-tab btn-3d theme-num">2.<br>Numbers</button>
+        <button type="button" onclick="switchTab(3)" id="tab-3" class="nav-tab btn-3d theme-emerald">3.<br>I have...</button>
+        <button type="button" onclick="switchTab(4)" id="tab-4" class="nav-tab btn-3d theme-amber">4.<br>+ Colour</button>
+        <button type="button" onclick="switchTab(5)" id="tab-5" class="nav-tab btn-3d theme-purple">5.<br>Classmate</button>
+        <button type="button" onclick="switchTab(6)" id="tab-6" class="nav-tab btn-3d theme-rose">6.<br>'and'</button>
+      </nav>
+      <div class="iwb-tools">
+        <button type="button" onclick="toggleMute()" id="muteBtn" title="Toggle Sound" class="btn-3d hit btn-amber-soft">🔊</button>
+        <button type="button" onclick="toggleFullScreen()" id="fsBtn" title="Full Screen" class="btn-3d hit btn-slate-soft">⛶</button>
+      </div>
+    </div>
+    <p id="fsHint" class="fs-hint hidden" role="status"></p>
+    <p id="speechHint" class="fs-hint hidden" role="status"></p>
+  </header>
+
+  <main class="iwb-main">
+
+    <section id="part-1" class="part-section">
+      <div class="part-toolbar card-sky">
+        <div class="part-heading">
+          <span class="part-badge badge-sky">Part 1 • Vocabulary &amp; Plurals</span>
+          <h2 class="question-text">Tap a picture to listen! Compare <span class="mark-green underline">1 (one)</span> vs <span class="mark-rose underline">2+ (many)</span></h2>
+        </div>
+        <div class="part-actions">
+          <button type="button" onclick="setPart1Mode('singular')" id="p1-sing-btn" class="btn-3d hit btn-green-solid is-selected">1 = Singular (a / an ...)</button>
+          <button type="button" onclick="setPart1Mode('plural')" id="p1-plur-btn" class="btn-3d hit btn-rose-soft">2+ = Plural (+ s)</button>
+          <button type="button" onclick="speakAllStationery()" class="btn-3d hit btn-amber-solid">🗣️ Speak All</button>
+        </div>
+      </div>
+      <div id="stationeryGrid" class="items-grid-3"></div>
+    </section>
+
+    <section id="part-2" class="part-section hidden">
+      <div class="part-toolbar card-sky">
+        <div class="part-heading">
+          <span class="part-badge badge-sky">Part 2 • Counting 1 to 10</span>
+          <h2 class="question-text">Tap each number to count the dots!</h2>
+        </div>
+        <div class="rule-banner">
+          <span class="rule-ok">1 = a pen / an eraser</span>
+          <span>vs</span>
+          <span class="rule-many">2–10 = two pen<span class="plural-s underline">s</span></span>
+          <button type="button" onclick="speakAllNumbers()" class="btn-3d hit btn-sky-solid">🗣️ Count 1–10</button>
+        </div>
+      </div>
+      <div id="numbersGrid" class="numbers-grid"></div>
+    </section>
+
+    <section id="part-3" class="part-section hidden">
+      <div class="part-toolbar card-emerald">
+        <div class="part-heading">
+          <span class="part-badge badge-emerald">Part 3</span>
+          <h2 class="question-text">Spin the Wheels &amp; Speak!</h2>
+        </div>
+        <div class="part-actions">
+          <button type="button" onclick="spinPart3()" id="spinBothBtn3" data-spin class="btn-3d hit btn-green-solid">🎡 SPIN BOTH WHEELS!</button>
+          <button type="button" onclick="toggleWords(3)" id="toggleWordsBtn3" class="btn-3d hit btn-amber-soft">👁️ Hide Words</button>
+        </div>
+      </div>
+      <div class="wheels-row wheels-2">
+        <div class="wheel-card card-sky">
+          <div class="wheel-head">
+            <span class="wheel-label">1. Number (1–10)</span>
+            <button type="button" onclick="spinSingleWheel('p3-num')" data-spin class="btn-3d hit btn-sky-soft">↻ Spin</button>
+          </div>
+          <div class="wheel-stage">
+            <div class="wheel-pointer">🔻</div>
+            <canvas id="canvas-p3-num" width="310" height="310" class="wheel-canvas"></canvas>
+          </div>
+        </div>
+        <div class="wheel-card card-amber">
+          <div class="wheel-head">
+            <span class="wheel-label">2. Stationery (9 items)</span>
+            <button type="button" onclick="spinSingleWheel('p3-item')" data-spin class="btn-3d hit btn-amber-soft">↻ Spin</button>
+          </div>
+          <div class="wheel-stage">
+            <div class="wheel-pointer">🔻</div>
+            <canvas id="canvas-p3-item" width="310" height="310" class="wheel-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+      <div id="resultCard3" class="sentence-band band-emerald">
+        <div class="sentence-block">
+          <p id="questionText3" class="question-text">How many <span class="question-word underline">pencils</span> do you have?</p>
+          <div id="visualIcons3" class="visual-icons"></div>
+          <p id="answerText3" class="sentence-text">I have <span class="word-chip chip-num">three</span> <span class="word-chip chip-item">pencil<span class="plural-s underline">s</span></span>.</p>
+        </div>
+        <div class="sentence-actions">
+          <button type="button" onclick="speakQuestion(3)" class="btn-3d hit btn-sky-solid">🔊 Listen Question</button>
+          <button type="button" onclick="speakAnswer(3)" class="btn-3d hit btn-green-solid">🔊 Listen Answer</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="part-4" class="part-section hidden">
+      <div class="part-toolbar card-amber">
+        <div class="part-heading">
+          <span class="part-badge badge-amber">Part 4</span>
+          <h2 class="question-text">Add a Colour Word! 🎨</h2>
+        </div>
+        <div class="part-actions">
+          <button type="button" onclick="spinPart4()" id="spinAllBtn4" data-spin class="btn-3d hit btn-amber-solid">🎨 SPIN ALL 3 WHEELS!</button>
+          <button type="button" onclick="toggleWords(4)" id="toggleWordsBtn4" class="btn-3d hit btn-sky-soft">👁️ Hide Words</button>
+        </div>
+      </div>
+      <div class="wheels-row wheels-3">
+        <div class="wheel-card card-sky">
+          <div class="wheel-head">
+            <span class="wheel-label">1. Number</span>
+            <button type="button" onclick="spinSingleWheel('p4-num')" data-spin class="btn-3d hit btn-sky-soft">↻ Spin</button>
+          </div>
+          <div class="wheel-stage">
+            <div class="wheel-pointer">🔻</div>
+            <canvas id="canvas-p4-num" width="250" height="250" class="wheel-canvas"></canvas>
+          </div>
+        </div>
+        <div class="wheel-card card-rose">
+          <div class="wheel-head">
+            <span class="wheel-label">2. Colour</span>
+            <button type="button" onclick="spinSingleWheel('p4-col')" data-spin class="btn-3d hit btn-rose-soft">↻ Spin</button>
+          </div>
+          <div class="wheel-stage">
+            <div class="wheel-pointer">🔻</div>
+            <canvas id="canvas-p4-col" width="250" height="250" class="wheel-canvas"></canvas>
+          </div>
+        </div>
+        <div class="wheel-card card-amber">
+          <div class="wheel-head">
+            <span class="wheel-label">3. Stationery</span>
+            <button type="button" onclick="spinSingleWheel('p4-item')" data-spin class="btn-3d hit btn-amber-soft">↻ Spin</button>
+          </div>
+          <div class="wheel-stage">
+            <div class="wheel-pointer">🔻</div>
+            <canvas id="canvas-p4-item" width="250" height="250" class="wheel-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="sentence-band band-amber">
+        <div class="sentence-block">
+          <p id="questionText4" class="question-text">How many <span class="question-word underline">rulers</span> do you have?</p>
+          <div id="visualIcons4" class="visual-icons"></div>
+          <p id="answerText4" class="sentence-text">I have <span class="word-chip chip-num">two</span> <span class="word-chip chip-col">blue</span> <span class="word-chip chip-item">rulers</span>.</p>
+        </div>
+        <div class="sentence-actions">
+          <button type="button" onclick="speakQuestion(4)" class="btn-3d hit btn-sky-solid">🔊 Listen Question</button>
+          <button type="button" onclick="speakAnswer(4)" class="btn-3d hit btn-amber-solid">🔊 Listen Answer</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="part-5" class="part-section hidden">
+      <div class="part-toolbar card-purple">
+        <div class="part-heading">
+          <span class="part-badge badge-purple">Part 5</span>
+          <h2 class="question-text">My Classmate: <br><span class="underline" style="color:#6b21a8">He / She has...</span></h2>
+        </div>
+        <div class="part-actions">
+          <button type="button" onclick="toggleP5Colour()" id="p5ColourToggleBtn" class="btn-3d hit btn-rose-solid">🎨 Colour: ON</button>
+          <button type="button" onclick="spinPart5()" id="spinAllBtn5" data-spin class="btn-3d hit btn-purple-solid">🎲 SPIN CLASSMATE!</button>
+          <button type="button" onclick="toggleWords(5)" id="toggleWordsBtn5" class="btn-3d hit btn-amber-soft">👁️ Hide Words</button>
+        </div>
+      </div>
+      <div class="classmate-strip">
+        <div class="classmate-row">
+          <p class="classmate-hint">👧👦 Pick or type a classmate name:</p>
+          <input type="text" id="customNameInput" placeholder="Type a name..." maxlength="16" class="name-input" />
+          <button type="button" onclick="setCustomGender('girl')" id="custom-gen-girl" class="btn-3d hit btn-pink-solid">👧 Girl</button>
+          <button type="button" onclick="setCustomGender('boy')" id="custom-gen-boy" class="btn-3d hit btn-sky-soft">👦 Boy</button>
+          <button type="button" onclick="applyCustomName()" class="btn-3d hit btn-purple-solid">Use Name</button>
+        </div>
+        <p id="customNameHint" class="name-hint hidden" role="status"></p>
+        <div id="classmatePills" class="pill-row"></div>
+      </div>
+      <div class="part5-stage">
+        <div class="wheels-row wheels-3">
+          <div class="wheel-card card-sky">
+            <div class="wheel-head">
+              <span class="wheel-label">1. Number</span>
+              <button type="button" onclick="spinSingleWheel('p5-num')" data-spin class="btn-3d hit btn-sky-soft"><span class="btn-ico" aria-hidden="true">↻</span><span class="btn-label">Spin</span></button>
+            </div>
+            <div class="wheel-stage">
+              <div class="wheel-pointer">🔻</div>
+              <canvas id="canvas-p5-num" width="235" height="235" class="wheel-canvas"></canvas>
+            </div>
+          </div>
+          <div id="p5ColourWheelCard" class="wheel-card card-rose">
+            <div class="wheel-head">
+              <span class="wheel-label">2. Colour</span>
+              <button type="button" onclick="spinSingleWheel('p5-col')" data-spin class="btn-3d hit btn-rose-soft"><span class="btn-ico" aria-hidden="true">↻</span><span class="btn-label">Spin</span></button>
+            </div>
+            <div class="wheel-stage">
+              <div class="wheel-pointer">🔻</div>
+              <canvas id="canvas-p5-col" width="235" height="235" class="wheel-canvas"></canvas>
+            </div>
+          </div>
+          <div class="wheel-card card-amber">
+            <div class="wheel-head">
+              <span class="wheel-label">3. Stationery</span>
+              <button type="button" onclick="spinSingleWheel('p5-item')" data-spin class="btn-3d hit btn-amber-soft"><span class="btn-ico" aria-hidden="true">↻</span><span class="btn-label">Spin</span></button>
+            </div>
+            <div class="wheel-stage">
+              <div class="wheel-pointer">🔻</div>
+              <canvas id="canvas-p5-item" width="235" height="235" class="wheel-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="sentence-band band-purple">
+          <div class="sentence-block">
+            <p id="questionText5" class="question-text"><span id="classmateAvatarBadge">👧</span> How many <span class="question-word underline">pencils</span> does <span class="underline classmate-name">Hazel</span> have?</p>
+            <div id="visualIcons5" class="visual-icons"></div>
+            <p id="answerText5" class="sentence-text"></p>
+          </div>
+          <div id="pronounResultBox5" class="pronoun-result hidden">
+            <p id="pronounSentenceText5" class="sentence-text"></p>
+          </div>
+          <div class="sentence-actions p5-bottom-controls">
+            <button type="button" onclick="chooseP5Pronoun('He')" id="btnPronounHe" class="btn-3d hit btn-sky-solid"><span class="btn-ico" aria-hidden="true">👦</span><span class="btn-label">He</span></button>
+            <button type="button" onclick="chooseP5Pronoun('She')" id="btnPronounShe" class="btn-3d hit btn-pink-solid"><span class="btn-ico" aria-hidden="true">👧</span><span class="btn-label">She</span></button>
+            <button type="button" onclick="speakQuestion(5)" class="btn-3d hit btn-purple-solid"><span class="btn-ico" aria-hidden="true">🔊</span><span class="btn-label">Question</span></button>
+            <button type="button" onclick="speakAnswer(5)" class="btn-3d hit btn-purple-solid"><span class="btn-ico" aria-hidden="true">🔊</span><span class="btn-label">Answer</span></button>
+            <button type="button" onclick="speakP5PronounSentence()" id="speakPronounBtn5" class="hidden btn-3d hit btn-green-solid"><span class="btn-ico" aria-hidden="true">🔊</span><span class="btn-label">Listen</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="part-6" class="part-section hidden">
+      <div class="part-toolbar card-rose">
+        <div class="part-heading">
+          <span class="part-badge badge-rose">Part 6</span>
+          <h2 class="question-text">Using <span class="word-chip chip-and" style="font-size: inherit !important;">and</span></h2>
+        </div>
+        <div class="part-actions">
+          <button type="button" onclick="setP6ItemCount(2)" id="p6-count-2" class="btn-3d hit btn-sky-solid is-selected">2 Items</button>
+          <button type="button" onclick="setP6ItemCount(3)" id="p6-count-3" class="btn-3d hit btn-sky-soft">3 Items</button>
+          <button type="button" onclick="setP6Subject('me')" id="p6-subj-me" class="btn-3d hit btn-purple-solid is-selected">I have...</button>
+          <button type="button" onclick="setP6Subject('classmate')" id="p6-subj-classmate" class="btn-3d hit btn-purple-soft">Classmate has...</button>
+          <button type="button" onclick="toggleP6Colour()" id="p6ColourToggleBtn" class="btn-3d hit btn-slate-soft">🎨 Colour: OFF</button>
+          <button type="button" onclick="spinPart6All()" id="spinAllBtn6" data-spin class="btn-3d hit btn-rose-solid">🎡 SPIN ALL!</button>
+          <button type="button" onclick="toggleWords(6)" id="toggleWordsBtn6" class="btn-3d hit btn-amber-soft">👁️ Hide Words</button>
+        </div>
+      </div>
+      <div id="p6ClassmateBar" class="classmate-strip hidden">
+        <div class="classmate-row">
+          <p class="classmate-hint">Pick or type a classmate name:</p>
+          <input type="text" id="p6CustomNameInput" placeholder="Type a name..." maxlength="16" class="name-input" />
+          <button type="button" onclick="applyP6CustomName()" class="btn-3d hit btn-purple-solid">Use Name</button>
+        </div>
+        <p id="p6CustomNameHint" class="name-hint hidden" role="status"></p>
+        <div id="p6ClassmatePills" class="pill-row"></div>
+      </div>
+      <div class="part6-stage">
+        <div id="p6SlotsContainer" class="slots-2"></div>
+        <div class="sentence-band band-rose">
+          <div class="sentence-block">
+            <p id="questionText6" class="question-text"><span id="p6AvatarBadge">🙋</span> What stationery do you have?</p>
+            <p id="answerText6" class="sentence-text"></p>
+          </div>
+          <div class="sentence-actions">
+            <button type="button" onclick="speakQuestion(6)" class="btn-3d hit btn-sky-solid">🔊 Listen Question</button>
+            <button type="button" onclick="speakAnswer(6)" class="btn-3d hit btn-rose-solid">🔊 Listen Sentence</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="iwb-footer">
+    Primary 1 English Speaking &amp; Writing Preparation • Tap any card or speaker icon to practise!
+  </footer>
+
+  <script>
+
+    // -------------------------------------------------------------------------
+    // 1. DATA DEFINITIONS (BRITISH ENGLISH, LOWERCASE CONVENTIONS)
+    // -------------------------------------------------------------------------
+    const STATIONERY_ITEMS = [
+      { id: 'pencil_case', singular: 'pencil case', plural: 'pencil cases', article: 'a', suffix: 's', wheelColor: '#FCA5A5', defaultHex: '#EF4444' },
+      { id: 'colour_pencil', singular: 'colour pencil', plural: 'colour pencils', article: 'a', suffix: 's', wheelColor: '#FDBA74', defaultHex: '#F97316' },
+      { id: 'crayon', singular: 'crayon', plural: 'crayons', article: 'a', suffix: 's', wheelColor: '#FDE047', defaultHex: '#EAB308' },
+      { id: 'glue_stick', singular: 'glue stick', plural: 'glue sticks', article: 'a', suffix: 's', wheelColor: '#86EFAC', defaultHex: '#22C55E' },
+      { id: 'pen', singular: 'pen', plural: 'pens', article: 'a', suffix: 's', wheelColor: '#67E8F9', defaultHex: '#06B6D4' },
+      { id: 'pencil', singular: 'pencil', plural: 'pencils', article: 'a', suffix: 's', wheelColor: '#93C5FD', defaultHex: '#3B82F6' },
+      { id: 'eraser', singular: 'eraser', plural: 'erasers', article: 'an', suffix: 's', wheelColor: '#C4B5FD', defaultHex: '#8B5CF6' },
+      { id: 'ruler', singular: 'ruler', plural: 'rulers', article: 'a', suffix: 's', wheelColor: '#F0ABFC', defaultHex: '#D946EF' },
+      { id: 'book', singular: 'book', plural: 'books', article: 'a', suffix: 's', wheelColor: '#FDA4AF', defaultHex: '#F43F5E' }
+    ];
+
+    const NUMBERS_DATA = [
+      { num: 1, word: 'one', color: '#FCA5A5' },
+      { num: 2, word: 'two', color: '#FDBA74' },
+      { num: 3, word: 'three', color: '#FDE047' },
+      { num: 4, word: 'four', color: '#BEF264' },
+      { num: 5, word: 'five', color: '#86EFAC' },
+      { num: 6, word: 'six', color: '#5EEAD4' },
+      { num: 7, word: 'seven', color: '#7DD3FC' },
+      { num: 8, word: 'eight', color: '#A5B4FC' },
+      { num: 9, word: 'nine', color: '#D8B4FE' },
+      { num: 10, word: 'ten', color: '#F9A8D4' }
+    ];
+
+    const COLOURS_DATA = [
+      { name: 'red', hex: '#EF4444', textHex: '#FFFFFF' },
+      { name: 'blue', hex: '#3B82F6', textHex: '#FFFFFF' },
+      { name: 'yellow', hex: '#FACC15', textHex: '#1E293B' },
+      { name: 'green', hex: '#22C55E', textHex: '#FFFFFF' },
+      { name: 'pink', hex: '#F472B6', textHex: '#1E293B' },
+      { name: 'purple', hex: '#A855F7', textHex: '#FFFFFF' },
+      { name: 'orange', hex: '#F97316', textHex: '#FFFFFF' },
+      { name: 'black', hex: '#1E293B', textHex: '#FFFFFF' }
+    ];
+
+    const CLASSMATES_DATA = [
+      { name: 'Hazel', gender: 'girl', emoji: '👧' },
+      { name: 'Azalea', gender: 'girl', emoji: '👧' },
+      { name: 'Latasha', gender: 'girl', emoji: '👧' },
+      { name: 'Jayden', gender: 'boy', emoji: '👦' },
+      { name: 'Hayden', gender: 'boy', emoji: '👦' },
+      { name: 'Jeffrey', gender: 'boy', emoji: '👦' },
+      { name: 'Jeremy', gender: 'boy', emoji: '👦' },
+      { name: 'Gavis', gender: 'boy', emoji: '👦' },
+      { name: 'Edward', gender: 'boy', emoji: '👦' },
+      { name: 'Karson', gender: 'boy', emoji: '👦' }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. CUSTOM INLINE SVG GENERATOR FOR ALL 9 STATIONERY ITEMS
+    // -------------------------------------------------------------------------
+    function getStationerySVG(id, fillHex = null, sizeClass = 'w-20 h-20') {
+      const c = fillHex || (STATIONERY_ITEMS.find(i => i.id === id)?.defaultHex || '#3B82F6');
+      switch (id) {
+        case 'pencil_case':
+          return `<svg viewBox="0 0 100 100" class="${sizeClass} drop-shadow-sm">
+            <rect x="10" y="28" width="80" height="46" rx="14" fill="${c}" stroke="#1E293B" stroke-width="5"/>
+            <line x1="12" y1="45" x2="88" y2="45" stroke="#1E293B" stroke-width="4" stroke-dasharray="6 4"/>
+            <rect x="74" y="39" width="14" height="12" rx="4" fill="#FACC15" stroke="#1E293B" stroke-width="3.5"/>
+            <circle cx="34" cy="60" r="3" fill="#1E293B"/>
+            <circle cx="52" cy="60" r="3" fill="#1E293B"/>
+            <path d="M40 63 Q43 67 46 63" stroke="#1E293B" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>`;
+        case 'colour_pencil':
+          return `<svg viewBox="0 0 100 100" class="${sizeClass} drop-shadow-sm">
+            <g transform="rotate(-35 50 50)">
+              <rect x="38" y="26" width="24" height="58" rx="4" fill="${c}" stroke="#1E293B" stroke-width="4.5"/>
+              <line x1="46" y1="26" x2="46" y2="84" stroke="rgba(255,255,255,0.45)" stroke-width="3"/>
+              <polygon points="38,26 62,26 50,8" fill="#FDE68A" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+              <polygon points="46,15 54,15 50,8" fill="${c}"/>
+            </g>
+          </svg>`;
+        case 'crayon':
+          return `<svg viewBox="0 0 100 100" class="${sizeClass} drop-shadow-sm">
+            <g transform="rotate(-30 50 50)">
+              <rect x="36" y="28" width="28" height="58" rx="5" fill="${c}" stroke="#1E293B" stroke-width="4.5"/>
+              <rect x="36" y="42" width="28" height="30" fill="#FFFBEB" stroke="#1E293B" stroke-width="3.5"/>
+              <line x1="42" y1="52" x2="58" y2="52" stroke="#1E293B" stroke-width="3"/>
+              <line x1="42" y1="62" x2="58" y2="62" stroke="#1E293B" stroke-width="3"/>
+              <polygon points="38,28 62,28 56,10 44,10" fill="${c}" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+            </g>
+          </svg>`;
+        case 'glue_stick':
+          return `<svg viewBox="0 0 100 100" class="${sizeClass} drop-shadow-sm">
+            <rect x="32" y="34" width="36" height="52" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5"/>
+            <rect x="32" y="46" width="36" height="24" fill="${c}" stroke="#1E293B" stroke-width="3.5"/>
+            <rect x="34" y="16" width="32" height="18" rx="4" fill="${c}" stroke="#1E293B" stroke-width="4.5"/>
+            <rect x="30" y="80" width="40" height="8" rx="3" fill="#CBD5E1" stroke="#1E293B" stroke-width="4"/>
+          </svg>`;
+        case 'pen':
+          return `<svg viewBox="0 0 100 100" class="${sizeClass} drop-shadow-sm">
+            <g transform="rotate(35 50 50)">
+              <rect x="40" y="20" width="20" height="54" rx="6" fill="${c}" stroke="#1E293B" stroke-width="4.5"/>
+              <path d="M60 28 H68 V50" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="40,74 60,74 50,92" fill="#E2E8F0" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+              <circle cx="50" cy="91" r="2.5" fill="#1E293B"/>
+            </g>
+          </svg>`;
+        case 'pencil':
+          return `<svg viewBox="0 0 100 100" class="${sizeClass} drop-shadow-sm">
+            <g transform="rotate(35 50 50)">
+              <rect x="39" y="14" width="22" height="14" rx="4" fill="#F472B6" stroke="#1E293B" stroke-width="4.5"/>
+              <rect x="39" y="26" width="22" height="7" fill="#CBD5E1" stroke="#1E293B" stroke-width="3.5"/>
+              <rect x="39" y="33" width="22" height="42" fill="${fillHex || '#FACC15'}" stroke="#1E293B" stroke-width="4.5"/>
+              <polygon points="39,75 61,75 50,93" fill="#FDE68A" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+              <polygon points="46,86 54,86 50,93" fill="#1E293B"/>
+            </g>
+          </svg>`;
+        case 'eraser':
+          return `<svg viewBox="0 0 100 100" class="${sizeClass} drop-shadow-sm">
+            <g transform="rotate(-18 50 50)">
+              <rect x="16" y="32" width="68" height="38" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5"/>
+              <rect x="34" y="32" width="50" height="38" rx="6" fill="${c}" stroke="#1E293B" stroke-width="4.5"/>
+              <line x1="46" y1="45" x2="72" y2="45" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+            </g>
+          </svg>`;
+        case 'ruler':
+          return `<svg viewBox="0 0 100 100" class="${sizeClass} drop-shadow-sm">
+            <g transform="rotate(-35 50 50)">
+              <rect x="10" y="34" width="80" height="32" rx="5" fill="${c}" stroke="#1E293B" stroke-width="4.5"/>
+              <line x1="22" y1="34" x2="22" y2="46" stroke="#1E293B" stroke-width="3.5"/>
+              <line x1="34" y1="34" x2="34" y2="42" stroke="#1E293B" stroke-width="3.5"/>
+              <line x1="46" y1="34" x2="46" y2="48" stroke="#1E293B" stroke-width="3.5"/>
+              <line x1="58" y1="34" x2="58" y2="42" stroke="#1E293B" stroke-width="3.5"/>
+              <line x1="70" y1="34" x2="70" y2="46" stroke="#1E293B" stroke-width="3.5"/>
+            </g>
+          </svg>`;
+        case 'book':
+        default:
+          return `<svg viewBox="0 0 100 100" class="${sizeClass} drop-shadow-sm">
+            <rect x="20" y="14" width="60" height="72" rx="7" fill="${c}" stroke="#1E293B" stroke-width="4.5"/>
+            <rect x="20" y="14" width="12" height="72" rx="3" fill="rgba(15,23,42,0.25)" stroke="#1E293B" stroke-width="4"/>
+            <rect x="40" y="26" width="30" height="18" rx="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+          </svg>`;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. STATE MANAGEMENT
+    // -------------------------------------------------------------------------
+    let currentTab = 1;
+    let part1Mode = 'singular';
+    let isMuted = false;
+
+    // Hide/Show words toggle states per part
+    const hideWordsState = { 3: false, 4: false, 5: false, 6: false };
+
+    // Part 3 Current Selection
+    let p3State = { numIdx: 2, itemIdx: 5 }; // default: 3 pencils
+
+    // Part 4 Current Selection
+    let p4State = { numIdx: 1, colIdx: 1, itemIdx: 7 }; // default: 2 blue rulers
+
+    // Part 5 Current Selection
+    let p5State = {
+      classmateIdx: 0,
+      customName: '',
+      customGender: 'girl',
+      nameFilter: null,
+      numIdx: 1,
+      colIdx: 2,
+      itemIdx: 5,
+      useColour: true,
+      selectedPronoun: null
+    };
+
+    // Part 6 Current Selection ('and' for 2 or 3 items)
+    let p6State = {
+      itemCount: 2,
+      subjectMode: 'me',
+      classmateIdx: 0,
+      customName: '',
+      useColour: false,
+      slots: [
+        { numIdx: 0, colIdx: 0, itemIdx: 5 }, // 1 pencil
+        { numIdx: 0, colIdx: 1, itemIdx: 6 }, // 1 eraser
+        { numIdx: 1, colIdx: 2, itemIdx: 7 }  // 2 rulers
+      ]
+    };
+
+    const wheelAngles = {
+      'p3-num': 0, 'p3-item': 0,
+      'p4-num': 0, 'p4-col': 0, 'p4-item': 0,
+      'p5-num': 0, 'p5-col': 0, 'p5-item': 0
+    };
+    const isSpinning = {};
+    let p6Spinning = false;
+
+    // -------------------------------------------------------------------------
+    // 4. WEB AUDIO API (SOUND EFFECTS) & BRITISH ENGLISH TTS
+    // -------------------------------------------------------------------------
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.15) {
+      if (isMuted) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playTickSound() {
+      playTone(620, 0.04, 'triangle', 0.12);
+    }
+
+    function playPopSound() {
+      playTone(520, 0.07, 'sine', 0.16);
+    }
+
+    function playWinFanfare() {
+      if (isMuted) return;
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((n, idx) => {
+        setTimeout(() => playTone(n, 0.22, 'triangle', 0.18), idx * 90);
+      });
+    }
+
+    // British English Voice Selection
+    let britishVoice = null;
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      britishVoice =
+        voices.find(v => v.lang === 'en-GB' && v.name.includes('Google')) ||
+        voices.find(v => v.lang === 'en-GB') ||
+        voices.find(v => v.lang.startsWith('en-')) ||
+        null;
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function showSpeechHint(msg) {
+      const el = document.getElementById('speechHint');
+      if (!el) return;
+      if (msg) {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      } else {
+        el.textContent = '';
+        el.classList.add('hidden');
+      }
+    }
+
+    function speakText(text, rate) {
+      rate = (rate == null) ? 0.88 : rate;
+      if (isMuted) return;
+      if (!('speechSynthesis' in window)) {
+        showSpeechHint('Speech is not available in this browser. Please try another browser, or check the computer sound.');
+        window.__ttsLog = window.__ttsLog || [];
+        window.__ttsLog.push({ ok: false, reason: 'no-speechSynthesis', text: text, time: Date.now() });
+        return;
+      }
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!britishVoice && voices.length) loadVoices();
+      if (voices.length === 0 && !britishVoice) {
+        showSpeechHint('No speech voices are available on this computer. Check the sound settings, or try another browser.');
+        window.__ttsLog = window.__ttsLog || [];
+        window.__ttsLog.push({ ok: false, reason: 'no-voices', text: text, time: Date.now() });
+        // Still attempt speak() in case voices arrive late.
+      } else {
+        showSpeechHint('');
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-GB';
+      if (britishVoice) utter.voice = britishVoice;
+      utter.rate = rate;
+      utter.pitch = 1.08;
+      window.__ttsLog = window.__ttsLog || [];
+      window.__ttsLog.push({
+        ok: true,
+        text: text,
+        lang: utter.lang,
+        voice: britishVoice ? britishVoice.name : null,
+        voiceCount: voices.length,
+        time: Date.now()
+      });
+      window.speechSynthesis.speak(utter);
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('muteBtn').textContent = isMuted ? '🔇' : '🔊';
+      if (isMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function toggleFullScreen() {
+      const hint = document.getElementById('fsHint');
+      const docEl = document.documentElement;
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      const showHint = (msg) => {
+        if (!hint) return;
+        hint.textContent = msg || 'Fullscreen is not available on this board.';
+        hint.classList.remove('hidden');
+      };
+      const hideHint = () => { if (hint) { hint.textContent = ''; hint.classList.add('hidden'); } };
+      if (!isFs) {
+        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.webkitRequestFullScreen;
+        if (!req) { showHint(); return; }
+        hideHint();
+        try {
+          const result = req.call(docEl);
+          if (result && typeof result.catch === 'function') {
+            result.catch(() => showHint());
+          }
+        } catch (err) {
+          showHint();
+        }
+      } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen;
+        if (exit) {
+          try { exit.call(document); } catch (err) { showHint(); }
+        }
+      }
+    }
+
+function updateFsIcon() {
+      const btn = document.getElementById('fsBtn');
+      if (!btn) return;
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      btn.textContent = isFs ? '⨉' : '⛶';
+      btn.title = isFs ? 'Exit Full Screen' : 'Full Screen';
+    }
+    document.addEventListener('fullscreenchange', updateFsIcon);
+    document.addEventListener('webkitfullscreenchange', updateFsIcon);
+
+    function refreshSpinLocks() {
+      const busy = Object.values(isSpinning).some(Boolean) || !!p6Spinning;
+      document.querySelectorAll('[data-spin]').forEach(btn => {
+        btn.disabled = busy;
+        btn.classList.toggle('is-disabled', busy);
+        btn.setAttribute('aria-disabled', busy ? 'true' : 'false');
+      });
+    }
+
+    function uniqueItemIndices(count, avoidDuring) {
+      const pool = STATIONERY_ITEMS.map((_, i) => i);
+      const picked = [];
+      for (let n = 0; n < count; n++) {
+        const available = pool.filter(i => !picked.includes(i));
+        const source = available.length ? available : pool;
+        picked.push(source[Math.floor(Math.random() * source.length)]);
+      }
+      return picked;
+    }
+
+    function showNameHint(id, message) {
+      const hint = document.getElementById(id);
+      if (!hint) return;
+      if (message) {
+        hint.textContent = message;
+        hint.classList.remove('hidden');
+      } else {
+        hint.textContent = '';
+        hint.classList.add('hidden');
+      }
+    }
+
+    function bindNameInputs() {
+      const bind = (inputId, applyFn) => {
+        const el = document.getElementById(inputId);
+        if (!el) return;
+        el.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            applyFn();
+          }
+        });
+      };
+      bind('customNameInput', applyCustomName);
+      bind('p6CustomNameInput', applyP6CustomName);
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. NAVIGATION TABS
+    // -------------------------------------------------------------------------
+    function restWheel(wheelKey, canvasId, index, sliceCount) {
+      const degPerSlice = 360 / sliceCount;
+      const targetMod = (360 - index * degPerSlice) % 360;
+      wheelAngles[wheelKey] = targetMod;
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      canvas.style.transition = 'none';
+      canvas.style.transform = 'rotate(' + targetMod + 'deg)';
+      void canvas.offsetWidth;
+      canvas.style.transition = '';
+    }
+
+    function syncWheelsForPart(part) {
+      if (part === 3) {
+        restWheel('p3-num', 'canvas-p3-num', p3State.numIdx, NUMBERS_DATA.length);
+        restWheel('p3-item', 'canvas-p3-item', p3State.itemIdx, STATIONERY_ITEMS.length);
+      } else if (part === 4) {
+        restWheel('p4-num', 'canvas-p4-num', p4State.numIdx, NUMBERS_DATA.length);
+        restWheel('p4-col', 'canvas-p4-col', p4State.colIdx, COLOURS_DATA.length);
+        restWheel('p4-item', 'canvas-p4-item', p4State.itemIdx, STATIONERY_ITEMS.length);
+      } else if (part === 5) {
+        restWheel('p5-num', 'canvas-p5-num', p5State.numIdx, NUMBERS_DATA.length);
+        restWheel('p5-col', 'canvas-p5-col', p5State.colIdx, COLOURS_DATA.length);
+        restWheel('p5-item', 'canvas-p5-item', p5State.itemIdx, STATIONERY_ITEMS.length);
+      }
+    }
+
+    function wheelPointerIndex(wheelKey, sliceCount) {
+      const mod = ((wheelAngles[wheelKey] % 360) + 360) % 360;
+      const deg = 360 / sliceCount;
+      return Math.round(((360 - mod) % 360) / deg) % sliceCount;
+    }
+    window.__wheelPointerIndex = wheelPointerIndex;
+    window.__syncWheelsForPart = syncWheelsForPart;
+
+    function switchTab(tabNum) {
+      playPopSound();
+      currentTab = tabNum;
+      document.querySelectorAll('.part-section').forEach(sec => sec.classList.add('hidden'));
+      const activeSec = document.getElementById('part-' + tabNum);
+      if (activeSec) activeSec.classList.remove('hidden');
+      for (let i = 1; i <= 6; i++) {
+        const btn = document.getElementById('tab-' + i);
+        if (!btn) continue;
+        btn.classList.toggle('is-active', i === tabNum);
+      }
+      if (tabNum === 3) {
+        drawNumberWheel('canvas-p3-num');
+        drawStationeryWheel('canvas-p3-item');
+        syncWheelsForPart(3);
+        renderPart3Result();
+      } else if (tabNum === 4) {
+        drawNumberWheel('canvas-p4-num');
+        drawColourWheel('canvas-p4-col');
+        drawStationeryWheel('canvas-p4-item');
+        syncWheelsForPart(4);
+        renderPart4Result();
+      } else if (tabNum === 5) {
+        drawNumberWheel('canvas-p5-num');
+        drawColourWheel('canvas-p5-col');
+        drawStationeryWheel('canvas-p5-item');
+        syncWheelsForPart(5);
+        renderPart5Result();
+      } else if (tabNum === 6) {
+        renderP6ClassmatePills();
+        renderPart6Slots();
+        renderPart6Result();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. PART 1: STATIONERY REVIEW LOGIC
+    // -------------------------------------------------------------------------
+    function setPart1Mode(mode) {
+      playPopSound();
+      part1Mode = mode;
+      const singBtn = document.getElementById('p1-sing-btn');
+      const plurBtn = document.getElementById('p1-plur-btn');
+      singBtn.classList.toggle('btn-green-solid', mode === 'singular');
+      singBtn.classList.toggle('is-selected', mode === 'singular');
+      singBtn.classList.toggle('btn-green-soft', mode !== 'singular');
+      plurBtn.classList.toggle('btn-rose-solid', mode === 'plural');
+      plurBtn.classList.toggle('is-selected', mode === 'plural');
+      plurBtn.classList.toggle('btn-rose-soft', mode !== 'plural');
+      renderStationeryGrid();
+    }
+
+    function formatPluralHTML(item) {
+      const base = item.singular;
+      return base + '<span class="plural-s underline">s</span>';
+    }
+
+    function renderStationeryGrid() {
+      const grid = document.getElementById('stationeryGrid');
+      grid.innerHTML = STATIONERY_ITEMS.map((item) => {
+        const isSing = part1Mode === 'singular';
+        const displayLabel = isSing
+          ? '<span class="mark-green">' + item.article + '</span> ' + item.singular
+          : '<span class="mark-rose">two</span> ' + formatPluralHTML(item);
+        const speakPhrase = isSing ? (item.article + ' ' + item.singular) : ('two ' + item.plural);
+        return (
+          '<div onclick="handleCardSpeak(this, \'' + speakPhrase + '\')" class="item-card ' + (isSing ? 'mode-sing' : 'mode-plur') + '">' +
+            '<div class="item-icons">' +
+              getStationerySVG(item.id, null, 'w-20 h-20') +
+              (!isSing ? getStationerySVG(item.id, null, 'w-20 h-20') : '') +
+            '</div>' +
+            '<p class="word-text">' + displayLabel + '</p>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function handleCardSpeak(el, phrase) {
+      el.classList.add('ring-4', 'ring-amber-400');
+      setTimeout(() => el.classList.remove('ring-4', 'ring-amber-400'), 500);
+      speakText(phrase);
+    }
+
+    function speakAllStationery() {
+      const phrases = STATIONERY_ITEMS.map(item =>
+        part1Mode === 'singular' ? `${item.article} ${item.singular}` : item.plural
+      ).join(', ... ');
+      speakText(phrases, 0.82);
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. PART 2: NUMBERS REVIEW (1–10) LOGIC
+    // -------------------------------------------------------------------------
+    function renderNumbersGrid() {
+      const grid = document.getElementById('numbersGrid');
+      grid.innerHTML = NUMBERS_DATA.map((item) => {
+        const dots = Array.from({ length: item.num }, (_, idx) =>
+          '<span id="dot-' + item.num + '-' + idx + '" class="count-dot"></span>'
+        ).join('');
+        return (
+          '<div onclick="countNumberCard(' + item.num + ', \'' + item.word + '\')" ' +
+            'style="background-color: ' + item.color + '33; border-color: ' + item.color + ';" ' +
+            'class="num-card">' +
+            '<div class="num-digit">' + item.num + '</div>' +
+            '<div class="word-text">' + item.word + '</div>' +
+            '<div class="dot-row">' + dots + '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function countNumberCard(num, word) {
+      speakText(word);
+      for (let i = 0; i < num; i++) {
+        setTimeout(() => {
+          playTone(400 + i * 45, 0.08, 'sine', 0.14);
+          const dot = document.getElementById(`dot-${num}-${i}`);
+          if (dot) {
+            dot.classList.remove('dot-active');
+            void dot.offsetWidth;
+            dot.classList.add('dot-active');
+          }
+        }, i * 110);
+      }
+    }
+
+    function speakAllNumbers() {
+      speakText('one, two, three, four, five, six, seven, eight, nine, ten!', 0.82);
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. CANVAS SPINNING WHEELS ENGINE
+    // -------------------------------------------------------------------------
+    function drawNumberWheel(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 6;
+      const sliceAngle = (2 * Math.PI) / NUMBERS_DATA.length;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      NUMBERS_DATA.forEach((item, i) => {
+        const start = -Math.PI / 2 - sliceAngle / 2 + i * sliceAngle;
+        const end = start + sliceAngle;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = item.color;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#1E293B';
+        ctx.stroke();
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#0F172A';
+        const fontSize = Math.max(18, Math.round(canvas.width * 0.09));
+        ctx.font = 'bold ' + fontSize + 'px "Comic Sans MS", "Chalkboard SE", sans-serif';
+        ctx.fillText(String(item.num), radius - 16, 0);
+        if (item.num === 6 || item.num === 9) {
+          const tw = ctx.measureText(String(item.num)).width;
+          ctx.strokeStyle = '#0F172A';
+          ctx.lineWidth = Math.max(2, Math.round(fontSize * 0.12));
+          ctx.beginPath();
+          ctx.moveTo(radius - 16 - tw, fontSize * 0.52);
+          ctx.lineTo(radius - 16, fontSize * 0.52);
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(16, canvas.width * 0.07), 0, 2 * Math.PI);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#1E293B';
+      ctx.stroke();
+    }
+
+    function drawColourWheel(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 6;
+      const sliceAngle = (2 * Math.PI) / COLOURS_DATA.length;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      COLOURS_DATA.forEach((col, i) => {
+        const start = -Math.PI / 2 - sliceAngle / 2 + i * sliceAngle;
+        const end = start + sliceAngle;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = col.hex;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#1E293B';
+        ctx.stroke();
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + sliceAngle / 2);
+        const fontSize = Math.max(12, Math.round(canvas.width * 0.072));
+        drawRadialLabel(ctx, col.name, radius, fontSize, '#0F172A', { chip: true });
+        ctx.restore();
+      });
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(16, canvas.width * 0.08), 0, 2 * Math.PI);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#1E293B';
+      ctx.stroke();
+    }
+
+    function stationeryIconDataURL(id, fillHex) {
+      let svg = getStationerySVG(id, fillHex, 'wheel-icon');
+      if (svg.indexOf('xmlns') === -1) {
+        svg = svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+      }
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const stationeryIconImages = {};
+    let stationeryIconsLoading = false;
+    let stationeryIconsReady = false;
+    const stationeryIconWaiters = [];
+
+    function ensureStationeryIconImages(callback) {
+      if (stationeryIconsReady) {
+        if (callback) callback();
+        return;
+      }
+      if (callback) stationeryIconWaiters.push(callback);
+      if (stationeryIconsLoading) return;
+      stationeryIconsLoading = true;
+      let pending = STATIONERY_ITEMS.length;
+      const done = function () {
+        pending -= 1;
+        if (pending > 0) return;
+        stationeryIconsReady = true;
+        stationeryIconsLoading = false;
+        const fns = stationeryIconWaiters.splice(0, stationeryIconWaiters.length);
+        fns.forEach(function (fn) { try { fn(); } catch (e) {} });
+      };
+      STATIONERY_ITEMS.forEach(function (item) {
+        const img = new Image();
+        stationeryIconImages[item.id] = img;
+        img.onload = done;
+        img.onerror = done;
+        img.src = stationeryIconDataURL(item.id, item.defaultHex);
+      });
+    }
+
+    function redrawAllStationeryWheels() {
+      ['canvas-p3-item', 'canvas-p4-item', 'canvas-p5-item'].forEach(function (id) {
+        if (document.getElementById(id)) drawStationeryWheel(id);
+      });
+    }
+
+    function drawStationeryWheel(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      if (!stationeryIconsReady) {
+        ensureStationeryIconImages(redrawAllStationeryWheels);
+      }
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 6;
+      const sliceAngle = (2 * Math.PI) / STATIONERY_ITEMS.length;
+      const metrics = [];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      STATIONERY_ITEMS.forEach((item, i) => {
+        const start = -Math.PI / 2 - sliceAngle / 2 + i * sliceAngle;
+        const end = start + sliceAngle;
+        const mid = start + sliceAngle / 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = item.wheelColor;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#1E293B';
+        ctx.stroke();
+
+        const img = stationeryIconImages[item.id];
+        if (img && img.complete && img.naturalWidth) {
+          // Icon-first, upright, large, clipped to the sector so neighbours stay clean.
+          const iconR = radius * 0.62;
+          const iconSize = Math.max(40, Math.round(radius * 0.42));
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radius - 1, start, end);
+          ctx.closePath();
+          ctx.clip();
+          ctx.drawImage(
+            img,
+            cx + Math.cos(mid) * iconR - iconSize / 2,
+            cy + Math.sin(mid) * iconR - iconSize / 2,
+            iconSize,
+            iconSize
+          );
+          ctx.restore();
+        }
+        metrics.push({ id: item.singular, start: start, end: end, sliceAngle: sliceAngle, canvas: canvasId, radius: radius, cx: cx, cy: cy });
+      });
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(16, canvas.width * 0.08), 0, 2 * Math.PI);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#1E293B';
+      ctx.stroke();
+      canvas._labelMetrics = metrics;
+    }
+
+
+
+function drawRadialLabel(ctx, text, radius, fontSize, fill, options) {
+      options = options || {};
+      const words = String(text).trim().split(/\s+/);
+      const lines = (options.wrap && words.length > 1) ? words : [text];
+      let size = fontSize;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      const maxRadial = radius * 0.58;
+      const fitFont = (line) => {
+        ctx.font = 'bold ' + size + 'px "Comic Sans MS", "Chalkboard SE", sans-serif';
+        while (ctx.measureText(line).width > maxRadial && size > 9) {
+          size -= 1;
+          ctx.font = 'bold ' + size + 'px "Comic Sans MS", "Chalkboard SE", sans-serif';
+        }
+      };
+      lines.forEach(fitFont);
+      ctx.font = 'bold ' + size + 'px "Comic Sans MS", "Chalkboard SE", sans-serif';
+      const lineH = size + 3;
+      const startY = -((lines.length - 1) * lineH) / 2;
+      const x = radius - 10;
+      const boxes = [];
+      lines.forEach((line, i) => {
+        const y = startY + i * lineH;
+        const w = ctx.measureText(line).width;
+        if (options.chip) {
+          const padX = 5;
+          const padY = 3;
+          ctx.beginPath();
+          const bx = x - w - padX;
+          const by = y - size / 2 - padY;
+          const bw = w + padX * 2;
+          const bh = size + padY * 2;
+          const r = 6;
+          ctx.moveTo(bx + r, by);
+          ctx.arcTo(bx + bw, by, bx + bw, by + bh, r);
+          ctx.arcTo(bx + bw, by + bh, bx, by + bh, r);
+          ctx.arcTo(bx, by + bh, bx, by, r);
+          ctx.arcTo(bx, by, bx + bw, by, r);
+          ctx.closePath();
+          ctx.fillStyle = '#FFFBEB';
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#0F172A';
+          ctx.stroke();
+        }
+        ctx.fillStyle = fill;
+        ctx.fillText(line, x, y);
+        boxes.push({ line: line, x: x, y: y, width: w, height: size, fontSize: size });
+      });
+      return { lines: lines, fontSize: size, boxes: boxes, x: x };
+    }
+
+    function measureStationeryWheelLabels(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || !canvas._labelMetrics) return [];
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      return canvas._labelMetrics.map((m) => {
+        const mid = m.start + m.sliceAngle / 2;
+        let inside = true;
+        const corners = [];
+        (m.layout.boxes || []).forEach((box) => {
+          const pts = [
+            { x: box.x, y: box.y - box.height / 2 },
+            { x: box.x, y: box.y + box.height / 2 },
+            { x: box.x - box.width, y: box.y - box.height / 2 },
+            { x: box.x - box.width, y: box.y + box.height / 2 }
+          ];
+          pts.forEach((p) => {
+            const rot = mid;
+            const gx = cx + p.x * Math.cos(rot) - p.y * Math.sin(rot);
+            const gy = cy + p.x * Math.sin(rot) + p.y * Math.cos(rot);
+            const dx = gx - cx;
+            const dy = gy - cy;
+            let ang = Math.atan2(dy, dx);
+            let a0 = m.start;
+            let a1 = m.end;
+            const norm = (a) => {
+              while (a < -Math.PI) a += 2 * Math.PI;
+              while (a > Math.PI) a -= 2 * Math.PI;
+              return a;
+            };
+            const inSweep = (ang, start, end) => {
+              let a = ang - start;
+              let e = end - start;
+              while (a < 0) a += 2 * Math.PI;
+              while (e < 0) e += 2 * Math.PI;
+              return a <= e + 0.04;
+            };
+            const r = Math.sqrt(dx * dx + dy * dy);
+            const ok = r <= m.radius + 1 && r >= 8 && inSweep(ang, m.start, m.end);
+            if (!ok) inside = false;
+            corners.push({ line: box.line, ok: ok, r: r });
+          });
+        });
+        return { label: m.id, inside: inside, fontSize: m.layout.fontSize, lines: m.layout.lines, corners: corners };
+      });
+    }
+    window.__measureStationeryWheelLabels = measureStationeryWheelLabels;
+
+    // Spin a specific wheel by key and resolve landing index
+    function spinWheel(wheelKey, canvasId, sliceCount, onComplete) {
+      if (isSpinning[wheelKey]) return;
+      isSpinning[wheelKey] = true;
+      refreshSpinLocks();
+      const targetIndex = Math.floor(Math.random() * sliceCount);
+      const degPerSlice = 360 / sliceCount;
+      const currentMod = ((wheelAngles[wheelKey] % 360) + 360) % 360;
+      const targetMod = (360 - targetIndex * degPerSlice) % 360;
+      let delta = targetMod - currentMod;
+      if (delta <= 0) delta += 360;
+      const extraSpins = (4 + Math.floor(Math.random() * 2)) * 360;
+      wheelAngles[wheelKey] += extraSpins + delta;
+      const canvas = document.getElementById(canvasId);
+      if (canvas) {
+        canvas.style.transform = 'rotate(' + wheelAngles[wheelKey] + 'deg)';
+      }
+      let tickCount = 0;
+      const tickInterval = setInterval(() => {
+        playTickSound();
+        tickCount++;
+        if (tickCount > 18) clearInterval(tickInterval);
+      }, 150);
+      setTimeout(() => {
+        clearInterval(tickInterval);
+        isSpinning[wheelKey] = false;
+        refreshSpinLocks();
+        if (onComplete) onComplete(targetIndex);
+      }, 3450);
+    }
+
+    function spinSingleWheel(wheelKey) {
+      if (wheelKey === 'p3-num') {
+        spinWheel('p3-num', 'canvas-p3-num', NUMBERS_DATA.length, (idx) => {
+          p3State.numIdx = idx;
+          playWinFanfare();
+          renderPart3Result();
+        });
+      } else if (wheelKey === 'p3-item') {
+        spinWheel('p3-item', 'canvas-p3-item', STATIONERY_ITEMS.length, (idx) => {
+          p3State.itemIdx = idx;
+          playWinFanfare();
+          renderPart3Result();
+        });
+      } else if (wheelKey === 'p4-num') {
+        spinWheel('p4-num', 'canvas-p4-num', NUMBERS_DATA.length, (idx) => {
+          p4State.numIdx = idx;
+          playWinFanfare();
+          renderPart4Result();
+        });
+      } else if (wheelKey === 'p4-col') {
+        spinWheel('p4-col', 'canvas-p4-col', COLOURS_DATA.length, (idx) => {
+          p4State.colIdx = idx;
+          playWinFanfare();
+          renderPart4Result();
+        });
+      } else if (wheelKey === 'p4-item') {
+        spinWheel('p4-item', 'canvas-p4-item', STATIONERY_ITEMS.length, (idx) => {
+          p4State.itemIdx = idx;
+          playWinFanfare();
+          renderPart4Result();
+        });
+      } else if (wheelKey === 'p5-num') {
+        spinWheel('p5-num', 'canvas-p5-num', NUMBERS_DATA.length, (idx) => {
+          p5State.numIdx = idx;
+          playWinFanfare();
+          renderPart5Result();
+        });
+      } else if (wheelKey === 'p5-col') {
+        spinWheel('p5-col', 'canvas-p5-col', COLOURS_DATA.length, (idx) => {
+          p5State.colIdx = idx;
+          playWinFanfare();
+          renderPart5Result();
+        });
+      } else if (wheelKey === 'p5-item') {
+        spinWheel('p5-item', 'canvas-p5-item', STATIONERY_ITEMS.length, (idx) => {
+          p5State.itemIdx = idx;
+          playWinFanfare();
+          renderPart5Result();
+        });
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. PART 3, PART 4 & PART 5 SPIN ALL & RESULT RENDERING
+    // -------------------------------------------------------------------------
+    function spinPart3() {
+      let done = 0;
+      const checkDone = () => {
+        done++;
+        if (done === 2) {
+          playWinFanfare();
+          launchConfetti();
+          renderPart3Result();
+        }
+      };
+      spinWheel('p3-num', 'canvas-p3-num', NUMBERS_DATA.length, (idx) => {
+        p3State.numIdx = idx;
+        checkDone();
+      });
+      spinWheel('p3-item', 'canvas-p3-item', STATIONERY_ITEMS.length, (idx) => {
+        p3State.itemIdx = idx;
+        checkDone();
+      });
+    }
+
+    function spinPart4() {
+      let done = 0;
+      const checkDone = () => {
+        done++;
+        if (done === 3) {
+          playWinFanfare();
+          launchConfetti();
+          renderPart4Result();
+        }
+      };
+      spinWheel('p4-num', 'canvas-p4-num', NUMBERS_DATA.length, (idx) => {
+        p4State.numIdx = idx;
+        checkDone();
+      });
+      spinWheel('p4-col', 'canvas-p4-col', COLOURS_DATA.length, (idx) => {
+        p4State.colIdx = idx;
+        checkDone();
+      });
+      spinWheel('p4-item', 'canvas-p4-item', STATIONERY_ITEMS.length, (idx) => {
+        p4State.itemIdx = idx;
+        checkDone();
+      });
+    }
+
+    function spinPart5() {
+      // Pick random classmate unless teacher locked a custom name
+      if (!p5State.customName) {
+        p5State.classmateIdx = Math.floor(Math.random() * CLASSMATES_DATA.length);
+        renderClassmatePills();
+      }
+      p5State.selectedPronoun = null;
+      const needed = p5State.useColour ? 3 : 2;
+      let done = 0;
+      const checkDone = () => {
+        done++;
+        if (done === needed) {
+          playWinFanfare();
+          launchConfetti();
+          renderPart5Result();
+        }
+      };
+      spinWheel('p5-num', 'canvas-p5-num', NUMBERS_DATA.length, (idx) => {
+        p5State.numIdx = idx;
+        checkDone();
+      });
+      if (p5State.useColour) {
+        spinWheel('p5-col', 'canvas-p5-col', COLOURS_DATA.length, (idx) => {
+          p5State.colIdx = idx;
+          checkDone();
+        });
+      }
+      spinWheel('p5-item', 'canvas-p5-item', STATIONERY_ITEMS.length, (idx) => {
+        p5State.itemIdx = idx;
+        checkDone();
+      });
+    }
+
+    function buildVisualIconsHTML(count, itemId, hexColor) {
+      hexColor = hexColor || null;
+      return Array.from({ length: count }, () =>
+        '<div class="icon-frame pop-in">' + getStationerySVG(itemId, hexColor, 'w-14 h-14') + '</div>'
+      ).join('');
+    }
+
+    function renderPart3Result() {
+      const numObj = NUMBERS_DATA[p3State.numIdx];
+      const itemObj = STATIONERY_ITEMS[p3State.itemIdx];
+      const isPlural = numObj.num > 1;
+      const qEl = document.getElementById('questionText3');
+      const iconsEl = document.getElementById('visualIcons3');
+      if (hideWordsState[3]) {
+        qEl.innerHTML = 'How many <span class="word-chip chip-blank">________</span> do you have?';
+        iconsEl.innerHTML = '';
+      } else {
+        qEl.innerHTML = 'How many <span class="question-word underline">' + itemObj.plural + '</span> do you have?';
+        iconsEl.innerHTML = buildVisualIconsHTML(numObj.num, itemObj.id, null);
+      }
+      const answerEl = document.getElementById('answerText3');
+      if (hideWordsState[3]) {
+        answerEl.innerHTML = 'I have <span class="word-chip chip-blank">_____</span> <span class="word-chip chip-blank">_________</span>.';
+      } else {
+        const itemDisplay = isPlural ? formatPluralHTML(itemObj) : itemObj.singular;
+        answerEl.innerHTML = 'I have <span class="word-chip chip-num">' + numObj.word + '</span> <span class="word-chip chip-item">' + itemDisplay + '</span>.';
+      }
+    }
+
+    function renderPart4Result() {
+      const numObj = NUMBERS_DATA[p4State.numIdx];
+      const colObj = COLOURS_DATA[p4State.colIdx];
+      const itemObj = STATIONERY_ITEMS[p4State.itemIdx];
+      const isPlural = numObj.num > 1;
+      const qEl = document.getElementById('questionText4');
+      const iconsEl = document.getElementById('visualIcons4');
+      if (hideWordsState[4]) {
+        qEl.innerHTML = 'How many <span class="word-chip chip-blank">________</span> do you have?';
+        iconsEl.innerHTML = '';
+      } else {
+        qEl.innerHTML = 'How many <span class="question-word underline">' + itemObj.plural + '</span> do you have?';
+        iconsEl.innerHTML = buildVisualIconsHTML(numObj.num, itemObj.id, colObj.hex);
+      }
+      const answerEl = document.getElementById('answerText4');
+      if (hideWordsState[4]) {
+        answerEl.innerHTML = 'I have <span class="word-chip chip-blank">____</span> <span class="word-chip chip-blank">____</span> <span class="word-chip chip-blank">________</span>.';
+      } else {
+        const itemDisplay = isPlural ? formatPluralHTML(itemObj) : itemObj.singular;
+        answerEl.innerHTML = 'I have <span class="word-chip chip-num">' + numObj.word + '</span> <span class="word-chip chip-col">' + colObj.name + '</span> <span class="word-chip chip-item">' + itemDisplay + '</span>.';
+      }
+    }
+
+    function getActiveClassmate() {
+      if (p5State.customName) {
+        return {
+          name: p5State.customName,
+          gender: p5State.customGender,
+          emoji: p5State.customGender === 'boy' ? '👦' : '👧'
+        };
+      }
+      return CLASSMATES_DATA[p5State.classmateIdx];
+    }
+
+    function buildP5Tail(isSpoken) {
+      isSpoken = !!isSpoken;
+      const numObj = NUMBERS_DATA[p5State.numIdx];
+      const colObj = COLOURS_DATA[p5State.colIdx];
+      const itemObj = STATIONERY_ITEMS[p5State.itemIdx];
+      const isPlural = numObj.num > 1;
+      if (isSpoken) {
+        const noun = isPlural ? itemObj.plural : itemObj.singular;
+        return p5State.useColour
+          ? (numObj.word + ' ' + colObj.name + ' ' + noun)
+          : (numObj.word + ' ' + noun);
+      }
+      const itemDisplay = isPlural ? formatPluralHTML(itemObj) : itemObj.singular;
+      const colourChip = p5State.useColour
+        ? '<span class="word-chip chip-col">' + colObj.name + '</span> '
+        : '';
+      return '<span class="word-chip chip-num">' + numObj.word + '</span> ' + colourChip + '<span class="word-chip chip-item">' + itemDisplay + '</span>';
+    }
+
+    function renderPart5Result() {
+      const classmate = getActiveClassmate();
+      const numObj = NUMBERS_DATA[p5State.numIdx];
+      const colObj = COLOURS_DATA[p5State.colIdx];
+      const itemObj = STATIONERY_ITEMS[p5State.itemIdx];
+      document.getElementById('classmateAvatarBadge').textContent = classmate.emoji;
+      const qEl = document.getElementById('questionText5');
+      const iconsEl = document.getElementById('visualIcons5');
+      if (hideWordsState[5]) {
+        qEl.innerHTML = '<span id="classmateAvatarBadge">' + classmate.emoji + '</span> How many <span class="word-chip chip-blank">________</span> does <span class="underline classmate-name">' + classmate.name + '</span> have?';
+        iconsEl.innerHTML = '';
+      } else {
+        qEl.innerHTML = '<span id="classmateAvatarBadge">' + classmate.emoji + '</span> How many <span class="question-word underline">' + itemObj.plural + '</span> does <span class="underline classmate-name">' + classmate.name + '</span> have?';
+        iconsEl.innerHTML = buildVisualIconsHTML(numObj.num, itemObj.id, p5State.useColour ? colObj.hex : null);
+      }
+      const answerEl = document.getElementById('answerText5');
+      if (hideWordsState[5]) {
+        answerEl.innerHTML = '<span class="word-chip chip-name">' + classmate.name + '</span> <span class="word-chip chip-has">has</span> <span class="word-chip chip-blank">______________</span>.';
+      } else {
+        answerEl.innerHTML = '<span class="word-chip chip-name">' + classmate.name + '</span> <span class="word-chip chip-has">has</span> ' + buildP5Tail(false) + '.';
+      }
+      const part5 = document.getElementById('part-5');
+      if (part5) part5.classList.toggle('has-feedback', !!p5State.selectedPronoun);
+      renderP5PronounBox();
+    }
+
+    function renderP5PronounBox() {
+      const classmate = getActiveClassmate();
+      const expected = classmate.gender === 'boy' ? 'He' : 'She';
+      const box = document.getElementById('pronounResultBox5');
+      const textEl = document.getElementById('pronounSentenceText5');
+      const speakBtn = document.getElementById('speakPronounBtn5');
+      const btnHe = document.getElementById('btnPronounHe');
+      const btnShe = document.getElementById('btnPronounShe');
+      const part5 = document.getElementById('part-5');
+      if (part5) part5.classList.toggle('has-feedback', !!p5State.selectedPronoun);
+      if (!p5State.selectedPronoun) {
+        box.className = 'pronoun-result hidden';
+        textEl.innerHTML = '';
+        speakBtn.classList.add('hidden');
+        btnHe.classList.remove('ring-4', 'ring-emerald-400', 'opacity-45');
+        btnShe.classList.remove('ring-4', 'ring-emerald-400', 'opacity-45');
+        return;
+      }
+      const isCorrect = p5State.selectedPronoun === expected;
+      if (isCorrect) {
+        box.className = 'pop-in pronoun-result is-ok';
+        box.classList.remove('hidden');
+        const badgeClass = expected === 'He' ? 'chip-pronoun-he' : 'chip-pronoun-she';
+        const sentenceHTML = hideWordsState[5]
+          ? '<span class="word-chip ' + badgeClass + '">' + expected + '</span> <span class="word-chip chip-has">has</span> <span class="word-chip chip-blank">______________</span>.'
+          : '<span class="word-chip ' + badgeClass + '">' + expected + '</span> <span class="word-chip chip-has">has</span> ' + buildP5Tail(false) + '.';
+        textEl.innerHTML = '✅ ' + sentenceHTML;
+        speakBtn.classList.remove('hidden');
+        if (expected === 'He') {
+          btnHe.classList.add('ring-4', 'ring-emerald-400');
+          btnShe.classList.add('opacity-45');
+        } else {
+          btnShe.classList.add('ring-4', 'ring-emerald-400');
+          btnHe.classList.add('opacity-45');
+        }
+      } else {
+        box.className = 'pop-in pronoun-result is-bad';
+        box.classList.remove('hidden');
+        textEl.innerHTML = '❌ Try again! Is <span class="underline classmate-name" style="font-weight:800">' + classmate.name + '</span> a boy (<span style="color:#075985;font-weight:800">He</span>) or a girl (<span style="color:#9d174d;font-weight:800">She</span>)?';
+        speakBtn.classList.add('hidden');
+      }
+    }
+
+    function chooseP5Pronoun(pronoun) {
+      const classmate = getActiveClassmate();
+      const expected = classmate.gender === 'boy' ? 'He' : 'She';
+      p5State.selectedPronoun = pronoun;
+      renderP5PronounBox();
+
+      if (pronoun === expected) {
+        playWinFanfare();
+        speakP5PronounSentence();
+      } else {
+        playTone(230, 0.22, 'sawtooth', 0.16);
+        speakText(`Try again! Is ${classmate.name} a boy or a girl?`);
+      }
+    }
+
+    function speakP5PronounSentence() {
+      const classmate = getActiveClassmate();
+      const pronoun = classmate.gender === 'boy' ? 'He' : 'She';
+      speakText(`${pronoun} has ${buildP5Tail(true)}.`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. TTS SPEECH PLAYBACK FOR QUESTIONS & ANSWERS
+    // -------------------------------------------------------------------------
+    function speakQuestion(part) {
+      if (part === 3) {
+        const item = STATIONERY_ITEMS[p3State.itemIdx];
+        speakText(`How many ${item.plural} do you have?`);
+      } else if (part === 4) {
+        const item = STATIONERY_ITEMS[p4State.itemIdx];
+        speakText(`How many ${item.plural} do you have?`);
+      } else if (part === 5) {
+        const classmate = getActiveClassmate();
+        const item = STATIONERY_ITEMS[p5State.itemIdx];
+        speakText(`How many ${item.plural} does ${classmate.name} have?`);
+      } else if (part === 6) {
+        if (p6State.subjectMode === 'me') {
+          speakText('What stationery do you have?');
+        } else {
+          const classmate = getP6ActiveClassmate();
+          speakText(`What stationery does ${classmate.name} have?`);
+        }
+      }
+    }
+
+    function speakAnswer(part) {
+      if (part === 3) {
+        const num = NUMBERS_DATA[p3State.numIdx];
+        const item = STATIONERY_ITEMS[p3State.itemIdx];
+        const noun = num.num > 1 ? item.plural : item.singular;
+        speakText(`I have ${num.word} ${noun}.`);
+      } else if (part === 4) {
+        const num = NUMBERS_DATA[p4State.numIdx];
+        const col = COLOURS_DATA[p4State.colIdx];
+        const item = STATIONERY_ITEMS[p4State.itemIdx];
+        const noun = num.num > 1 ? item.plural : item.singular;
+        speakText(`I have ${num.word} ${col.name} ${noun}.`);
+      } else if (part === 5) {
+        const classmate = getActiveClassmate();
+        const num = NUMBERS_DATA[p5State.numIdx];
+        const col = COLOURS_DATA[p5State.colIdx];
+        const item = STATIONERY_ITEMS[p5State.itemIdx];
+        const noun = num.num > 1 ? item.plural : item.singular;
+        if (p5State.useColour) {
+          speakText(`${classmate.name} has ${num.word} ${col.name} ${noun}.`);
+        } else {
+          speakText(`${classmate.name} has ${num.word} ${noun}.`);
+        }
+      } else if (part === 6) {
+        speakText(buildP6SpokenSentence());
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. SHOW/HIDE WORDS & CLASSMATE CONTROLS
+    // -------------------------------------------------------------------------
+    function toggleWords(part) {
+      playPopSound();
+      hideWordsState[part] = !hideWordsState[part];
+      const btn = document.getElementById('toggleWordsBtn' + part);
+      if (btn) {
+        btn.textContent = hideWordsState[part] ? '👁️ Show Words' : '👁️ Hide Words';
+      }
+      if (part === 3) renderPart3Result();
+      if (part === 4) renderPart4Result();
+      if (part === 5) renderPart5Result();
+      if (part === 6) {
+        renderPart6Slots();
+        renderPart6Result();
+      }
+    }
+
+    function toggleP5Colour() {
+      playPopSound();
+      p5State.useColour = !p5State.useColour;
+      const btn = document.getElementById('p5ColourToggleBtn');
+      const cardBtn = document.getElementById('p5CardColourBtn');
+      const card = document.getElementById('p5ColourWheelCard');
+      if (p5State.useColour) {
+        btn.textContent = '🎨 Colour: ON';
+        btn.className = 'btn-3d hit btn-rose-solid';
+        if (cardBtn) {
+          cardBtn.textContent = 'ON';
+          cardBtn.className = 'btn-3d hit btn-rose-solid';
+        }
+        card.classList.remove('opacity-40');
+      } else {
+        btn.textContent = '🎨 Colour: OFF';
+        btn.className = 'btn-3d hit btn-slate-soft';
+        if (cardBtn) {
+          cardBtn.textContent = 'OFF';
+          cardBtn.className = 'btn-3d hit btn-slate-soft';
+        }
+        card.classList.add('opacity-40');
+      }
+      renderPart5Result();
+    }
+
+    function updateGenderFilterButtons() {
+      const gBtn = document.getElementById('custom-gen-girl');
+      const bBtn = document.getElementById('custom-gen-boy');
+      if (!gBtn || !bBtn) return;
+      const f = p5State.nameFilter;
+      gBtn.className = 'btn-3d hit ' + (f === 'girl' ? 'btn-pink-solid' : 'btn-pink-soft');
+      bBtn.className = 'btn-3d hit ' + (f === 'boy' ? 'btn-sky-solid' : 'btn-sky-soft');
+    }
+
+    function setCustomGender(gen) {
+      playPopSound();
+      p5State.customGender = gen;
+      if (p5State.nameFilter === gen) {
+        p5State.nameFilter = null;
+      } else {
+        p5State.nameFilter = gen;
+      }
+      updateGenderFilterButtons();
+      renderClassmatePills();
+      if (p5State.customName) {
+        p5State.selectedPronoun = null;
+        renderPart5Result();
+      }
+    }
+    function selectClassmate(idx) {
+      playPopSound();
+      p5State.customName = '';
+      p5State.selectedPronoun = null;
+      document.getElementById('customNameInput').value = '';
+      p5State.classmateIdx = idx;
+      renderClassmatePills();
+      renderPart5Result();
+      speakText(CLASSMATES_DATA[idx].name);
+    }
+
+    function applyCustomName() {
+      const input = document.getElementById('customNameInput');
+      const raw = input ? input.value.trim() : '';
+      if (!raw) {
+        showNameHint('customNameHint', 'Please type a name.');
+        if (input) input.focus();
+        return;
+      }
+      showNameHint('customNameHint', '');
+      playPopSound();
+      p5State.customName = raw.charAt(0).toUpperCase() + raw.slice(1);
+      p5State.selectedPronoun = null;
+      renderClassmatePills();
+      renderPart5Result();
+      speakText(p5State.customName);
+    }
+
+    function renderClassmatePills() {
+      const box = document.getElementById('classmatePills');
+      if (!box) return;
+      updateGenderFilterButtons();
+      const filter = p5State.nameFilter;
+      box.innerHTML = CLASSMATES_DATA.map((c, idx) => {
+        if (filter && c.gender !== filter) return '';
+        const isActive = !p5State.customName && p5State.classmateIdx === idx;
+        return '<button type="button" onclick="selectClassmate(' + idx + ')" class="pill-btn' + (isActive ? ' is-active' : '') + '">' + c.emoji + ' ' + c.name + '</button>';
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 11B. PART 6: USING 'AND' FOR 2 OR 3 ITEMS
+    // -------------------------------------------------------------------------
+    function setP6ItemCount(count) {
+      playPopSound();
+      p6State.itemCount = count;
+      const b2 = document.getElementById('p6-count-2');
+      const b3 = document.getElementById('p6-count-3');
+      b2.className = 'btn-3d hit ' + (count === 2 ? 'btn-sky-solid is-selected' : 'btn-sky-soft');
+      b3.className = 'btn-3d hit ' + (count === 3 ? 'btn-sky-solid is-selected' : 'btn-sky-soft');
+      renderPart6Slots();
+      renderPart6Result();
+    }
+
+    function setP6Subject(mode) {
+      playPopSound();
+      p6State.subjectMode = mode;
+      const bMe = document.getElementById('p6-subj-me');
+      const bCm = document.getElementById('p6-subj-classmate');
+      const cmBar = document.getElementById('p6ClassmateBar');
+      if (mode === 'me') {
+        bMe.className = 'btn-3d hit btn-purple-solid is-selected';
+        bCm.className = 'btn-3d hit btn-purple-soft';
+        cmBar.classList.add('hidden');
+      } else {
+        bMe.className = 'btn-3d hit btn-purple-soft';
+        bCm.className = 'btn-3d hit btn-purple-solid is-selected';
+        cmBar.classList.remove('hidden');
+        renderP6ClassmatePills();
+      }
+      renderPart6Result();
+    }
+
+    function toggleP6Colour() {
+      playPopSound();
+      p6State.useColour = !p6State.useColour;
+      const btn = document.getElementById('p6ColourToggleBtn');
+      if (p6State.useColour) {
+        btn.textContent = '🎨 Colour: ON';
+        btn.className = 'btn-3d hit btn-rose-solid';
+      } else {
+        btn.textContent = '🎨 Colour: OFF';
+        btn.className = 'btn-3d hit btn-slate-soft';
+      }
+      renderPart6Slots();
+      renderPart6Result();
+    }
+
+    function getP6ActiveClassmate() {
+      if (p6State.customName) {
+        return { name: p6State.customName, emoji: '🧑' };
+      }
+      return CLASSMATES_DATA[p6State.classmateIdx];
+    }
+
+    function selectP6Classmate(idx) {
+      playPopSound();
+      p6State.customName = '';
+      document.getElementById('p6CustomNameInput').value = '';
+      p6State.classmateIdx = idx;
+      renderP6ClassmatePills();
+      renderPart6Result();
+      speakText(CLASSMATES_DATA[idx].name);
+    }
+
+    function applyP6CustomName() {
+      const input = document.getElementById('p6CustomNameInput');
+      const raw = input ? input.value.trim() : '';
+      if (!raw) {
+        showNameHint('p6CustomNameHint', 'Please type a name.');
+        if (input) input.focus();
+        return;
+      }
+      showNameHint('p6CustomNameHint', '');
+      playPopSound();
+      p6State.customName = raw.charAt(0).toUpperCase() + raw.slice(1);
+      renderP6ClassmatePills();
+      renderPart6Result();
+      speakText(p6State.customName);
+    }
+
+    function renderP6ClassmatePills() {
+      const box = document.getElementById('p6ClassmatePills');
+      if (!box) return;
+      box.innerHTML = CLASSMATES_DATA.map((c, idx) => {
+        const isActive = !p6State.customName && p6State.classmateIdx === idx;
+        return '<button type="button" onclick="selectP6Classmate(' + idx + ')" class="pill-btn' + (isActive ? ' is-active' : '') + '">' + c.emoji + ' ' + c.name + '</button>';
+      }).join('');
+    }
+
+    function formatP6PhraseData(slot) {
+      const numObj = NUMBERS_DATA[slot.numIdx];
+      const colObj = COLOURS_DATA[slot.colIdx];
+      const itemObj = STATIONERY_ITEMS[slot.itemIdx];
+      const isPlural = numObj.num > 1;
+      if (p6State.useColour) {
+        const nounSpoken = isPlural ? itemObj.plural : itemObj.singular;
+        const nounHTML = isPlural ? formatPluralHTML(itemObj) : itemObj.singular;
+        return {
+          spoken: numObj.word + ' ' + colObj.name + ' ' + nounSpoken,
+          html: '<span class="word-chip chip-num">' + numObj.word + '</span> <span class="word-chip chip-col">' + colObj.name + '</span> <span class="word-chip chip-item">' + nounHTML + '</span>'
+        };
+      }
+      if (!isPlural) {
+        return {
+          spoken: itemObj.article + ' ' + itemObj.singular,
+          html: '<span class="word-chip chip-num">' + itemObj.article + '</span> <span class="word-chip chip-item">' + itemObj.singular + '</span>'
+        };
+      }
+      return {
+        spoken: numObj.word + ' ' + itemObj.plural,
+        html: '<span class="word-chip chip-num">' + numObj.word + '</span> <span class="word-chip chip-item">' + formatPluralHTML(itemObj) + '</span>'
+      };
+    }
+
+    function spinP6Slot(slotIdx) {
+      if (p6Spinning) return;
+      p6Spinning = true;
+      refreshSpinLocks();
+      let ticks = 0;
+      const interval = setInterval(() => {
+        playTickSound();
+        p6State.slots[slotIdx].numIdx = Math.floor(Math.random() * NUMBERS_DATA.length);
+        p6State.slots[slotIdx].colIdx = Math.floor(Math.random() * COLOURS_DATA.length);
+        const used = [];
+        for (let i = 0; i < p6State.itemCount; i++) {
+          if (i !== slotIdx) used.push(p6State.slots[i].itemIdx);
+        }
+        let itemIdx;
+        let guard = 0;
+        do {
+          itemIdx = Math.floor(Math.random() * STATIONERY_ITEMS.length);
+          guard++;
+        } while (used.indexOf(itemIdx) !== -1 && used.length < STATIONERY_ITEMS.length && guard < 40);
+        p6State.slots[slotIdx].itemIdx = itemIdx;
+        renderPart6Slots();
+        renderPart6Result();
+        ticks++;
+        if (ticks >= 10) {
+          clearInterval(interval);
+          p6Spinning = false;
+          refreshSpinLocks();
+          playWinFanfare();
+        }
+      }, 95);
+    }
+
+    function spinPart6All() {
+      if (p6Spinning) return;
+      p6Spinning = true;
+      refreshSpinLocks();
+      if (p6State.subjectMode === 'classmate' && !p6State.customName) {
+        p6State.classmateIdx = Math.floor(Math.random() * CLASSMATES_DATA.length);
+        renderP6ClassmatePills();
+      }
+      let ticks = 0;
+      const interval = setInterval(() => {
+        playTickSound();
+        const items = uniqueItemIndices(p6State.itemCount);
+        for (let i = 0; i < p6State.itemCount; i++) {
+          p6State.slots[i].numIdx = Math.floor(Math.random() * NUMBERS_DATA.length);
+          p6State.slots[i].colIdx = Math.floor(Math.random() * COLOURS_DATA.length);
+          p6State.slots[i].itemIdx = items[i];
+        }
+        renderPart6Slots();
+        renderPart6Result();
+        ticks++;
+        if (ticks >= 12) {
+          clearInterval(interval);
+          p6Spinning = false;
+          refreshSpinLocks();
+          playWinFanfare();
+          launchConfetti();
+        }
+      }, 95);
+    }
+
+    function cycleP6SlotPart(slotIdx, field) {
+      if (p6Spinning) return;
+      playPopSound();
+      if (field === 'num') {
+        p6State.slots[slotIdx].numIdx = (p6State.slots[slotIdx].numIdx + 1) % NUMBERS_DATA.length;
+      } else if (field === 'col') {
+        p6State.slots[slotIdx].colIdx = (p6State.slots[slotIdx].colIdx + 1) % COLOURS_DATA.length;
+      } else if (field === 'item') {
+        let next = (p6State.slots[slotIdx].itemIdx + 1) % STATIONERY_ITEMS.length;
+        const used = [];
+        for (let i = 0; i < p6State.itemCount; i++) {
+          if (i !== slotIdx) used.push(p6State.slots[i].itemIdx);
+        }
+        let guard = 0;
+        while (used.indexOf(next) !== -1 && used.length < STATIONERY_ITEMS.length && guard < 20) {
+          next = (next + 1) % STATIONERY_ITEMS.length;
+          guard++;
+        }
+        p6State.slots[slotIdx].itemIdx = next;
+      }
+      renderPart6Slots();
+      renderPart6Result();
+    }
+
+    function renderPart6Slots() {
+      const container = document.getElementById('p6SlotsContainer');
+      if (!container) return;
+      container.className = p6State.itemCount === 2 ? 'slots-2' : 'slots-3';
+      const part6 = document.getElementById('part-6');
+      if (part6) {
+        part6.classList.toggle('p6-full', p6State.itemCount === 3 && p6State.subjectMode === 'classmate' && p6State.useColour);
+      }
+      const cardsHTML = [];
+      for (let i = 0; i < p6State.itemCount; i++) {
+        const slot = p6State.slots[i];
+        const numObj = NUMBERS_DATA[slot.numIdx];
+        const colObj = COLOURS_DATA[slot.colIdx];
+        const itemObj = STATIONERY_ITEMS[slot.itemIdx];
+        const phraseData = formatP6PhraseData(slot);
+        let connectorBadge = '';
+        if (p6State.itemCount === 2 && i === 0) {
+          connectorBadge = '<span class="word-chip chip-and" style="font-size: var(--fs-chrome) !important;">+ and</span>';
+        } else if (p6State.itemCount === 3 && i === 1) {
+          connectorBadge = '<span class="word-chip chip-and" style="font-size: var(--fs-chrome) !important;">+ and</span>';
+        }
+        const iconsHTML = Array.from({ length: numObj.num }, () =>
+          '<div class="icon-frame">' +
+            getStationerySVG(itemObj.id, p6State.useColour ? colObj.hex : null, p6State.itemCount === 3 ? 'w-11 h-11' : 'w-14 h-14') +
+          '</div>'
+        ).join('');
+        cardsHTML.push(
+          '<div id="p6-slot-card-' + i + '" class="p6-slot">' +
+            '<div class="p6-slot-head">' +
+              '<span class="wheel-label">Item ' + (i + 1) + '</span>' +
+              connectorBadge +
+            '</div>' +
+            '<div onclick="speakText(\'' + phraseData.spoken.replace(/'/g, "\\'") + '\')" class="p6-slot-icons">' + iconsHTML + '</div>' +
+            '<div class="text-center word-text">' +
+              (hideWordsState[6] ? '<span class="word-chip chip-blank">? ? ?</span>'
+                : (p6State.itemCount === 3 && p6State.useColour
+                    ? '<span class="word-chip chip-num">' + numObj.word + '</span> <span class="word-chip chip-col">' + colObj.name + '</span>'
+                    : phraseData.html)) +
+            '</div>' +
+            '<div class="cycle-row">' +
+              '<button type="button" onclick="cycleP6SlotPart(' + i + ', \'num\')" class="btn-3d hit btn-sky-soft">🔢 ' + numObj.num + '</button>' +
+              (p6State.useColour
+                ? '<button type="button" onclick="cycleP6SlotPart(' + i + ', \'col\')" class="btn-3d hit btn-rose-soft">🎨 ' + colObj.name + '</button>'
+                : '') +
+              '<button type="button" onclick="cycleP6SlotPart(' + i + ', \'item\')" class="btn-3d hit btn-amber-soft">✏️ ' + itemObj.singular + '</button>' +
+              '<button type="button" onclick="spinP6Slot(' + i + ')" data-spin class="btn-3d hit btn-rose-soft">↻ Spin</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+      container.innerHTML = cardsHTML.join('');
+      refreshSpinLocks();
+    }
+
+    function buildP6SpokenSentence() {
+      const phrases = [];
+      for (let i = 0; i < p6State.itemCount; i++) {
+        phrases.push(formatP6PhraseData(p6State.slots[i]).spoken);
+      }
+      const joinedItems = p6State.itemCount === 2
+        ? `${phrases[0]} and ${phrases[1]}`
+        : `${phrases[0]}, ${phrases[1]} and ${phrases[2]}`;
+
+      if (p6State.subjectMode === 'me') {
+        return `I have ${joinedItems}.`;
+      } else {
+        const classmate = getP6ActiveClassmate();
+        return `${classmate.name} has ${joinedItems}.`;
+      }
+    }
+
+    function renderPart6Result() {
+      const qEl = document.getElementById('questionText6');
+      const aEl = document.getElementById('answerText6');
+      const badgeEl = document.getElementById('p6AvatarBadge');
+      if (p6State.subjectMode === 'me') {
+        badgeEl.textContent = '🙋';
+        qEl.innerHTML = '<span id="p6AvatarBadge">🙋</span> What stationery do <span class="underline" style="color:#075985">you</span> have?';
+      } else {
+        const classmate = getP6ActiveClassmate();
+        badgeEl.textContent = classmate.emoji;
+        qEl.innerHTML = '<span id="p6AvatarBadge">' + classmate.emoji + '</span> What stationery does <span class="underline classmate-name" style="color:#6b21a8">' + classmate.name + '</span> have?';
+      }
+      const subjectHTML = p6State.subjectMode === 'me'
+        ? 'I <span class="word-chip chip-have">have</span>'
+        : '<span class="word-chip chip-name">' + getP6ActiveClassmate().name + '</span> <span class="word-chip chip-has">has</span>';
+      const andBadge = '<span class="word-chip chip-and">and</span>';
+      if (hideWordsState[6]) {
+        const blanks = p6State.itemCount === 2
+          ? '<span class="word-chip chip-blank">________</span> ' + andBadge + ' <span class="word-chip chip-blank">________</span>.'
+          : '<span class="word-chip chip-blank">______</span><span class="mark-rose">,</span> <span class="word-chip chip-blank">______</span> ' + andBadge + ' <span class="word-chip chip-blank">______</span>.';
+        aEl.innerHTML = subjectHTML + ' ' + blanks;
+        return;
+      }
+      const phrases = [];
+      for (let i = 0; i < p6State.itemCount; i++) {
+        phrases.push(formatP6PhraseData(p6State.slots[i]).html);
+      }
+      const joinedHTML = p6State.itemCount === 2
+        ? phrases[0] + ' ' + andBadge + ' ' + phrases[1]
+        : phrases[0] + '<span class="mark-rose">,</span> ' + phrases[1] + ' ' + andBadge + ' ' + phrases[2];
+      aEl.innerHTML = subjectHTML + ' ' + joinedHTML + '.';
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. CONFETTI CELEBRATION
+    // -------------------------------------------------------------------------
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#EF4444', '#3B82F6', '#FACC15', '#22C55E', '#A855F7', '#F472B6'];
+      confettiParticles = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        r: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: -2 + Math.random() * 4,
+        vy: 3 + Math.random() * 4,
+        rot: Math.random() * 360
+      }));
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      let active = 0;
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += 5;
+        if (p.y < canvas.height + 20) active++;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.6);
+        ctx.restore();
+      });
+
+      if (active > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. INITIALIZATION ON WINDOW LOAD
+    // -------------------------------------------------------------------------
+    window.onload = function () {
+      ensureStationeryIconImages(redrawAllStationeryWheels);
+      renderStationeryGrid();
+      renderNumbersGrid();
+      renderClassmatePills();
+      renderPart3Result();
+      renderPart4Result();
+      renderPart5Result();
+      renderPart6Slots();
+      renderPart6Result();
+      bindNameInputs();
+      updateFsIcon();
+      switchTab(1);
+    };
+  
+  
+
+    // v9: keyboard Page Down / Page Up / Home / End scroll the real page
+    // scroller (document.scrollingElement), even when focus is not on it.
+    // Space and arrows are left alone so focused buttons still work.
+    (function bindPageScroll() {
+      const isField = (t) => !!(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable));
+      const scroller = () => document.scrollingElement || document.documentElement;
+      window.addEventListener('keydown', (ev) => {
+        if (isField(ev.target)) return;
+        const s = scroller();
+        const max = Math.max(0, s.scrollHeight - s.clientHeight);
+        if (max <= 0) return;
+        if (ev.key === 'PageDown') {
+          ev.preventDefault();
+          s.scrollTop = Math.min(max, s.scrollTop + Math.max(48, s.clientHeight * 0.9));
+        } else if (ev.key === 'PageUp') {
+          ev.preventDefault();
+          s.scrollTop = Math.max(0, s.scrollTop - Math.max(48, s.clientHeight * 0.9));
+        } else if (ev.key === 'End') {
+          ev.preventDefault();
+          s.scrollTop = max;
+        } else if (ev.key === 'Home') {
+          ev.preventDefault();
+          s.scrollTop = 0;
+        }
+      }, { passive: false });
+    })();
+
+</script>
+</body>
+</html>
