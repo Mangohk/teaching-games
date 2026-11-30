@@ -5,16 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Who has it?</title>
   <link rel="stylesheet" href="./vendor/fonts/fonts.css">
+  <script>
+    window.fitWhoHasIt = function () {
+      var w = window.innerWidth;
+      var h = window.innerHeight;
+      if (window.visualViewport) {
+        w = Math.min(w, window.visualViewport.width);
+        h = Math.min(h, window.visualViewport.height);
+      }
+      var s = Math.min(w / 1280, h / 800);
+      if (!isFinite(s) || s <= 0) s = 1;
+      document.documentElement.style.setProperty('--fit', String(Math.round(s * 10000) / 10000));
+    };
+    window.fitWhoHasIt();
+    window.addEventListener('resize', window.fitWhoHasIt);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', window.fitWhoHasIt);
+  </script>
   <style>
     :root {
       --cream: #FFEDC4;
       --ink: #482808;
-      --card: #1F5EA0;
+      /* Darkened from #1F5EA0 so white on this blue is at least 7:1 */
+      --card: #1A568F;
       --panel: #FFF8E7;
-      /* Stack totals 800 with gap budget 12 (3×4) and a 96px Next */
-      --top-h: 56px;
-      --well-h: 400px;
-      --well-min-w: 712px;
+      --fit: 1;
+      /* Fixed 1280×800 stage. Top bar holds 96px targets; well gives up that height. */
+      --top-h: 108px;
+      --well-h: 348px;
+      --well-min-w: 640px;
       --sentence-h: 120px;
       --cards-h: 112px;
       --bottom-h: 100px;
@@ -29,32 +47,16 @@
       --home-btn-w: 420px;
       --home-btn-h: 96px;
       --btn-bar-h: 96px;
-    }
-    @media (min-width: 1600px) {
-      :root {
-        --top-h: 80px;
-        --well-h: 540px;
-        --well-min-w: 960px;
-        --sentence-h: 160px;
-        --cards-h: 156px;
-        --bottom-h: 132px;
-        --gap: 4px;
-        --safe: 32px;
-        --card-gap: 32px;
-        --fs-word: 80px;
-        --fs-sentence: 52px;
-        --fs-btn: 40px;
-        --fs-chrome: 28px;
-        --fs-title: 80px;
-        --home-btn-w: 560px;
-        --home-btn-h: 128px;
-        --btn-bar-h: 112px;
-      }
+      --hit: 96px;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { height: 100%; }
-    body {
+    html, body {
+      width: 100%;
+      height: 100%;
       margin: 0;
+      overflow: hidden;
+    }
+    body {
       font-family: 'Nunito', 'Fredoka', sans-serif;
       font-weight: 800;
       color: var(--ink);
@@ -62,15 +64,35 @@
       letter-spacing: 0.03em;
       user-select: none;
       -webkit-user-select: none;
-      overflow: hidden;
       touch-action: manipulation;
     }
     button { font-family: inherit; cursor: pointer; color: inherit; touch-action: manipulation; }
     button:focus-visible { outline: 4px solid var(--card); outline-offset: 3px; }
     .hidden { display: none !important; }
-    .app { height: 100%; display: flex; flex-direction: column; background: var(--cream); }
+    .fit {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--cream);
+    }
+    .app {
+      width: 1280px;
+      height: 800px;
+      flex: 0 0 auto;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--cream);
+      transform: scale(var(--fit));
+      transform-origin: center center;
+    }
 
     .home {
+      position: relative;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -93,7 +115,7 @@
       align-items: stretch;
       gap: 0.85rem;
       width: max-content;
-      max-width: 94vw;
+      max-width: 1180px;
     }
     .home-entry {
       display: flex;
@@ -103,14 +125,14 @@
     }
     .home-entry .entry-hint {
       margin: 0;
-      font-size: min(var(--fs-chrome), 4.1vw);
+      font-size: var(--fs-chrome);
       font-weight: 700;
       line-height: 1.25;
       text-align: center;
       white-space: nowrap;
     }
     .home-btn {
-      min-width: min(var(--home-btn-w), 94vw);
+      min-width: var(--home-btn-w);
       min-height: var(--home-btn-h);
       width: 100%;
       border-radius: 1.3rem;
@@ -152,8 +174,10 @@
     }
     .home-chip {
       flex: 0 0 auto;
-      height: calc(var(--top-h) - 12px);
-      padding: 0 0.95rem;
+      height: var(--hit);
+      min-width: var(--hit);
+      min-height: var(--hit);
+      padding: 0 1.1rem;
       border-radius: 0.8rem;
       border: 4px solid var(--ink);
       background: #fff;
@@ -167,10 +191,10 @@
     .home-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(72, 40, 8, 0.12); }
     .top-right { display: flex; align-items: center; gap: 0.45rem; flex: 0 0 auto; }
     .icon-btn {
-      min-width: calc(var(--top-h) - 8px);
-      min-height: calc(var(--top-h) - 8px);
-      width: calc(var(--top-h) - 8px);
-      height: calc(var(--top-h) - 8px);
+      min-width: var(--hit);
+      min-height: var(--hit);
+      width: var(--hit);
+      height: var(--hit);
       border-radius: 0.8rem;
       border: 4px solid var(--ink);
       background: #fff;
@@ -182,8 +206,46 @@
     }
     .icon-btn svg { width: 55%; height: 55%; fill: var(--ink); }
     .icon-btn.voice-off { opacity: 0.5; }
+    .fs-btn {
+      min-width: var(--hit);
+      min-height: var(--hit);
+      height: var(--hit);
+      padding: 0 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border-radius: 0.8rem;
+      border: 4px solid var(--ink);
+      background: #fff;
+      color: var(--ink);
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: var(--fs-chrome);
+      line-height: 1;
+      white-space: nowrap;
+      box-shadow: 0 3px 0 rgba(72, 40, 8, 0.12);
+    }
+    .fs-btn svg {
+      width: 32px;
+      height: 32px;
+      flex: 0 0 auto;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .fs-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(72, 40, 8, 0.12); }
+    .home-fs {
+      position: absolute;
+      top: 16px;
+      right: 24px;
+      z-index: 2;
+    }
     .stars {
-      min-height: calc(var(--top-h) - 8px);
+      min-height: var(--hit);
+      height: var(--hit);
       display: inline-flex;
       align-items: center;
       gap: 0.3rem;
@@ -354,7 +416,7 @@
       min-height: 0;
     }
     .card-panel {
-      width: min(520px, 92vw);
+      width: min(520px, 90%);
       background: var(--panel);
       border: 5px solid var(--ink);
       border-radius: 1.25rem;
@@ -380,13 +442,20 @@
       .word-card:active:not(:disabled),
       .home-btn:active,
       .home-chip:active,
+      .fs-btn:active,
       .btn-bar:active:not(:disabled) { transform: none; }
     }
   </style>
 </head>
 <body>
+  <div class="fit" id="fit">
   <div class="app" id="app">
     <section class="home" id="view-home">
+      <button type="button" class="fs-btn home-fs" id="btn-fs-home" aria-label="Full screen" title="Full screen">
+        <svg class="fs-icon-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6M20 10V4h-6M4 14v6h6M20 14v6h-6"/></svg>
+        <svg class="fs-icon-exit hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4v6H4M14 4v6h6M10 20v-6H4M14 20v-6h6"/></svg>
+        <span class="fs-label">Full screen</span>
+      </button>
       <h1>Who has it?</h1>
       <div class="home-stack">
         <div class="home-entry">
@@ -411,6 +480,11 @@
           <div class="brand" id="play-title">Who has it?</div>
         </div>
         <div class="top-right">
+          <button type="button" class="fs-btn" id="btn-fs-play" aria-label="Full screen" title="Full screen">
+            <svg class="fs-icon-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6M20 10V4h-6M4 14v6h6M20 14v6h-6"/></svg>
+            <svg class="fs-icon-exit hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4v6H4M14 4v6h6M10 20v-6H4M14 20v-6h6"/></svg>
+            <span class="fs-label">Full screen</span>
+          </button>
           <button type="button" class="icon-btn" id="btn-horn" aria-label="Listen" title="Listen">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM16 3.2v2.1a7.8 7.8 0 0 1 0 13.4v2.1A9.9 9.9 0 0 0 16 3.2z"/></svg>
           </button>
@@ -971,9 +1045,52 @@
     });
   }
 
+  function fullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+  function syncFullscreenButtons() {
+    const on = !!fullscreenElement();
+    const label = on ? 'Exit full screen' : 'Full screen';
+    document.querySelectorAll('.fs-btn').forEach((btn) => {
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+      const text = btn.querySelector('.fs-label');
+      if (text) text.textContent = label;
+      const enter = btn.querySelector('.fs-icon-enter');
+      const exit = btn.querySelector('.fs-icon-exit');
+      if (enter) enter.classList.toggle('hidden', on);
+      if (exit) exit.classList.toggle('hidden', !on);
+    });
+  }
+  function toggleFullscreen() {
+    if (fullscreenElement()) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) {
+        const done = exit.call(document);
+        if (done && done.catch) done.catch(function () {});
+      }
+      return;
+    }
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) return;
+    const done = req.call(el);
+    if (done && done.catch) done.catch(function () {});
+  }
+  document.querySelectorAll('.fs-btn').forEach((btn) => {
+    btn.addEventListener('click', toggleFullscreen);
+  });
+  function onFullscreenChange() {
+    syncFullscreenButtons();
+    if (window.fitWhoHasIt) window.fitWhoHasIt();
+  }
+  document.addEventListener('fullscreenchange', onFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+
   initVoices();
   preloadArt();
 })();
   </script>
+  </div>
 </body>
 </html>
