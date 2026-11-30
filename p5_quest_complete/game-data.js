@@ -162,20 +162,10 @@
     feel: ['thought']
   };
 
-  /* Playable only when comic wells are in art/:
-     l1-<base>-incomplete-well-1232x336.png
-     l1-<base>-incomplete-well-1848x444.png
-     l1-<base>-complete-well-1232x336.png
-     l1-<base>-complete-well-1848x444.png
-     and the copied l2-<base>-result-well-1232x336.png / 1848x444.png.
-     know stays out while its art is being revised. */
-  var ART = {
-    be: 1, have: 1, do: 1, say: 1, go: 1, get: 1, like: 1, think: 1, make: 1,
-    see: 1, take: 1, come: 1, work: 1, use: 1,
-    look: 1, want: 1, give: 1, find: 1, need: 1,
-    mean: 1, tell: 1, call: 1, show: 1, feel: 1, write: 1, try: 1, leave: 1, own: 1, point: 1,
-    help: 1, ask: 1, meet: 1
-  };
+  /* Every locked-60 base has comic wells:
+     l1-<base>-{incomplete|complete}-well-{1232x336|1848x444}.png
+     and l2-<base>-result-well-* copied from the complete well.
+     Level 1 options are the 2026-11-29 lock (same-verb forms, including invented spellings). */
 
   /* Measured signboard boxes on the painted maps. Visible board = hit target.
      1280: [x, y, w, h] on map-overview-1280x800.png
@@ -264,29 +254,84 @@
     return { rank: row[0], base: row[1], pp: row[2], typeA: row[3] || '', index: index };
   });
 
+  var LOCKED_L1 = [
+  { options: ['was', 'been', 'were', 'beed'], answer: 1 },
+  { options: ['haved', 'haded', 'haven', 'had'], answer: 3 },
+  { options: ['done', 'did', 'does', 'doed'], answer: 0 },
+  { options: ['sayed', 'says', 'said', 'say'], answer: 2 },
+  { options: ['went', 'gone', 'goes', 'goed'], answer: 1 },
+  { options: ['known', 'knew', 'knows', 'knowed'], answer: 0 },
+  { options: ['getted', 'gets', 'get', 'got'], answer: 3 },
+  { options: ['likes', 'like', 'liked', 'likked'], answer: 2 },
+  { options: ['thinked', 'thought', 'thinks', 'think'], answer: 1 },
+  { options: ['made', 'maked', 'makes', 'make'], answer: 0 },
+  { options: ['saw', 'sees', 'seed', 'seen'], answer: 3 },
+  { options: ['took', 'taked', 'taken', 'takes'], answer: 2 },
+  { options: ['come', 'came', 'comes', 'comed'], answer: 0 },
+  { options: ['workt', 'worked', 'work', 'works'], answer: 1 },
+  { options: ['use', 'uses', 'useed', 'used'], answer: 3 },
+  { options: ['looks', 'look', 'looked', 'lookd'], answer: 2 },
+  { options: ['wanted', 'wants', 'want', 'wantted'], answer: 0 },
+  { options: ['gave', 'given', 'gives', 'gived'], answer: 1 },
+  { options: ['finded', 'finds', 'find', 'found'], answer: 3 },
+  { options: ['needs', 'need', 'needed', 'needded'], answer: 2 },
+  { options: ['meaned', 'meant', 'means', 'mean'], answer: 1 },
+  { options: ['told', 'telled', 'tells', 'tell'], answer: 0 },
+  { options: ['calls', 'call', 'calld', 'called'], answer: 3 },
+  { options: ['showed', 'shows', 'shown', 'showen'], answer: 2 },
+  { options: ['feeled', 'felt', 'feels', 'feel'], answer: 1 },
+  { options: ['written', 'wrote', 'writes', 'writed'], answer: 0 },
+  { options: ['tryed', 'tries', 'tried', 'try'], answer: 2 },
+  { options: ['leaved', 'leaves', 'leave', 'left'], answer: 3 },
+  { options: ['owns', 'owned', 'own', 'ownd'], answer: 1 },
+  { options: ['pointed', 'points', 'point', 'pointted'], answer: 0 },
+  { options: ['helpt', 'help', 'helped', 'helps'], answer: 2 },
+  { options: ['asks', 'askt', 'ask', 'asked'], answer: 3 },
+  { options: ['meeted', 'met', 'meets', 'meet'], answer: 1 },
+  { options: ['started', 'starts', 'start', 'startd'], answer: 0 },
+  { options: ['talks', 'talk', 'talked', 'talkt'], answer: 2 },
+  { options: ['putted', 'puts', 'puted', 'put'], answer: 3 },
+  { options: ['become', 'became', 'becomes', 'becomed'], answer: 0 },
+  { options: ['lives', 'lived', 'live', 'livd'], answer: 1 },
+  { options: ['plaied', 'play', 'plays', 'played'], answer: 3 },
+  { options: ['includes', 'include', 'included', 'includeed'], answer: 2 },
+  { options: ['booked', 'books', 'book', 'bookd'], answer: 0 },
+  { options: ['letted', 'let', 'lets', 'leted'], answer: 1 },
+  { options: ['keeped', 'keeps', 'keep', 'kept'], answer: 3 },
+  { options: ['heared', 'hears', 'heard', 'hear'], answer: 2 },
+  { options: ['set', 'setted', 'sets', 'seted'], answer: 0 },
+  { options: ['studyed', 'studied', 'studies', 'study'], answer: 1 },
+  { options: ['ran', 'runs', 'runned', 'run'], answer: 3 },
+  { options: ['turnned', 'turn', 'turned', 'turnd'], answer: 2 },
+  { options: ['bringed', 'brought', 'brings', 'bring'], answer: 1 },
+  { options: ['read', 'readed', 'reads', 'red'], answer: 0 },
+  { options: ['payed', 'pays', 'paid', 'pay'], answer: 2 },
+  { options: ['holded', 'holds', 'hold', 'held'], answer: 3 },
+  { options: ['loves', 'loved', 'love', 'lovd'], answer: 1 },
+  { options: ['happened', 'happens', 'happen', 'happenned'], answer: 0 },
+  { options: ['hopes', 'hope', 'hoped', 'hopeed'], answer: 2 },
+  { options: ['costed', 'costs', 'costd', 'cost'], answer: 3 },
+  { options: ['learns', 'learnt', 'learn', 'learnted'], answer: 1 },
+  { options: ['presented', 'presents', 'present', 'presentd'], answer: 0 },
+  { options: ['spoke', 'speaks', 'spoken', 'speaked'], answer: 2 },
+  { options: ['trains', 'trainned', 'train', 'trained'], answer: 3 }
+];
+
   var items = verbs.map(function (verb, index) {
     var sent = SENTENCE_ROWS[index];
-    var distractors = buildDistractors(verbs, index);
-    var pos = (verb.rank - 1) % 4;
-    var options = [null, null, null, null];
-    options[pos] = verb.pp;
-    var d = 0;
-    var s;
-    for (s = 0; s < 4; s++) {
-      if (options[s] == null) options[s] = distractors[d++];
-    }
+    var locked = LOCKED_L1[index];
     var aux = sent[1];
     return {
       rank: verb.rank,
       base: verb.base,
       pp: verb.pp,
       typeA: verb.typeA,
-      options: options,
-      answer: pos,
+      options: locked.options.slice(),
+      answer: locked.answer,
       sentence: sent[0],
       aux: aux,
       cap: aux.charAt(0) === 'H',
-      art: ART[verb.base] ? verb.base : ''
+      art: verb.base
     };
   });
 
@@ -306,43 +351,25 @@
 
   function selfTest() {
     var errors = [];
-    var allowed = {};
-    verbs.forEach(function (verb) {
-      allowed[verb.pp] = 1;
-      if (verb.typeA) allowed[verb.typeA] = 1;
-    });
-    if (items.length !== 60) errors.push('expected 60 items');
+    if (items.length !== 60 || LOCKED_L1.length !== 60) errors.push('expected 60 items');
     var letters = [];
     var haveCount = 0;
     var hasCount = 0;
-    items.forEach(function (item) {
+    items.forEach(function (item, index) {
+      var locked = LOCKED_L1[index];
+      if (item.options.join('|') !== locked.options.join('|')) errors.push(item.base + ' options drifted');
+      if (item.answer !== locked.answer) errors.push(item.base + ' answer index drifted');
       var set = {};
       item.options.forEach(function (form) {
         if (set[form]) errors.push(item.base + ' duplicate ' + form);
         set[form] = 1;
-        if (!allowed[form]) errors.push(item.base + ' form outside lock: ' + form);
-        if (form === 'have' || form === 'has' || form === 'Have' || form === 'Has') {
-          errors.push(item.base + ' auxiliary used as participle option');
-        }
-        if (/gotten|learned|goed|writed|putted|eated|haved/.test(form)) {
-          errors.push(item.base + ' banned form ' + form);
-        }
+        if (/^(have|has)$/i.test(form)) errors.push(item.base + ' auxiliary option ' + form);
+        if (form === 'gotten' || form === 'learned') errors.push(item.base + ' banned form ' + form);
       });
       if (item.options.length !== 4) errors.push(item.base + ' option count');
-      if (item.options[item.answer] !== item.pp) errors.push(item.base + ' answer slot');
-      if (item.options.indexOf(item.pp) !== item.answer) errors.push(item.base + ' pp not only at answer');
-      var regs = 0;
-      var irrs = 0;
-      item.options.forEach(function (form, i) {
-        if (i === item.answer) return;
-        if (REGULAR[form]) regs++;
-        else irrs++;
-      });
-      if (!regs || !irrs) errors.push(item.base + ' mix rule ' + item.options.join('/'));
-      if (item.typeA && item.options.indexOf(item.typeA) < 0) errors.push(item.base + ' missing type-a');
-      if (!item.typeA && item.base !== 'read') {
-        /* same-spelling and got/had have no type-a of themselves */
-      }
+      if (item.options[item.answer] !== item.pp) errors.push(item.base + ' answer is not locked participle');
+      if (item.options.indexOf(item.pp) !== item.answer) errors.push(item.base + ' participle repeated');
+      if (!item.art) errors.push(item.base + ' missing art');
       letters.push('ABCD'[item.answer]);
       if (item.sentence.indexOf('____') < 0) errors.push(item.base + ' missing blank');
       if (/gotten|learned/.test(item.sentence)) errors.push(item.base + ' american form in sentence');
@@ -353,30 +380,23 @@
       if (item.cap !== (item.sentence.indexOf('____') === 0)) errors.push(item.base + ' cap flag');
     });
     var i;
-    for (i = 2; i < letters.length; i++) {
-      if (letters[i] === letters[i - 1] && letters[i] === letters[i - 2]) {
-        errors.push('correct letter three times at ' + (i + 1));
-      }
+    for (i = 1; i < letters.length; i++) {
+      if (letters[i] === letters[i - 1]) errors.push('correct letter repeats at ' + (i + 1));
     }
     if (haveCount !== 32 || hasCount !== 28) errors.push('aux counts ' + haveCount + '/' + hasCount);
     var learn = items[56];
-    if (learn.base !== 'learn' || learn.pp !== 'learnt') errors.push('learn lock');
+    if (learn.base !== 'learn' || learn.pp !== 'learnt' || learn.options.join('|') !== 'learns|learnt|learn|learnted') errors.push('learn lock');
     var get = items[6];
-    if (get.base !== 'get' || get.pp !== 'got') errors.push('get lock');
-    if (items[49].pp !== 'read') errors.push('read lock');
-    var illustrated = items.filter(function (item) { return item.art; }).map(function (item) { return item.base; });
-    var expectArt = ['be', 'have', 'do', 'say', 'go', 'get', 'like', 'think', 'make', 'see', 'take', 'come', 'work', 'use', 'look', 'want', 'give', 'find', 'need', 'mean', 'tell', 'call', 'show', 'feel', 'write', 'try', 'leave', 'own', 'point', 'help', 'ask', 'meet'];
-    if (illustrated.join(',') !== expectArt.join(',')) errors.push('illustrated set ' + illustrated.join(','));
-    if (illustrated.length !== 32) errors.push('illustrated count ' + illustrated.length);
-    if (items[5].base !== 'know' || items[5].art) errors.push('know must stay unillustrated');
-    function qBases(route) {
-      return questionsFor(route).map(function (item) { return item.base; }).join(',');
-    }
-    if (qBases(1) !== 'be,have,do,say,go,get,like,think,make') errors.push('harbour pool ' + qBases(1));
-    if (qBases(2) !== 'see,take,come,work,use,look,want,give,find,need') errors.push('market pool ' + qBases(2));
-    if (qBases(3) !== 'mean,tell,call,show,feel,write,try,leave,own,point') errors.push('ferry pool ' + qBases(3));
-    if (qBases(4) !== 'help,ask,meet') errors.push('beach pool ' + qBases(4));
-    if (qBases(5) !== '' || qBases(6) !== '') errors.push('later coral places should wait for art');
+    if (get.base !== 'get' || get.pp !== 'got' || get.options.indexOf('gotten') >= 0) errors.push('get lock');
+    if (items[49].pp !== 'read' || items[49].options.join('|') !== 'read|readed|reads|red') errors.push('read lock');
+    var know = items[5];
+    if (know.base !== 'know' || know.pp !== 'known' || !know.art) errors.push('know lock');
+    if (items[10].options.join('|') !== 'saw|sees|seed|seen' || items[10].answer !== 3) errors.push('see example');
+    function qCount(route) { return questionsFor(route).length; }
+    [1, 2, 3, 4, 5, 6].forEach(function (route) {
+      if (qCount(route) !== 10) errors.push('route ' + route + ' count ' + qCount(route));
+    });
+    if (questionsFor(1)[5].base !== 'know') errors.push('harbour should include know');
     ['1280', '1920'].forEach(function (key) {
       var limit = key === '1280' ? [1280, 800] : [1920, 1080];
       var i2, j2;
