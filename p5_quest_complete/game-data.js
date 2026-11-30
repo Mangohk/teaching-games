@@ -255,66 +255,66 @@
   });
 
   var LOCKED_L1 = [
-  { options: ['was', 'been', 'were', 'beed'], answer: 1 },
-  { options: ['haved', 'haded', 'haven', 'had'], answer: 3 },
-  { options: ['done', 'did', 'does', 'doed'], answer: 0 },
-  { options: ['sayed', 'says', 'said', 'say'], answer: 2 },
-  { options: ['went', 'gone', 'goes', 'goed'], answer: 1 },
-  { options: ['known', 'knew', 'knows', 'knowed'], answer: 0 },
-  { options: ['getted', 'gets', 'get', 'got'], answer: 3 },
-  { options: ['likes', 'like', 'liked', 'likked'], answer: 2 },
-  { options: ['thinked', 'thought', 'thinks', 'think'], answer: 1 },
-  { options: ['made', 'maked', 'makes', 'make'], answer: 0 },
-  { options: ['saw', 'sees', 'seed', 'seen'], answer: 3 },
-  { options: ['took', 'taked', 'taken', 'takes'], answer: 2 },
-  { options: ['come', 'came', 'comes', 'comed'], answer: 0 },
-  { options: ['workt', 'worked', 'work', 'works'], answer: 1 },
-  { options: ['use', 'uses', 'useed', 'used'], answer: 3 },
-  { options: ['looks', 'look', 'looked', 'lookd'], answer: 2 },
-  { options: ['wanted', 'wants', 'want', 'wantted'], answer: 0 },
-  { options: ['gave', 'given', 'gives', 'gived'], answer: 1 },
-  { options: ['finded', 'finds', 'find', 'found'], answer: 3 },
-  { options: ['needs', 'need', 'needed', 'needded'], answer: 2 },
-  { options: ['meaned', 'meant', 'means', 'mean'], answer: 1 },
-  { options: ['told', 'telled', 'tells', 'tell'], answer: 0 },
-  { options: ['calls', 'call', 'calld', 'called'], answer: 3 },
-  { options: ['showed', 'shows', 'shown', 'showen'], answer: 2 },
-  { options: ['feeled', 'felt', 'feels', 'feel'], answer: 1 },
-  { options: ['written', 'wrote', 'writes', 'writed'], answer: 0 },
-  { options: ['tryed', 'tries', 'tried', 'try'], answer: 2 },
-  { options: ['leaved', 'leaves', 'leave', 'left'], answer: 3 },
-  { options: ['owns', 'owned', 'own', 'ownd'], answer: 1 },
-  { options: ['pointed', 'points', 'point', 'pointted'], answer: 0 },
-  { options: ['helpt', 'help', 'helped', 'helps'], answer: 2 },
-  { options: ['asks', 'askt', 'ask', 'asked'], answer: 3 },
-  { options: ['meeted', 'met', 'meets', 'meet'], answer: 1 },
-  { options: ['started', 'starts', 'start', 'startd'], answer: 0 },
-  { options: ['talks', 'talk', 'talked', 'talkt'], answer: 2 },
-  { options: ['putted', 'puts', 'puted', 'put'], answer: 3 },
-  { options: ['become', 'became', 'becomes', 'becomed'], answer: 0 },
-  { options: ['lives', 'lived', 'live', 'livd'], answer: 1 },
-  { options: ['plaied', 'play', 'plays', 'played'], answer: 3 },
-  { options: ['includes', 'include', 'included', 'includeed'], answer: 2 },
-  { options: ['booked', 'books', 'book', 'bookd'], answer: 0 },
-  { options: ['letted', 'let', 'lets', 'leted'], answer: 1 },
-  { options: ['keeped', 'keeps', 'keep', 'kept'], answer: 3 },
-  { options: ['heared', 'hears', 'heard', 'hear'], answer: 2 },
-  { options: ['set', 'setted', 'sets', 'seted'], answer: 0 },
-  { options: ['studyed', 'studied', 'studies', 'study'], answer: 1 },
-  { options: ['ran', 'runs', 'runned', 'run'], answer: 3 },
-  { options: ['turnned', 'turn', 'turned', 'turnd'], answer: 2 },
-  { options: ['bringed', 'brought', 'brings', 'bring'], answer: 1 },
-  { options: ['read', 'readed', 'reads', 'red'], answer: 0 },
-  { options: ['payed', 'pays', 'paid', 'pay'], answer: 2 },
-  { options: ['holded', 'holds', 'hold', 'held'], answer: 3 },
-  { options: ['loves', 'loved', 'love', 'lovd'], answer: 1 },
-  { options: ['happened', 'happens', 'happen', 'happenned'], answer: 0 },
-  { options: ['hopes', 'hope', 'hoped', 'hopeed'], answer: 2 },
-  { options: ['costed', 'costs', 'costd', 'cost'], answer: 3 },
-  { options: ['learns', 'learnt', 'learn', 'learnted'], answer: 1 },
-  { options: ['presented', 'presents', 'present', 'presentd'], answer: 0 },
-  { options: ['spoke', 'speaks', 'spoken', 'speaked'], answer: 2 },
-  { options: ['trains', 'trainned', 'train', 'trained'], answer: 3 }
+  { options: ['was', 'beed', 'been', 'ben'], answer: 2 },
+  { options: ['had', 'haved', 'haded', 'hadn'], answer: 0 },
+  { options: ['did', 'done', 'doed', 'don'], answer: 1 },
+  { options: ['sayed', 'sayd', 'sed', 'said'], answer: 3 },
+  { options: ['went', 'goed', 'gone', 'gon'], answer: 2 },
+  { options: ['known', 'knew', 'knowed', 'knon'], answer: 0 },
+  { options: ['getted', 'got', 'goted', 'gott'], answer: 1 },
+  { options: ['likked', 'likeed', 'likt', 'liked'], answer: 3 },
+  { options: ['thinked', 'thoght', 'thought', 'thinkt'], answer: 2 },
+  { options: ['made', 'maked', 'maded', 'madde'], answer: 0 },
+  { options: ['saw', 'seen', 'seed', 'sen'], answer: 1 },
+  { options: ['took', 'taked', 'takn', 'taken'], answer: 3 },
+  { options: ['came', 'comed', 'come', 'comen'], answer: 2 },
+  { options: ['worked', 'workt', 'workd', 'workked'], answer: 0 },
+  { options: ['useed', 'used', 'uset', 'ussed'], answer: 1 },
+  { options: ['lookd', 'lookt', 'lookked', 'looked'], answer: 3 },
+  { options: ['wantted', 'wantid', 'wanted', 'wantd'], answer: 2 },
+  { options: ['given', 'gave', 'gived', 'givn'], answer: 0 },
+  { options: ['finded', 'found', 'foundd', 'foun'], answer: 1 },
+  { options: ['needded', 'needid', 'needd', 'needed'], answer: 3 },
+  { options: ['meaned', 'ment', 'meant', 'meannt'], answer: 2 },
+  { options: ['told', 'telled', 'tolt', 'telld'], answer: 0 },
+  { options: ['calld', 'called', 'calt', 'callled'], answer: 1 },
+  { options: ['showed', 'showen', 'showd', 'shown'], answer: 3 },
+  { options: ['feeled', 'feeld', 'felt', 'feltt'], answer: 2 },
+  { options: ['written', 'wrote', 'writed', 'writen'], answer: 0 },
+  { options: ['tryed', 'tried', 'tryd', 'tryied'], answer: 1 },
+  { options: ['leaved', 'leaft', 'leavd', 'left'], answer: 3 },
+  { options: ['ownd', 'ownt', 'owned', 'ownned'], answer: 2 },
+  { options: ['pointed', 'pointted', 'pointd', 'pointid'], answer: 0 },
+  { options: ['helpt', 'helped', 'helpd', 'helpet'], answer: 1 },
+  { options: ['askt', 'askd', 'askked', 'asked'], answer: 3 },
+  { options: ['meeted', 'mett', 'met', 'meted'], answer: 2 },
+  { options: ['started', 'startd', 'startted', 'startid'], answer: 0 },
+  { options: ['talkt', 'talked', 'talkd', 'talkked'], answer: 1 },
+  { options: ['putted', 'puted', 'putten', 'put'], answer: 3 },
+  { options: ['became', 'becomed', 'become', 'becomen'], answer: 2 },
+  { options: ['lived', 'livd', 'liveed', 'livved'], answer: 0 },
+  { options: ['plaied', 'played', 'playd', 'playyed'], answer: 1 },
+  { options: ['includeed', 'includded', 'includd', 'included'], answer: 3 },
+  { options: ['bookd', 'bookt', 'booked', 'bookked'], answer: 2 },
+  { options: ['let', 'letted', 'leted', 'letten'], answer: 0 },
+  { options: ['keeped', 'kept', 'keept', 'keppt'], answer: 1 },
+  { options: ['heared', 'hearred', 'heerd', 'heard'], answer: 3 },
+  { options: ['setted', 'seted', 'set', 'setten'], answer: 2 },
+  { options: ['studied', 'studyed', 'studdied', 'studyd'], answer: 0 },
+  { options: ['ran', 'run', 'runned', 'rund'], answer: 1 },
+  { options: ['turnned', 'turnd', 'turnt', 'turned'], answer: 3 },
+  { options: ['bringed', 'brougt', 'brought', 'bringt'], answer: 2 },
+  { options: ['read', 'readed', 'red', 'readen'], answer: 0 },
+  { options: ['payed', 'paid', 'payd', 'paied'], answer: 1 },
+  { options: ['holded', 'helded', 'holt', 'held'], answer: 3 },
+  { options: ['lovd', 'loveed', 'loved', 'lovved'], answer: 2 },
+  { options: ['happened', 'happenned', 'happend', 'happnd'], answer: 0 },
+  { options: ['hopeed', 'hoped', 'hopd', 'hopet'], answer: 1 },
+  { options: ['costed', 'costd', 'costen', 'cost'], answer: 3 },
+  { options: ['learnted', 'learnd', 'learnt', 'learntt'], answer: 2 },
+  { options: ['presented', 'presentd', 'presentted', 'presentid'], answer: 0 },
+  { options: ['spoke', 'spoken', 'speaked', 'spokn'], answer: 1 },
+  { options: ['trainned', 'traind', 'trainet', 'trained'], answer: 3 }
 ];
 
   var items = verbs.map(function (verb, index) {
@@ -385,18 +385,24 @@
     }
     if (haveCount !== 32 || hasCount !== 28) errors.push('aux counts ' + haveCount + '/' + hasCount);
     var learn = items[56];
-    if (learn.base !== 'learn' || learn.pp !== 'learnt' || learn.options.join('|') !== 'learns|learnt|learn|learnted') errors.push('learn lock');
+    if (learn.base !== 'learn' || learn.pp !== 'learnt' || learn.options.join('|') !== 'learnted|learnd|learnt|learntt') errors.push('learn lock');
     var get = items[6];
     if (get.base !== 'get' || get.pp !== 'got' || get.options.indexOf('gotten') >= 0) errors.push('get lock');
-    if (items[49].pp !== 'read' || items[49].options.join('|') !== 'read|readed|reads|red') errors.push('read lock');
+    if (items[49].pp !== 'read' || items[49].options.join('|') !== 'read|readed|red|readen') errors.push('read lock');
     var know = items[5];
     if (know.base !== 'know' || know.pp !== 'known' || !know.art) errors.push('know lock');
-    if (items[10].options.join('|') !== 'saw|sees|seed|seen' || items[10].answer !== 3) errors.push('see example');
+    if (items[4].base !== 'go' || items[4].options.join('|') !== 'went|goed|gone|gon' || items[4].answer !== 2) errors.push('go lock');
+    if (items[10].options.join('|') !== 'saw|seen|seed|sen' || items[10].answer !== 1) errors.push('see lock');
     function qCount(route) { return questionsFor(route).length; }
     [1, 2, 3, 4, 5, 6].forEach(function (route) {
       if (qCount(route) !== 10) errors.push('route ' + route + ' count ' + qCount(route));
     });
     if (questionsFor(1)[5].base !== 'know') errors.push('harbour should include know');
+    var seq1 = [0,1,2,3,4,5,6,7,8,9].map(function (q) { return modeFor(1, q); }).join(',');
+    if (seq1 !== 'choose,drag,balloons,build,choose,drag,balloons,build,choose,drag') errors.push('route1 modes ' + seq1);
+    var seq2 = [0,1,2,3,4,5,6,7,8,9].map(function (q) { return modeFor(2, q); }).join(',');
+    if (seq2 !== 'drag,balloons,build,choose,drag,balloons,build,choose,drag,balloons') errors.push('route2 modes ' + seq2);
+    if (modeFor(5, 0) !== 'choose' || modeFor(6, 0) !== 'drag') errors.push('route offset');
     ['1280', '1920'].forEach(function (key) {
       var limit = key === '1280' ? [1280, 800] : [1920, 1080];
       var i2, j2;
@@ -419,11 +425,20 @@
     return errors;
   }
 
+  var MODE_ORDER = ['choose', 'drag', 'balloons', 'build'];
+  function modeFor(route, qIndex) {
+    var offset = (route - 1) % 4;
+    var step = qIndex >= 8 ? qIndex - 8 : qIndex;
+    return MODE_ORDER[(offset + step) % 4];
+  }
+
   root.QC = {
     items: items,
     places: PLACES,
     item: function (route, qIndex) { return items[(route - 1) * 10 + qIndex]; },
     questions: questionsFor,
+    mode: modeFor,
+    hasResult: {be:1,become:1,book:1,bring:1,come:1,do:1,find:1,get:1,give:1,happen:1,have:1,help:1,include:1,keep:1,let:1,like:1,look:1,love:1,make:1,mean:1,need:1,own:1,pay:1,play:1,point:1,present:1,put:1,read:1,say:1,set:1,show:1,speak:1,study:1,take:1,tell:1,think:1,train:1,try:1,turn:1,use:1,work:1,write:1},
     selfTest: selfTest
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

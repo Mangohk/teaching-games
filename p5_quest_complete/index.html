@@ -288,8 +288,19 @@
     }
     .fill { text-decoration: underline; text-underline-offset: 0.12em; }
     .arrow { font-family: "DejaVu Sans", "Segoe UI Symbol", sans-serif; padding: 0 0.15em; }
-    .options-slot { position: relative; flex: 0 0 var(--opt-h); height: var(--opt-h); }
-    #clear-actions { position: absolute; inset: 0; }
+    .options-slot { flex: 0 0 var(--opt-h); height: var(--opt-h); }
+    #clear-actions {
+      position: absolute;
+      left: 36px;
+      right: 36px;
+      bottom: 16px;
+      z-index: 7;
+      height: auto;
+      padding: 12px 8px 8px;
+      background: #F2F8FD;
+      flex-direction: column;
+      gap: 12px;
+    }
     .options {
       height: 100%;
       display: flex;
@@ -391,6 +402,161 @@
       from { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
       to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     }
+    #screen-play[data-mode="balloons"] .opt,
+    #screen-play[data-mode="build"] .opt { background-image: none; touch-action: none; }
+    #screen-play[data-mode="drag"] .opt,
+    #screen-play[data-mode="build"] .opt { touch-action: none; cursor: grab; }
+    #screen-play[data-mode="balloons"] .opt {
+      border: 4px solid #000;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #ffffff, #d9f4ff 46%, #8fd4f2);
+    }
+    #screen-play[data-mode="balloons"] .opt.l2 { border-radius: 999px; }
+    #screen-play[data-mode="build"] .opt {
+      border: 4px solid #000;
+      border-radius: 12px;
+      background: #e7d3a1;
+      box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.08);
+    }
+    #screen-play[data-mode="balloons"] .opt.wrong,
+    #screen-play[data-mode="build"] .opt.wrong { opacity: 0.45; }
+    .opt.held { outline: 4px solid #000; outline-offset: 4px; }
+    .socket {
+      min-width: 280px;
+      min-height: 96px;
+      margin-top: 8px;
+      border: 4px dashed #000;
+      border-radius: 18px;
+      background: #fff;
+    }
+    #screen-play[data-mode="drag"] .gap,
+    #screen-play[data-mode="build"] .gap {
+      min-width: 200px;
+      min-height: 72px;
+      border: 4px dashed #000;
+      vertical-align: middle;
+    }
+    .wall {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      z-index: 2;
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      align-items: flex-end;
+      height: 36px;
+      pointer-events: none;
+    }
+    .wall i {
+      display: block;
+      width: 42px;
+      height: 26px;
+      border: 3px solid #000;
+      border-radius: 6px;
+      background: #e7d3a1;
+    }
+    .drag-ghost {
+      position: absolute;
+      z-index: 30;
+      transform: translate(-50%, -140%);
+      pointer-events: none;
+      padding: 8px 18px;
+      border: 4px solid #000;
+      border-radius: 14px;
+      background: #fff;
+      color: #000;
+      font-weight: 700;
+      font-size: var(--fs-main);
+      line-height: 1;
+    }
+    .map-tool {
+      position: absolute;
+      z-index: 4;
+      min-height: 72px;
+      padding: 0 18px;
+      border: 4px solid #000;
+      border-radius: 999px;
+      background: #fff;
+      color: #000;
+      font-weight: 700;
+      font-size: 22px;
+      cursor: pointer;
+    }
+    #stage[data-canvas="1920"] .map-tool { min-height: 96px; font-size: 28px; }
+    #btn-hof { right: 24px; bottom: 24px; }
+    #btn-cert { left: 24px; bottom: 24px; }
+    #stage[data-canvas="1920"] #btn-hof { right: 36px; bottom: 36px; }
+    #stage[data-canvas="1920"] #btn-cert { left: 36px; bottom: 36px; }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 36px 48px;
+      background: #fff;
+      color: #000;
+      overflow: auto;
+    }
+    .overlay h2 { margin: 0; font-size: var(--fs-sent); }
+    .cert-title { font-size: 56px; margin: 0; text-align: center; }
+    #stage[data-canvas="1920"] .cert-title { font-size: 72px; }
+    .cert-lead, .cert-line, .cert-done { text-align: center; font-size: 36px; margin: 8px 0; }
+    .cert-name, .cert-class, .cert-date {
+      font: inherit;
+      font-size: 32px;
+      border: 0;
+      border-bottom: 3px solid #000;
+      background: transparent;
+      color: #000;
+      text-align: center;
+      min-width: 12rem;
+    }
+    .cert-row { display: flex; justify-content: space-between; gap: 24px; align-items: flex-end; }
+    .save-row { display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; }
+    .save-row input {
+      font: inherit;
+      font-size: 28px;
+      min-height: 64px;
+      min-width: 240px;
+      border: 4px solid #000;
+      border-radius: 12px;
+      padding: 0 12px;
+    }
+    .hof-view { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hof-view button, .hof-actions button, .save-row button {
+      font: inherit;
+      font-weight: 700;
+      min-height: 56px;
+      padding: 0 14px;
+      border: 3px solid #000;
+      border-radius: 999px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .hof-view button[aria-pressed="true"] { background: #e7d3a1; }
+    .hof-cols { display: flex; gap: 24px; }
+    .hof-cols section { flex: 1; }
+    .hof-cols h3 { margin: 0 0 8px; font-size: 28px; }
+    .hof-cols ol { margin: 0; padding-left: 1.4rem; font-size: 22px; }
+    .confirm { border: 4px solid #000; border-radius: 16px; padding: 16px; background: #fff; }
+    @media (prefers-reduced-motion: no-preference) {
+      #screen-play[data-mode="balloons"] .opt { animation: bob 3s ease-in-out infinite; }
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @media print {
+      body { background: #fff; }
+      #fit, #stage { position: static !important; transform: none !important; width: auto !important; height: auto !important; overflow: visible !important; }
+      .screen, .map-tool, .drag-ghost { display: none !important; }
+      #screen-cert { display: block !important; position: static !important; background: #fff !important; }
+      .no-print { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -406,6 +572,8 @@
         <img id="map-img" class="bleed" alt="Coral Island and Pine Island" width="1280" height="800" draggable="false">
         <div id="hotspots"></div>
         <button type="button" id="map-home" class="home-primary">Home</button>
+        <button type="button" id="btn-cert" class="map-tool" hidden>Certificate</button>
+        <button type="button" id="btn-hof" class="map-tool">Hall of Fame</button>
       </section>
 
       <section id="screen-play" class="screen" hidden>
@@ -424,16 +592,23 @@
         <div id="well" class="well">
           <img id="verb-img" class="verb-img" alt="" hidden draggable="false">
           <img id="well-stamp" class="well-stamp" src="./art/map-stamp-complete.png" alt="" hidden draggable="false">
+          <div id="wall" class="wall" hidden></div>
         </div>
         <div class="stem">
           <div class="stem-inner">
             <p id="yell" class="yell" hidden></p>
             <p id="prompt" class="prompt big"></p>
+            <div id="socket" class="socket" hidden></div>
           </div>
         </div>
         <div class="options-slot">
           <div id="options" class="options"></div>
           <div id="clear-actions" class="options" hidden>
+            <div class="save-row">
+              <label>Name <input id="hof-name" autocomplete="off"></label>
+              <button type="button" id="btn-skip">Skip</button>
+              <button type="button" id="btn-open-cert" hidden>Certificate</button>
+            </div>
             <button type="button" id="btn-done-home" class="home-primary">Home</button>
           </div>
         </div>
@@ -441,6 +616,49 @@
           <p id="instruction" class="instruction"></p>
           <button type="button" class="next" id="btn-next" disabled>Next</button>
         </footer>
+      </section>
+      <div id="drag-ghost" class="drag-ghost" hidden></div>
+      <section id="screen-cert" class="overlay" hidden>
+        <h2 class="cert-title">Quest Complete!</h2>
+        <p class="cert-lead">This is to certify that</p>
+        <p style="text-align:center"><input id="cert-name" class="cert-name" aria-label="Name" autocomplete="off"></p>
+        <div class="cert-row">
+          <label>Class: <input id="cert-class" class="cert-class" value="P.5( )" autocomplete="off"></label>
+          <label>Date: <input id="cert-date" class="cert-date" autocomplete="off"></label>
+        </div>
+        <p id="cert-line" class="cert-line"></p>
+        <p class="cert-done">Well done!</p>
+        <p id="cert-stars" class="cert-line"></p>
+        <p class="no-print" style="text-align:center">
+          <button type="button" id="btn-print" class="home-primary">Print</button>
+          <button type="button" id="btn-cert-home" class="map-tool" style="position:static">Home</button>
+        </p>
+      </section>
+      <section id="screen-hof" class="overlay" hidden>
+        <h2>Hall of Fame</h2>
+        <div id="hof-view" class="hof-view"></div>
+        <div class="hof-cols">
+          <section>
+            <h3>Highest score</h3>
+            <ol id="hof-scores"></ol>
+            <p id="hof-scores-empty" hidden>No scores yet.</p>
+          </section>
+          <section>
+            <h3>Fastest time</h3>
+            <ol id="hof-times"></ol>
+            <p id="hof-times-empty" hidden>No scores yet.</p>
+          </section>
+        </div>
+        <p class="no-print">Saved on this board only.</p>
+        <div class="hof-actions">
+          <button type="button" id="btn-hof-clear">Clear the Hall of Fame</button>
+          <button type="button" id="btn-hof-home">Home</button>
+        </div>
+        <div id="hof-confirm" class="confirm" hidden>
+          <p>Clear the Hall of Fame on this board?</p>
+          <button type="button" id="btn-hof-yes">Yes</button>
+          <button type="button" id="btn-hof-no">No</button>
+        </div>
       </section>
       <div id="live" class="sr-only" aria-live="polite"></div>
     </div>
@@ -470,6 +688,12 @@
       var starCount = document.getElementById('star-count');
       var nextBtn = document.getElementById('btn-next');
       var live = document.getElementById('live');
+      var socket = document.getElementById('socket');
+      var wall = document.getElementById('wall');
+      var ghost = document.getElementById('drag-ghost');
+      var playScreenEl = document.getElementById('screen-play');
+      var certScreen = document.getElementById('screen-cert');
+      var hofScreen = document.getElementById('screen-hof');
 
       var STORE = 'quest-complete-progress-v1';
       var L1 = 'Choose the correct past participle.';
@@ -479,12 +703,22 @@
       var state = {
         screen: 'title',
         place: null,
+        queue: [],
         q: 0,
         misses: 0,
         stars: 0,
         solved: false,
-        token: 0
+        token: 0,
+        placeStarted: 0,
+        placeMs: 0,
+        saveSkipped: false
       };
+      var HOF_KEY = 'quest-complete-hof-v1';
+      var held = null;
+      var wellToken = 0;
+      var imageCache = {};
+      var CORAL = ['harbour', 'market', 'ferry-pier', 'beach', 'park', 'school'];
+      var PINE = ['hill', 'farm', 'library', 'sports-ground', 'country-park', 'village'];
       var canvasNow = 0;
       var cachedVoice = null;
 
@@ -566,11 +800,17 @@
           }
           utter.rate = 0.92;
           var settled = false;
-          var timer = setTimeout(finish, 12000);
+          var started = false;
+          var timer = setTimeout(finish, 3500);
+          var poll = setInterval(function () {
+            if (synth.speaking) started = true;
+            else if (started) finish();
+          }, 80);
           function finish() {
             if (settled) return;
             settled = true;
             clearTimeout(timer);
+            clearInterval(poll);
             resolve();
           }
           utter.onend = finish;
@@ -610,33 +850,171 @@
         });
       }
 
+      function wellSize() {
+        return artCanvas() === 1920 ? '1848x444' : '1232x336';
+      }
+
+      function wellPath(place, item, complete) {
+        if (!item || !item.art) return '';
+        var size = wellSize();
+        if (place.level === 1) {
+          return './art/l1-' + item.art + '-' + (complete ? 'complete' : 'incomplete') + '-well-' + size + '.png';
+        }
+        if (QC.hasResult && QC.hasResult[item.art]) {
+          return './art/l2-' + item.art + '-result-well-' + size + '.png';
+        }
+        return './art/l1-' + item.art + '-complete-well-' + size + '.png';
+      }
+
+      function rememberImage(src) {
+        if (!src || imageCache[src]) return;
+        var img = new Image();
+        img.src = src;
+        imageCache[src] = img;
+      }
+
       function setWell(place, item, complete) {
+        var token = ++wellToken;
         well.style.backgroundImage = 'none';
         well.style.backgroundColor = 'transparent';
         wellStamp.hidden = true;
-        if (!(item && item.art)) {
+        var src = wellPath(place, item, complete);
+        if (!src) {
           verbImg.hidden = true;
+          verbImg.removeAttribute('src');
           return;
         }
-        var size = artCanvas() === 1920 ? '1848x444' : '1232x336';
-        var file = place.level === 1
-          ? 'l1-' + item.art + '-' + (complete ? 'complete' : 'incomplete')
-          : 'l2-' + item.art + '-result';
-        verbImg.src = './art/' + file + '-well-' + size + '.png';
-        verbImg.hidden = false;
+        if (verbImg.getAttribute('data-shown') !== src) verbImg.hidden = true;
+        var cached = imageCache[src];
+        if (cached && cached.complete && cached.naturalWidth) {
+          verbImg.src = src;
+          verbImg.setAttribute('data-shown', src);
+          verbImg.hidden = false;
+          return;
+        }
+        var loader = new Image();
+        loader.onload = function () {
+          if (token !== wellToken) return;
+          imageCache[src] = loader;
+          verbImg.src = src;
+          verbImg.setAttribute('data-shown', src);
+          verbImg.hidden = false;
+        };
+        loader.src = src;
+      }
+
+      function modeNow() {
+        if (!state.place) return 'choose';
+        return QC.mode(state.place.route, state.q);
+      }
+
+      function hintFor(place) {
+        var mode = QC.mode(place.route, state.q);
+        var coral = place.level === 1;
+        if (mode === 'drag') {
+          return coral
+            ? 'Drag the correct past participle to the box.'
+            : 'Read the sentence. Drag have or has to the gap.';
+        }
+        if (mode === 'balloons') {
+          return coral
+            ? 'Touch the balloon with the correct past participle.'
+            : 'Read the sentence. Touch the balloon with have or has.';
+        }
+        if (mode === 'build') {
+          return coral
+            ? 'Put the correct past participle into the wall.'
+            : 'Read the sentence. Put have or has into the wall.';
+        }
+        return coral
+          ? 'Choose the correct past participle.'
+          : 'Read the sentence. Choose have or has.';
+      }
+
+      function clearHold() {
+        held = null;
+        ghost.hidden = true;
+        Array.prototype.forEach.call(optionsEl.querySelectorAll('.opt'), function (el) {
+          el.classList.remove('held');
+        });
+      }
+
+      function stagePoint(ev) {
+        var rect = stage.getBoundingClientRect();
+        var scale = rect.width / stage.offsetWidth || 1;
+        return {
+          x: (ev.clientX - rect.left) / scale,
+          y: (ev.clientY - rect.top) / scale
+        };
+      }
+
+      function moveGhost(ev) {
+        var p = stagePoint(ev);
+        ghost.style.left = p.x + 'px';
+        ghost.style.top = p.y + 'px';
+        ghost.hidden = false;
+      }
+
+      function dropTarget() {
+        if (socket && !socket.hidden) return socket;
+        return promptEl.querySelector('.gap');
+      }
+
+      function overTarget(ev) {
+        var el = dropTarget();
+        if (!el) return false;
+        var r = el.getBoundingClientRect();
+        var slop = 56;
+        return ev.clientX >= r.left - slop && ev.clientX <= r.right + slop &&
+          ev.clientY >= r.top - slop && ev.clientY <= r.bottom + slop;
       }
 
       function currentItem() {
         return state.queue[state.q];
       }
 
+      function boxesOverlap(a, b) {
+        return a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
+      }
+
+      function expandHotspots(raw, key) {
+        var limit = key === '1920' ? [1920, 1080] : [1280, 800];
+        var blocked = key === '1920'
+          ? [[720, 880, 480, 170], [24, 900, 280, 140], [1620, 900, 280, 140]]
+          : [[470, 660, 340, 130], [12, 680, 250, 110], [1020, 680, 250, 110]];
+        var grown = raw.map(function (box) { return box.slice(); });
+        var step = 4;
+        var rounds = key === '1920' ? 12 : 10;
+        var r, i, trial;
+        for (r = 0; r < rounds; r++) {
+          for (i = 0; i < grown.length; i++) {
+            [[-step, 0, step, 0], [0, -step, 0, step], [0, 0, step, 0], [0, 0, 0, step]].forEach(function (d) {
+              trial = [grown[i][0] + d[0], grown[i][1] + d[1], grown[i][2] + d[2], grown[i][3] + d[3]];
+              if (trial[0] < 8 || trial[1] < 8) return;
+              if (trial[0] + trial[2] > limit[0] - 8 || trial[1] + trial[3] > limit[1] - 8) return;
+              var blockedHit = blocked.some(function (b) { return boxesOverlap(trial, b); });
+              if (blockedHit) return;
+              var hit = grown.some(function (other, j) { return j !== i && boxesOverlap(trial, other); });
+              if (!hit) grown[i] = trial;
+            });
+          }
+        }
+        return grown;
+      }
+
+      function mapFile() {
+        return artCanvas() === 1920 ? './art/map-overview.png' : './art/map-overview-1280x800.png';
+      }
+
       function renderHotspots() {
         var key = String(artCanvas());
         var saved = loadProgress();
         hotspots.innerHTML = '';
-        mapImg.src = key === '1920' ? './art/map-overview.png' : './art/map-overview-1280x800.png';
-        QC.places.forEach(function (place) {
-          var box = place.box[key];
+        if (mapImg.getAttribute('src') !== mapFile()) mapImg.src = mapFile();
+        var raw = QC.places.map(function (place) { return place.box[key].slice(); });
+        var grown = expandHotspots(raw, key);
+        QC.places.forEach(function (place, index) {
+          var box = grown[index];
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'hot';
@@ -699,12 +1077,59 @@
         label.className = 'word';
         label.textContent = word;
         btn.appendChild(label);
-        btn.addEventListener('click', function () { onPick(index, word); });
+        btn.addEventListener('click', function () {
+          var mode = modeNow();
+          if (mode === 'drag' || mode === 'build') return;
+          onPick(index, word);
+        });
+        btn.addEventListener('pointerdown', function (ev) {
+          var mode = modeNow();
+          if (state.solved || (mode !== 'drag' && mode !== 'build')) return;
+          ev.preventDefault();
+          try { btn.setPointerCapture(ev.pointerId); } catch (err) { /* ignore */ }
+          btn._drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false };
+          ghost.textContent = word;
+          moveGhost(ev);
+        });
+        btn.addEventListener('pointermove', function (ev) {
+          if (!btn._drag || btn._drag.id !== ev.pointerId) return;
+          if (Math.abs(ev.clientX - btn._drag.x) + Math.abs(ev.clientY - btn._drag.y) > 10) btn._drag.moved = true;
+          if (btn._drag.moved) moveGhost(ev);
+        });
+        btn.addEventListener('pointerup', function (ev) {
+          if (!btn._drag || btn._drag.id !== ev.pointerId) return;
+          var moved = btn._drag.moved;
+          btn._drag = null;
+          var mode = modeNow();
+          if (moved) {
+            if (overTarget(ev)) onPick(index, word);
+            clearHold();
+            return;
+          }
+          if (mode === 'build') {
+            onPick(index, word);
+            clearHold();
+            return;
+          }
+          if (held && held.index === index) {
+            clearHold();
+            return;
+          }
+          held = { index: index, word: word };
+          ghost.textContent = word;
+          ghost.hidden = true;
+          btn.classList.add('held');
+        });
+        btn.addEventListener('pointercancel', function () {
+          btn._drag = null;
+          clearHold();
+        });
         return btn;
       }
 
       function renderOptions(item, place) {
         optionsEl.innerHTML = '';
+        clearHold();
         if (place.level === 1) {
           item.options.forEach(function (word, index) {
             optionsEl.appendChild(makeOpt(word, index, 'ABCD'[index]));
@@ -719,17 +1144,36 @@
         }
       }
 
+      function paintWall() {
+        var mode = modeNow();
+        var show = mode === 'build';
+        wall.hidden = !show;
+        wall.innerHTML = '';
+        if (!show) return;
+        var i;
+        for (i = 0; i < state.q; i++) {
+          wall.appendChild(document.createElement('i'));
+        }
+      }
+
       function renderQuestion() {
         var place = state.place;
         var item = currentItem();
+        var mode = modeNow();
         state.screen = 'play';
+        playScreenEl.dataset.mode = mode;
         optionsEl.hidden = false;
         clearActions.hidden = true;
         nextBtn.hidden = false;
         nextBtn.disabled = true;
-        instruction.textContent = place.level === 1 ? L1 : L2;
+        instruction.textContent = hintFor(place);
+        socket.hidden = place.level !== 1 || (mode !== 'drag' && mode !== 'build');
         showPrompt(item, place);
         renderOptions(item, place);
+        paintWall();
+        rememberImage(wellPath(place, item, false));
+        rememberImage(wellPath(place, item, true));
+        if (state.q + 1 < state.queue.length) rememberImage(wellPath(place, state.queue[state.q + 1], false));
         renderChrome();
         live.textContent = '';
       }
@@ -811,24 +1255,193 @@
       function showClear() {
         state.screen = 'clear';
         state.token += 1;
+        state.placeMs = Math.max(0, Date.now() - state.placeStarted);
+        state.saveSkipped = false;
         var saved = loadProgress();
         var prev = saved[state.place.slug] || {};
+        var bestMs = prev.ms && prev.ms < state.placeMs ? prev.ms : state.placeMs;
         saved[state.place.slug] = {
           done: true,
-          stars: Math.max(prev.stars || 0, state.stars)
+          stars: Math.max(prev.stars || 0, state.stars),
+          ms: bestMs
         };
         saveProgress(saved);
         optionsEl.hidden = true;
         clearActions.hidden = false;
+        socket.hidden = true;
+        wall.hidden = true;
         nextBtn.hidden = true;
         instruction.textContent = '';
         yell.textContent = 'Well done!';
         yell.hidden = false;
         promptEl.hidden = true;
         promptEl.textContent = '';
+        var nameInput = document.getElementById('hof-name');
+        nameInput.value = '';
+        nameInput.parentElement.hidden = false;
+        document.getElementById('btn-skip').hidden = false;
+        document.getElementById('btn-open-cert').hidden = !islandReady();
         live.textContent = 'Well done!';
         renderChrome();
         speak('Well done!');
+      }
+
+      function islandOf(slug) {
+        return CORAL.indexOf(slug) >= 0 ? 'coral' : 'pine';
+      }
+
+      function islandReady(which) {
+        var saved = loadProgress();
+        var list = which === 'pine' ? PINE : which === 'coral' ? CORAL : null;
+        if (list) return list.every(function (slug) { return saved[slug] && saved[slug].done; });
+        return islandReady('coral') || islandReady('pine');
+      }
+
+      function islandStars(which) {
+        var saved = loadProgress();
+        var list = which === 'both' ? CORAL.concat(PINE) : which === 'pine' ? PINE : CORAL;
+        return list.reduce(function (sum, slug) {
+          return sum + ((saved[slug] && saved[slug].stars) || 0);
+        }, 0);
+      }
+
+      function starLine(n) {
+        return n === 1 ? 'You got 1 star.' : 'You got ' + n + ' stars.';
+      }
+
+      function todayText() {
+        var d = new Date();
+        return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+      }
+
+      function certKind() {
+        var both = islandReady('coral') && islandReady('pine');
+        if (both) return 'both';
+        if (islandReady('coral')) return 'coral';
+        if (islandReady('pine')) return 'pine';
+        return '';
+      }
+
+      function showCertificate() {
+        var kind = certKind();
+        if (!kind) return;
+        var line = kind === 'both'
+          ? 'has completed Coral Island and Pine Island.'
+          : kind === 'pine'
+            ? 'has completed Pine Island.'
+            : 'has completed Coral Island.';
+        document.getElementById('cert-line').textContent = line;
+        var stars = islandStars(kind === 'both' ? 'both' : kind);
+        document.getElementById('cert-stars').textContent = starLine(stars);
+        var date = document.getElementById('cert-date');
+        if (!date.value) date.value = todayText();
+        var typed = document.getElementById('hof-name').value.trim();
+        if (typed && !document.getElementById('cert-name').value) {
+          document.getElementById('cert-name').value = typed;
+        }
+        certScreen.hidden = false;
+        titleScreen.hidden = true;
+        mapScreen.hidden = true;
+        playScreen.hidden = true;
+        hofScreen.hidden = true;
+      }
+
+      function loadHof() {
+        try { return JSON.parse(localStorage.getItem(HOF_KEY)) || []; }
+        catch (err) { return []; }
+      }
+
+      function saveHof(rows) {
+        try { localStorage.setItem(HOF_KEY, JSON.stringify(rows)); } catch (err) { /* this board only */ }
+      }
+
+      function rememberScore() {
+        if (state.saveSkipped || !state.place) return;
+        var name = document.getElementById('hof-name').value.trim();
+        if (!name) return;
+        var rows = loadHof();
+        rows.push({
+          name: name,
+          stars: state.stars,
+          ms: state.placeMs,
+          place: state.place.slug,
+          island: islandOf(state.place.slug)
+        });
+        saveHof(rows);
+        state.saveSkipped = true;
+      }
+
+      function formatTime(ms) {
+        var s = Math.max(0, Math.round(ms / 1000));
+        var m = Math.floor(s / 60);
+        s = s % 60;
+        return m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function hofRows(view) {
+        return loadHof().filter(function (row) {
+          if (view === 'All') return true;
+          if (view === 'Coral Island') return row.island === 'coral';
+          if (view === 'Pine Island') return row.island === 'pine';
+          var place = QC.places.filter(function (p) { return p.name === view; })[0];
+          return place && row.place === place.slug;
+        });
+      }
+
+      function topRows(rows, key) {
+        var copy = rows.slice().sort(function (a, b) {
+          return key === 'stars' ? b.stars - a.stars : a.ms - b.ms;
+        });
+        var out = [];
+        copy.forEach(function (row) {
+          if (out.length < 10) out.push(row);
+          else if (out.length && row[key] === out[out.length - 1][key]) out.push(row);
+        });
+        return out;
+      }
+
+      function renderHof(view) {
+        view = view || 'All';
+        var box = document.getElementById('hof-view');
+        var names = ['All', 'Coral Island', 'Pine Island'].concat(QC.places.map(function (p) { return p.name; }));
+        box.innerHTML = '';
+        names.forEach(function (name) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = name;
+          btn.setAttribute('aria-pressed', name === view ? 'true' : 'false');
+          btn.addEventListener('click', function () { renderHof(name); });
+          box.appendChild(btn);
+        });
+        var rows = hofRows(view);
+        var scores = topRows(rows, 'stars');
+        var times = topRows(rows.filter(function (row) { return row.ms > 0; }), 'ms');
+        var scoreList = document.getElementById('hof-scores');
+        var timeList = document.getElementById('hof-times');
+        scoreList.innerHTML = '';
+        timeList.innerHTML = '';
+        scores.forEach(function (row) {
+          var li = document.createElement('li');
+          li.textContent = row.name + ' — ' + row.stars;
+          scoreList.appendChild(li);
+        });
+        times.forEach(function (row) {
+          var li = document.createElement('li');
+          li.textContent = row.name + ' — ' + formatTime(row.ms);
+          timeList.appendChild(li);
+        });
+        document.getElementById('hof-scores-empty').hidden = scores.length > 0;
+        document.getElementById('hof-times-empty').hidden = times.length > 0;
+        document.getElementById('hof-confirm').hidden = true;
+      }
+
+      function showHof() {
+        renderHof('All');
+        hofScreen.hidden = false;
+        certScreen.hidden = true;
+        titleScreen.hidden = true;
+        mapScreen.hidden = true;
+        playScreen.hidden = true;
       }
 
       function onNext() {
@@ -848,22 +1461,32 @@
         var queue = QC.questions(place.route);
         if (!queue.length) return;
         stopSpeech();
+        clearHold();
         state.place = place;
         state.queue = queue;
         state.q = 0;
         state.misses = 0;
         state.stars = 0;
         state.solved = false;
+        state.placeStarted = Date.now();
         state.screen = 'play';
+        certScreen.hidden = true;
+        hofScreen.hidden = true;
         showScreen('play');
         renderQuestion();
       }
 
       function goMap() {
+        rememberScore();
         stopSpeech();
+        clearHold();
         state.screen = 'map';
         state.solved = false;
+        certScreen.hidden = true;
+        hofScreen.hidden = true;
         showScreen('map');
+        document.getElementById('btn-cert').hidden = !certKind();
+        if (mapImg.getAttribute('src') !== mapFile()) mapImg.src = mapFile();
         renderHotspots();
       }
 
@@ -896,18 +1519,63 @@
 
       document.getElementById('btn-play').addEventListener('click', function () {
         state.screen = 'map';
+        certScreen.hidden = true;
+        hofScreen.hidden = true;
+        document.getElementById('btn-cert').hidden = !certKind();
         showScreen('map');
         renderHotspots();
       });
       document.getElementById('map-home').addEventListener('click', goTitle);
       document.getElementById('btn-home').addEventListener('click', goMap);
       document.getElementById('btn-done-home').addEventListener('click', goMap);
+      document.getElementById('btn-skip').addEventListener('click', function () {
+        state.saveSkipped = true;
+        document.getElementById('hof-name').value = '';
+      });
+      document.getElementById('btn-open-cert').addEventListener('click', showCertificate);
+      document.getElementById('btn-cert').addEventListener('click', showCertificate);
+      document.getElementById('btn-print').addEventListener('click', function () { window.print(); });
+      document.getElementById('btn-cert-home').addEventListener('click', goMap);
+      document.getElementById('btn-hof').addEventListener('click', showHof);
+      document.getElementById('btn-hof-home').addEventListener('click', goMap);
+      document.getElementById('btn-hof-clear').addEventListener('click', function () {
+        document.getElementById('hof-confirm').hidden = false;
+      });
+      document.getElementById('btn-hof-no').addEventListener('click', function () {
+        document.getElementById('hof-confirm').hidden = true;
+      });
+      document.getElementById('btn-hof-yes').addEventListener('click', function () {
+        saveHof([]);
+        renderHof('All');
+      });
+      document.getElementById('hof-name').addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') rememberScore();
+      });
+      socket.addEventListener('pointerup', function () {
+        if (!held || state.solved) return;
+        onPick(held.index, held.word);
+        clearHold();
+      });
+      promptEl.addEventListener('pointerup', function (ev) {
+        if (!ev.target.closest || !ev.target.closest('.gap')) return;
+        if (!held || state.solved) return;
+        onPick(held.index, held.word);
+        clearHold();
+      });
+      stage.addEventListener('pointerup', function (ev) {
+        if (!held) return;
+        if (ev.target.closest && (ev.target.closest('.opt') || ev.target.closest('.socket') || ev.target.closest('.gap'))) return;
+        clearHold();
+      });
+      rememberImage('./art/map-overview-1280x800.png');
+      rememberImage('./art/map-overview.png');
       document.getElementById('btn-listen').addEventListener('click', function () {
         if (state.screen === 'clear') { speak('Well done!'); return; }
         if (state.screen !== 'play' || !state.place) return;
         var item = currentItem();
         var revealed = state.solved || state.misses >= 2;
-        speak(revealed ? answerSpeech(item, state.place) : promptSpeech(item, state.place));
+        var line = hintFor(state.place) + ' ' + (revealed ? answerSpeech(item, state.place) : promptSpeech(item, state.place));
+        speak(line);
       });
       nextBtn.addEventListener('click', onNext);
       if (window.speechSynthesis) {
