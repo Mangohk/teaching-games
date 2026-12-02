@@ -115,8 +115,8 @@
       cursor: pointer;
       border-radius: 999px;
     }
-    #stage[data-canvas="1280"] #btn-play { left: 760px; top: 640px; width: 280px; height: 96px; }
-    #stage[data-canvas="1920"] #btn-play { left: 1140px; top: 900px; width: 420px; height: 144px; }
+    #stage[data-canvas="1280"] #btn-play { left: 762px; top: 642px; width: 276px; height: 92px; }
+    #stage[data-canvas="1920"] #btn-play { left: 1142px; top: 902px; width: 415px; height: 139px; }
     #btn-play:active { transform: translateY(2px); }
     .home-primary {
       display: inline-flex;
@@ -409,24 +409,173 @@
       from { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
       to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     }
-    #screen-play[data-mode="balloons"] .opt,
-    #screen-play[data-mode="build"] .opt { background-image: none; touch-action: none; }
-    #screen-play[data-mode="drag"] .opt,
-    #screen-play[data-mode="build"] .opt { touch-action: none; cursor: grab; }
-    #screen-play[data-mode="balloons"] .opt {
-      border: 4px solid #000;
-      border-radius: 50%;
-      background: radial-gradient(circle at 32% 28%, #ffffff, #d9f4ff 46%, #8fd4f2);
+    #screen-play[data-mode="drag"] .options-slot,
+    #screen-play[data-mode="build"] .options-slot {
+      background: #f4e7c8;
+      box-shadow: inset 0 8px 0 rgba(0, 0, 0, 0.06);
     }
-    #screen-play[data-mode="balloons"] .opt.l2 { border-radius: 999px; }
+    #screen-play[data-mode="drag"] .opt,
+    #screen-play[data-mode="build"] .opt,
+    #screen-play[data-mode="balloons"] .opt {
+      background-image: none;
+      touch-action: none;
+    }
+    #screen-play[data-mode="drag"] .opt,
+    #screen-play[data-mode="build"] .opt { cursor: grab; }
+    #screen-play[data-mode="drag"] .opt {
+      width: 220px;
+      height: 112px;
+      border: 4px solid #000;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 6px 0 #c8b48a;
+      font-size: 36px;
+    }
     #screen-play[data-mode="build"] .opt {
+      width: 200px;
+      height: 104px;
       border: 4px solid #000;
       border-radius: 12px;
-      background: #e7d3a1;
-      box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.08);
+      background: #f6e7c1;
+      box-shadow: inset 0 -8px 0 rgba(0, 0, 0, 0.08);
+      font-size: 32px;
     }
+    #screen-play[data-mode="drag"] .opt.l2,
+    #screen-play[data-mode="build"] .opt.l2 { width: 220px; background-image: none; }
+    #screen-play[data-mode="balloons"] .opt.l2 { width: 150px; height: 150px; background-image: none; }
+    #screen-play[data-mode="drag"] .opt.wrong,
+    #screen-play[data-mode="drag"] .opt.locked,
+    #screen-play[data-mode="build"] .opt.wrong,
+    #screen-play[data-mode="build"] .opt.locked,
     #screen-play[data-mode="balloons"] .opt.wrong,
-    #screen-play[data-mode="build"] .opt.wrong { opacity: 0.45; }
+    #screen-play[data-mode="balloons"] .opt.locked,
+    #screen-play[data-mode="drag"] .opt.selected,
+    #screen-play[data-mode="drag"] .opt.reveal,
+    #screen-play[data-mode="build"] .opt.selected,
+    #screen-play[data-mode="build"] .opt.reveal,
+    #screen-play[data-mode="balloons"] .opt.selected,
+    #screen-play[data-mode="balloons"] .opt.reveal { background-image: none; }
+    #screen-play[data-mode="drag"] .opt.wrong,
+    #screen-play[data-mode="build"] .opt.wrong,
+    #screen-play[data-mode="drag"] .opt.locked,
+    #screen-play[data-mode="build"] .opt.locked { opacity: 0.4; }
+    #screen-play[data-mode="balloons"] .options {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: var(--top);
+      height: var(--well-h);
+      z-index: 4;
+      display: block;
+      padding: 0;
+      pointer-events: none;
+    }
+    #screen-play[data-mode="balloons"] .opt {
+      position: absolute;
+      pointer-events: auto;
+      width: 150px;
+      height: 150px;
+      border: 4px solid #000;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #ffffff 0, #ffffff 42%, #f3f3f3 100%);
+      color: #000;
+      font-size: 24px;
+      line-height: 1.05;
+      box-shadow: inset -14px -16px 0 rgba(0, 0, 0, 0.06);
+    }
+    #screen-play[data-mode="balloons"] .opt .word { white-space: normal; }
+    #screen-play[data-mode="balloons"] .opt::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 3px;
+      height: 26px;
+      background: #111;
+      transform: translateX(-50%);
+    }
+    #screen-play[data-mode="balloons"] .opt.gone {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #screen-play[data-mode="balloons"] .opt.reveal { outline: 6px solid #000; outline-offset: 4px; }
+    .puzzle {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 14px;
+      z-index: 3;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .puzzle i, .puzzle-gap {
+      width: 132px;
+      height: 96px;
+      border: 4px solid #000;
+      border-radius: 12px;
+      background: #f6e7c1;
+      box-shadow: inset 0 -8px 0 rgba(0, 0, 0, 0.08);
+    }
+    .puzzle-gap {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      border-style: dashed;
+      color: #000;
+      font-weight: 700;
+      font-size: 28px;
+      line-height: 1;
+      text-align: center;
+    }
+    .puzzle-gap.filled { border-style: solid; background: #f6e7c1; }
+    .sling {
+      position: absolute;
+      z-index: 5;
+      left: 50%;
+      bottom: calc(var(--bot-h) + 24px);
+      width: 128px;
+      height: 96px;
+      transform: translateX(-50%);
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .sling::before, .sling::after {
+      content: "";
+      position: absolute;
+      bottom: 6px;
+      width: 8px;
+      height: 78px;
+      background: #111;
+      border-radius: 6px;
+    }
+    .sling::before { left: 22px; transform: rotate(26deg); transform-origin: bottom center; }
+    .sling::after { right: 22px; transform: rotate(-26deg); transform-origin: bottom center; }
+    .dart {
+      position: absolute;
+      z-index: 6;
+      left: 50%;
+      bottom: calc(var(--bot-h) + 78px);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      background: #111;
+      border: 4px solid #000;
+    }
+    .dart.flying { bottom: auto; transition: left 0.16s linear, top 0.16s linear; }
+    #stage[data-canvas="1920"] #screen-play[data-mode="drag"] .opt { width: 300px; height: 150px; font-size: 48px; }
+    #stage[data-canvas="1920"] #screen-play[data-mode="build"] .opt { width: 280px; height: 140px; font-size: 44px; }
+    #stage[data-canvas="1920"] #screen-play[data-mode="balloons"] .opt { width: 210px; height: 210px; font-size: 32px; }
+    #stage[data-canvas="1920"] .puzzle i,
+    #stage[data-canvas="1920"] .puzzle-gap { width: 180px; height: 128px; font-size: 36px; }
     .opt.held { outline: 4px solid #000; outline-offset: 4px; }
     .stem.with-socket .stem-inner {
       flex-direction: row;
@@ -439,8 +588,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-width: 160px;
-      min-height: 72px;
+      min-width: 180px;
+      min-height: 96px;
       padding: 0 16px;
       border: 4px dashed #000;
       border-radius: 18px;
@@ -453,7 +602,7 @@
     #screen-play[data-mode="drag"] .gap,
     #screen-play[data-mode="build"] .gap {
       min-width: 200px;
-      min-height: 72px;
+      min-height: 96px;
       border: 4px dashed #000;
       vertical-align: middle;
     }
@@ -608,11 +757,14 @@
     }
     #stage[data-canvas="1920"] .confirm button { min-width: 240px; min-height: 144px; font-size: 48px; }
     @media (prefers-reduced-motion: no-preference) {
-      #screen-play[data-mode="balloons"] .opt { animation: bob 3s ease-in-out infinite; }
+      #screen-play[data-mode="balloons"] .opt { animation: drift 4.8s ease-in-out infinite; }
+      #screen-play[data-mode="balloons"] .opt:nth-child(2) { animation-delay: -1.2s; }
+      #screen-play[data-mode="balloons"] .opt:nth-child(3) { animation-delay: -2.4s; }
+      #screen-play[data-mode="balloons"] .opt:nth-child(4) { animation-delay: -3.2s; }
     }
-    @keyframes bob {
+    @keyframes drift {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
+      50% { transform: translateY(-10px); }
     }
     @media print {
       body { background: #fff; }
@@ -657,6 +809,11 @@
           <img id="verb-img" class="verb-img" alt="" hidden draggable="false">
           <img id="well-stamp" class="well-stamp" src="./art/map-stamp-complete.png" alt="" hidden draggable="false">
           <div id="wall" class="wall" hidden></div>
+          <div id="puzzle" class="puzzle" hidden>
+            <i></i><i></i>
+            <div id="puzzle-gap" class="puzzle-gap"></div>
+            <i></i><i></i>
+          </div>
         </div>
         <div class="stem">
           <div class="stem-inner">
@@ -666,6 +823,8 @@
           </div>
         </div>
         <div class="options-slot">
+          <button type="button" id="sling" class="sling" hidden aria-label="Dart"></button>
+          <div id="dart" class="dart" hidden></div>
           <div id="options" class="options"></div>
           <div id="clear-actions" class="options" hidden>
             <div class="save-row">
@@ -1022,13 +1181,13 @@
         }
         if (mode === 'balloons') {
           return coral
-            ? 'Touch the balloon with the correct past participle.'
-            : 'Read the sentence. Touch the balloon with have or has.';
+            ? 'Shoot the balloon with the correct past participle.'
+            : 'Read the sentence. Shoot the balloon with have or has.';
         }
         if (mode === 'build') {
           return coral
-            ? 'Put the correct past participle into the wall.'
-            : 'Read the sentence. Put have or has into the wall.';
+            ? 'Put the correct past participle into the puzzle.'
+            : 'Read the sentence. Put have or has into the puzzle.';
         }
         return coral
           ? 'Choose the correct past participle.'
@@ -1060,6 +1219,7 @@
       }
 
       function dropTarget() {
+        if (modeNow() === 'build') return document.getElementById('puzzle-gap');
         if (socket && !socket.hidden) return socket;
         return promptEl.querySelector('.gap');
       }
@@ -1178,7 +1338,7 @@
         btn.type = 'button';
         btn.className = 'opt';
         btn.dataset.i = String(index);
-        if (letter) {
+        if (letter && modeNow() === 'choose') {
           var mark = document.createElement('span');
           mark.className = 'letter';
           mark.textContent = letter;
@@ -1190,6 +1350,7 @@
         btn.appendChild(label);
         btn.addEventListener('click', function () {
           var mode = modeNow();
+          if (mode === 'balloons') { shootBalloon(btn); return; }
           if (mode === 'drag' || mode === 'build') return;
           onPick(index, word);
         });
@@ -1214,11 +1375,6 @@
           var mode = modeNow();
           if (moved) {
             if (overTarget(ev)) onPick(index, word);
-            clearHold();
-            return;
-          }
-          if (mode === 'build') {
-            onPick(index, word);
             clearHold();
             return;
           }
@@ -1256,24 +1412,90 @@
       }
 
       function paintWall() {
-        var mode = modeNow();
-        var show = mode === 'build';
-        wall.hidden = !show;
-        wall.innerHTML = '';
+        wall.hidden = true;
+        var puzzle = document.getElementById('puzzle');
+        var gap = document.getElementById('puzzle-gap');
+        var show = modeNow() === 'build';
+        puzzle.hidden = !show;
         if (!show) return;
-        var i;
-        for (i = 0; i < state.q; i++) {
-          wall.appendChild(document.createElement('i'));
+        if (!(state.solved && state.place)) {
+          gap.textContent = '';
+          gap.classList.remove('filled');
         }
-        if (state.solved && state.place && state.place.level === 1) {
-          var brick = document.createElement('b');
-          brick.textContent = currentItem().pp;
-          wall.appendChild(brick);
-        } else {
-          var open = document.createElement('i');
-          open.className = 'open';
-          wall.appendChild(open);
-        }
+      }
+
+      function placeBalloons() {
+        if (modeNow() !== 'balloons') return;
+        var btns = optionsEl.querySelectorAll('.opt');
+        var spots = btns.length > 2
+          ? [[6, 2], [74, 2], [28, 46], [66, 44]]
+          : [[14, 10], [66, 40]];
+        Array.prototype.forEach.call(btns, function (btn, i) {
+          var spot = spots[i] || spots[0];
+          btn.style.left = spot[0] + '%';
+          btn.style.top = spot[1] + '%';
+        });
+      }
+
+      function parkDart() {
+        var dart = document.getElementById('dart');
+        dart.classList.remove('flying');
+        dart.classList.remove('aiming');
+        dart.style.left = '';
+        dart.style.top = '';
+        dart.style.bottom = '';
+        dart.style.transform = '';
+      }
+
+      function moveDart(ev) {
+        var dart = document.getElementById('dart');
+        var p = stagePoint(ev);
+        dart.style.bottom = 'auto';
+        dart.style.transform = 'translate(-50%, -130%)';
+        dart.style.left = p.x + 'px';
+        dart.style.top = p.y + 'px';
+      }
+
+      function balloonAt(ev) {
+        var nodes = optionsEl.querySelectorAll('.opt');
+        var found = null;
+        Array.prototype.forEach.call(nodes, function (btn) {
+          if (btn.classList.contains('gone') || found) return;
+          var r = btn.getBoundingClientRect();
+          var slop = 28;
+          if (ev.clientX >= r.left - slop && ev.clientX <= r.right + slop &&
+            ev.clientY >= r.top - slop && ev.clientY <= r.bottom + slop) found = btn;
+        });
+        return found;
+      }
+
+      function shootBalloon(btn) {
+        if (!btn || state.solved || btn.classList.contains('gone') || btn.dataset.shooting === '1') return;
+        btn.dataset.shooting = '1';
+        var dart = document.getElementById('dart');
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var rect = btn.getBoundingClientRect();
+        var host = stage.getBoundingClientRect();
+        var scale = host.width / stage.offsetWidth || 1;
+        var x = (rect.left + rect.width / 2 - host.left) / scale;
+        var y = (rect.top + rect.height / 2 - host.top) / scale;
+        dart.classList.add('flying');
+        dart.style.bottom = 'auto';
+        dart.style.transform = 'translate(-50%, -50%)';
+        dart.style.left = x + 'px';
+        dart.style.top = y + 'px';
+        var word = btn.querySelector('.word').textContent;
+        var index = Number(btn.dataset.i);
+        var done = false;
+        var finish = function () {
+          if (done) return;
+          done = true;
+          btn.classList.remove('popping');
+          parkDart();
+          onPick(index, word);
+        };
+        if (reduced) finish();
+        else setTimeout(finish, 180);
       }
 
       function renderQuestion() {
@@ -1287,13 +1509,17 @@
         nextBtn.hidden = false;
         nextBtn.disabled = true;
         instruction.textContent = hintFor(place);
-        var useSocket = place.level === 1 && (mode === 'drag' || mode === 'build');
+        var useSocket = place.level === 1 && mode === 'drag';
         stem.classList.toggle('with-socket', useSocket);
         socket.hidden = !useSocket;
         socket.textContent = '';
         socket.classList.remove('filled');
+        document.getElementById('sling').hidden = mode !== 'balloons';
+        document.getElementById('dart').hidden = mode !== 'balloons';
+        parkDart();
         showPrompt(item, place);
         renderOptions(item, place);
+        placeBalloons();
         paintWall();
         rememberImage(wellPath(place, item, false));
         rememberImage(wellPath(place, item, true));
@@ -1332,7 +1558,10 @@
         var right = place.level === 1 ? index === item.answer : word.toLowerCase() === item.aux.toLowerCase();
         var btn = optionsEl.querySelector('[data-i="' + index + '"]');
         if (!right) {
-          if (btn) btn.classList.add('wrong');
+          if (btn) {
+            btn.classList.add('wrong');
+            if (modeNow() === 'balloons') btn.classList.add('gone');
+          }
           state.misses += 1;
           showTryAgain();
           if (state.misses >= 2) {
@@ -1351,7 +1580,10 @@
             : el.querySelector('.word').textContent.toLowerCase() === item.aux.toLowerCase();
           el.disabled = true;
           el.classList.remove('reveal');
-          if (isRight) el.classList.add('selected');
+          if (isRight) {
+            el.classList.add('selected');
+            if (modeNow() === 'balloons') el.classList.add('gone');
+          }
           else if (!el.classList.contains('wrong')) el.classList.add('locked');
         });
         yell.textContent = 'Yes!';
@@ -1363,15 +1595,25 @@
           if (mode === 'drag' || mode === 'build') {
             promptEl.className = 'prompt big';
             promptEl.textContent = item.base;
-            socket.hidden = false;
-            socket.textContent = item.pp;
-            socket.classList.add('filled');
-            if (mode === 'build') paintWall();
+            if (mode === 'drag') {
+              socket.hidden = false;
+              socket.textContent = item.pp;
+              socket.classList.add('filled');
+            } else {
+              var gap = document.getElementById('puzzle-gap');
+              gap.textContent = item.pp;
+              gap.classList.add('filled');
+            }
           } else {
             promptEl.innerHTML = escapeHtml(item.base) + ' <span class="arrow" aria-hidden="true">\u2192</span> ' + escapeHtml(item.pp);
           }
         } else {
           promptEl.innerHTML = sentenceHtml(item.sentence, item.aux);
+          if (modeNow() === 'build') {
+            var gapL2 = document.getElementById('puzzle-gap');
+            gapL2.textContent = word;
+            gapL2.classList.add('filled');
+          }
         }
         setWell(place, item, true);
         starCount.textContent = String(state.stars);
@@ -1404,6 +1646,9 @@
         clearActions.hidden = false;
         socket.hidden = true;
         wall.hidden = true;
+        document.getElementById('puzzle').hidden = true;
+        document.getElementById('sling').hidden = true;
+        document.getElementById('dart').hidden = true;
         nextBtn.hidden = true;
         instruction.textContent = '';
         yell.textContent = 'Well done!';
@@ -1686,6 +1931,37 @@
       });
       document.getElementById('hof-name').addEventListener('keydown', function (ev) {
         if (ev.key === 'Enter') rememberScore();
+      });
+      var slingAim = null;
+      var sling = document.getElementById('sling');
+      sling.addEventListener('pointerdown', function (ev) {
+        if (modeNow() !== 'balloons' || state.solved) return;
+        ev.preventDefault();
+        try { sling.setPointerCapture(ev.pointerId); } catch (err) { /* ignore */ }
+        slingAim = { id: ev.pointerId, moved: false, x: ev.clientX, y: ev.clientY };
+        moveDart(ev);
+      });
+      sling.addEventListener('pointermove', function (ev) {
+        if (!slingAim || slingAim.id !== ev.pointerId) return;
+        if (Math.abs(ev.clientX - slingAim.x) + Math.abs(ev.clientY - slingAim.y) > 12) slingAim.moved = true;
+        moveDart(ev);
+      });
+      sling.addEventListener('pointerup', function (ev) {
+        if (!slingAim || slingAim.id !== ev.pointerId) return;
+        var moved = slingAim.moved;
+        slingAim = null;
+        var hit = moved ? balloonAt(ev) : null;
+        if (hit) shootBalloon(hit);
+        else parkDart();
+      });
+      sling.addEventListener('pointercancel', function () {
+        slingAim = null;
+        parkDart();
+      });
+      document.getElementById('puzzle-gap').addEventListener('pointerup', function () {
+        if (!held || state.solved || modeNow() !== 'build') return;
+        onPick(held.index, held.word);
+        clearHold();
       });
       socket.addEventListener('pointerup', function () {
         if (!held || state.solved) return;
