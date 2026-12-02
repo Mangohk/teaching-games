@@ -157,13 +157,15 @@
     .hot:hover, .hot:focus-visible { outline: 3px solid #000; outline-offset: 1px; }
     .hot-stamp {
       position: absolute;
-      left: 0;
-      top: 50%;
-      height: 92%;
+      left: 50%;
+      bottom: 100%;
+      height: 32px;
       width: auto;
-      transform: translateY(-50%);
+      margin-bottom: 4px;
+      transform: translateX(-50%);
       pointer-events: none;
     }
+    #stage[data-canvas="1920"] .hot-stamp { height: 46px; margin-bottom: 6px; }
     #screen-play {
       display: flex;
       flex-direction: column;
@@ -286,7 +288,12 @@
       transform: translateY(-0.05em);
       margin: 0 0.15em;
     }
-    .fill { text-decoration: underline; text-underline-offset: 0.12em; }
+    .fill {
+      display: inline-block;
+      margin: 0 0.35em;
+      text-decoration: underline;
+      text-underline-offset: 0.12em;
+    }
     .arrow { font-family: "DejaVu Sans", "Segoe UI Symbol", sans-serif; padding: 0 0.15em; }
     .options-slot { flex: 0 0 var(--opt-h); height: var(--opt-h); }
     #clear-actions {
@@ -421,14 +428,28 @@
     #screen-play[data-mode="balloons"] .opt.wrong,
     #screen-play[data-mode="build"] .opt.wrong { opacity: 0.45; }
     .opt.held { outline: 4px solid #000; outline-offset: 4px; }
+    .stem.with-socket .stem-inner {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .stem.with-socket .yell { font-size: 32px; }
+    .stem.with-socket .prompt.big { font-size: 40px; line-height: 1; }
     .socket {
-      min-width: 280px;
-      min-height: 96px;
-      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 160px;
+      min-height: 72px;
+      padding: 0 16px;
       border: 4px dashed #000;
       border-radius: 18px;
       background: #fff;
+      font-weight: 700;
+      font-size: 36px;
+      line-height: 1;
     }
+    .socket.filled { border-style: solid; background: #fff7d6; }
     #screen-play[data-mode="drag"] .gap,
     #screen-play[data-mode="build"] .gap {
       min-width: 200px;
@@ -438,24 +459,42 @@
     }
     .wall {
       position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 8px;
+      left: 12px;
+      right: 12px;
+      bottom: 10px;
       z-index: 2;
       display: flex;
-      gap: 6px;
+      gap: 8px;
       justify-content: center;
       align-items: flex-end;
-      height: 36px;
+      height: 64px;
       pointer-events: none;
     }
-    .wall i {
-      display: block;
-      width: 42px;
-      height: 26px;
-      border: 3px solid #000;
-      border-radius: 6px;
+    .wall i, .wall b {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      height: 44px;
+      padding: 0 8px;
+      border: 4px solid #000;
+      border-radius: 8px;
       background: #e7d3a1;
+      color: #000;
+      font-weight: 700;
+      font-size: 22px;
+      line-height: 1;
+    }
+    .wall i.open {
+      min-width: 140px;
+      background: #fff;
+      border-style: dashed;
+    }
+    .wall b {
+      min-width: 140px;
+      height: 56px;
+      background: #fff7d6;
+      font-size: 28px;
     }
     .drag-ghost {
       position: absolute;
@@ -474,17 +513,18 @@
     .map-tool {
       position: absolute;
       z-index: 4;
-      min-height: 72px;
-      padding: 0 18px;
+      min-height: 96px;
+      min-width: 200px;
+      padding: 0 22px;
       border: 4px solid #000;
       border-radius: 999px;
       background: #fff;
       color: #000;
       font-weight: 700;
-      font-size: 22px;
+      font-size: 28px;
       cursor: pointer;
     }
-    #stage[data-canvas="1920"] .map-tool { min-height: 96px; font-size: 28px; }
+    #stage[data-canvas="1920"] .map-tool { min-height: 128px; min-width: 280px; font-size: 36px; }
     #btn-hof { right: 24px; bottom: 24px; }
     #btn-cert { left: 24px; bottom: 24px; }
     #stage[data-canvas="1920"] #btn-hof { right: 36px; bottom: 36px; }
@@ -542,7 +582,31 @@
     .hof-cols section { flex: 1; }
     .hof-cols h3 { margin: 0 0 8px; font-size: 28px; }
     .hof-cols ol { margin: 0; padding-left: 1.4rem; font-size: 22px; }
-    .confirm { border: 4px solid #000; border-radius: 16px; padding: 16px; background: #fff; }
+    .confirm {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 28px;
+      border: 4px solid #000;
+      border-radius: 16px;
+      padding: 16px;
+      background: #fff;
+    }
+    .confirm p { flex: 1 0 100%; margin: 0; font-size: 28px; font-weight: 700; }
+    .confirm button {
+      min-width: 180px;
+      min-height: 96px;
+      padding: 0 24px;
+      border: 4px solid #000;
+      border-radius: 16px;
+      background: #fff;
+      color: #000;
+      font: inherit;
+      font-size: 36px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #stage[data-canvas="1920"] .confirm button { min-width: 240px; min-height: 144px; font-size: 48px; }
     @media (prefers-reduced-motion: no-preference) {
       #screen-play[data-mode="balloons"] .opt { animation: bob 3s ease-in-out infinite; }
     }
@@ -689,6 +753,7 @@
       var nextBtn = document.getElementById('btn-next');
       var live = document.getElementById('live');
       var socket = document.getElementById('socket');
+      var stem = document.querySelector('#screen-play .stem');
       var wall = document.getElementById('wall');
       var ghost = document.getElementById('drag-ghost');
       var playScreenEl = document.getElementById('screen-play');
@@ -801,7 +866,9 @@
           utter.rate = 0.92;
           var settled = false;
           var started = false;
-          var timer = setTimeout(finish, 3500);
+          var words = String(text).trim().split(/\s+/).filter(Boolean).length;
+          var budget = Math.min(2400, Math.max(450, 280 + words * 220));
+          var timer = setTimeout(finish, budget);
           var poll = setInterval(function () {
             if (synth.speaking) started = true;
             else if (started) finish();
@@ -857,20 +924,52 @@
       function wellPath(place, item, complete) {
         if (!item || !item.art) return '';
         var size = wellSize();
-        if (place.level === 1) {
-          return './art/l1-' + item.art + '-' + (complete ? 'complete' : 'incomplete') + '-well-' + size + '.png';
-        }
+        var incomplete = './art/l1-' + item.art + '-incomplete-well-' + size + '.png';
+        if (!complete) return incomplete;
+        if (place.level === 1) return './art/l1-' + item.art + '-complete-well-' + size + '.png';
         if (QC.hasResult && QC.hasResult[item.art]) {
           return './art/l2-' + item.art + '-result-well-' + size + '.png';
         }
         return './art/l1-' + item.art + '-complete-well-' + size + '.png';
       }
 
-      function rememberImage(src) {
-        if (!src || imageCache[src]) return;
+      function warm(src) {
+        if (!src) return null;
+        if (imageCache[src]) return imageCache[src];
         var img = new Image();
+        img.decoding = 'async';
         img.src = src;
         imageCache[src] = img;
+        return img;
+      }
+
+      function rememberImage(src) {
+        warm(src);
+      }
+
+      function warmActiveWells() {
+        var list = [];
+        QC.places.forEach(function (place) {
+          QC.questions(place.route).forEach(function (item) {
+            list.push(wellPath(place, item, false));
+          });
+        });
+        QC.places.forEach(function (place) {
+          QC.questions(place.route).forEach(function (item) {
+            list.push(wellPath(place, item, true));
+          });
+        });
+        var i = 0;
+        function step() {
+          var n = 0;
+          while (i < list.length && n < 8) {
+            warm(list[i]);
+            i += 1;
+            n += 1;
+          }
+          if (i < list.length) setTimeout(step, 12);
+        }
+        step();
       }
 
       function setWell(place, item, complete) {
@@ -882,25 +981,30 @@
         if (!src) {
           verbImg.hidden = true;
           verbImg.removeAttribute('src');
+          verbImg.removeAttribute('data-shown');
           return;
         }
-        if (verbImg.getAttribute('data-shown') !== src) verbImg.hidden = true;
-        var cached = imageCache[src];
-        if (cached && cached.complete && cached.naturalWidth) {
-          verbImg.src = src;
-          verbImg.setAttribute('data-shown', src);
-          verbImg.hidden = false;
-          return;
-        }
-        var loader = new Image();
-        loader.onload = function () {
+        if (verbImg.getAttribute('data-shown') === src && !verbImg.hidden && verbImg.naturalWidth) return;
+        verbImg.removeAttribute('src');
+        verbImg.hidden = true;
+        var apply = function () {
           if (token !== wellToken) return;
-          imageCache[src] = loader;
           verbImg.src = src;
           verbImg.setAttribute('data-shown', src);
           verbImg.hidden = false;
         };
-        loader.src = src;
+        var loader = warm(src);
+        if (loader.complete && loader.naturalWidth) {
+          apply();
+          return;
+        }
+        if (loader.decode) {
+          loader.decode().then(apply, function () {
+            loader.addEventListener('load', apply, { once: true });
+          });
+        } else {
+          loader.addEventListener('load', apply, { once: true });
+        }
       }
 
       function modeNow() {
@@ -977,29 +1081,37 @@
         return a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
       }
 
-      function expandHotspots(raw, key) {
-        var limit = key === '1920' ? [1920, 1080] : [1280, 800];
-        var blocked = key === '1920'
-          ? [[720, 880, 480, 170], [24, 900, 280, 140], [1620, 900, 280, 140]]
-          : [[470, 660, 340, 130], [12, 680, 250, 110], [1020, 680, 250, 110]];
-        var grown = raw.map(function (box) { return box.slice(); });
-        var step = 4;
-        var rounds = key === '1920' ? 12 : 10;
-        var r, i, trial;
-        for (r = 0; r < rounds; r++) {
-          for (i = 0; i < grown.length; i++) {
-            [[-step, 0, step, 0], [0, -step, 0, step], [0, 0, step, 0], [0, 0, 0, step]].forEach(function (d) {
-              trial = [grown[i][0] + d[0], grown[i][1] + d[1], grown[i][2] + d[2], grown[i][3] + d[3]];
-              if (trial[0] < 8 || trial[1] < 8) return;
-              if (trial[0] + trial[2] > limit[0] - 8 || trial[1] + trial[3] > limit[1] - 8) return;
-              var blockedHit = blocked.some(function (b) { return boxesOverlap(trial, b); });
-              if (blockedHit) return;
-              var hit = grown.some(function (other, j) { return j !== i && boxesOverlap(trial, other); });
-              if (!hit) grown[i] = trial;
-            });
+      /* Artwork around each plaque. The plaque box from the data is always added too.
+         Rects are 1280 canvas pixels and must not cover a different place. */
+      var ART_HITS = {
+        harbour: [[0, 330, 170, 110]],
+        market: [[255, 200, 100, 190]],
+        beach: [[15, 600, 100, 70]],
+        park: [[400, 565, 180, 100]],
+        school: [[365, 175, 170, 120]],
+        hill: [[700, 78, 190, 84]],
+        farm: [[770, 214, 145, 140]],
+        library: [[1000, 418, 110, 44]],
+        'sports-ground': [[1020, 280, 200, 74]],
+        'country-park': [[700, 628, 300, 48]],
+        village: [[1080, 522, 180, 90]]
+      };
+
+      function hitBoxes(place, key) {
+        var boxes = [place.box[key].slice()];
+        (ART_HITS[place.slug] || []).forEach(function (box) {
+          if (key === '1920') {
+            boxes.push([
+              Math.round(box[0] * 1.5),
+              Math.round(box[1] * 1.35),
+              Math.round(box[2] * 1.5),
+              Math.round(box[3] * 1.35)
+            ]);
+          } else {
+            boxes.push(box.slice());
           }
-        }
-        return grown;
+        });
+        return boxes;
       }
 
       function mapFile() {
@@ -1011,29 +1123,28 @@
         var saved = loadProgress();
         hotspots.innerHTML = '';
         if (mapImg.getAttribute('src') !== mapFile()) mapImg.src = mapFile();
-        var raw = QC.places.map(function (place) { return place.box[key].slice(); });
-        var grown = expandHotspots(raw, key);
-        QC.places.forEach(function (place, index) {
-          var box = grown[index];
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'hot';
-          btn.style.left = box[0] + 'px';
-          btn.style.top = box[1] + 'px';
-          btn.style.width = box[2] + 'px';
-          btn.style.height = box[3] + 'px';
-          btn.setAttribute('aria-label', place.name);
-          if (!QC.questions(place.route).length) btn.setAttribute('aria-disabled', 'true');
-          if (saved[place.slug] && saved[place.slug].done) {
-            var stamp = document.createElement('img');
-            stamp.className = 'hot-stamp';
-            stamp.src = './art/map-stamp-complete.png';
-            stamp.alt = '';
-            stamp.draggable = false;
-            btn.appendChild(stamp);
-          }
-          btn.addEventListener('click', function () { openStage(place); });
-          hotspots.appendChild(btn);
+        QC.places.forEach(function (place) {
+          hitBoxes(place, key).forEach(function (box, index) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'hot';
+            btn.style.left = box[0] + 'px';
+            btn.style.top = box[1] + 'px';
+            btn.style.width = box[2] + 'px';
+            btn.style.height = box[3] + 'px';
+            btn.setAttribute('aria-label', place.name);
+            if (!QC.questions(place.route).length) btn.setAttribute('aria-disabled', 'true');
+            if (index === 0 && saved[place.slug] && saved[place.slug].done) {
+              var stamp = document.createElement('img');
+              stamp.className = 'hot-stamp';
+              stamp.src = './art/map-stamp-complete.png';
+              stamp.alt = '';
+              stamp.draggable = false;
+              btn.appendChild(stamp);
+            }
+            btn.addEventListener('click', function () { openStage(place); });
+            hotspots.appendChild(btn);
+          });
         });
       }
 
@@ -1154,6 +1265,15 @@
         for (i = 0; i < state.q; i++) {
           wall.appendChild(document.createElement('i'));
         }
+        if (state.solved && state.place && state.place.level === 1) {
+          var brick = document.createElement('b');
+          brick.textContent = currentItem().pp;
+          wall.appendChild(brick);
+        } else {
+          var open = document.createElement('i');
+          open.className = 'open';
+          wall.appendChild(open);
+        }
       }
 
       function renderQuestion() {
@@ -1167,7 +1287,11 @@
         nextBtn.hidden = false;
         nextBtn.disabled = true;
         instruction.textContent = hintFor(place);
-        socket.hidden = place.level !== 1 || (mode !== 'drag' && mode !== 'build');
+        var useSocket = place.level === 1 && (mode === 'drag' || mode === 'build');
+        stem.classList.toggle('with-socket', useSocket);
+        socket.hidden = !useSocket;
+        socket.textContent = '';
+        socket.classList.remove('filled');
         showPrompt(item, place);
         renderOptions(item, place);
         paintWall();
@@ -1235,7 +1359,17 @@
         promptEl.hidden = false;
         promptEl.className = 'prompt sent';
         if (place.level === 1) {
-          promptEl.innerHTML = escapeHtml(item.base) + ' <span class="arrow" aria-hidden="true">\u2192</span> ' + escapeHtml(item.pp);
+          var mode = modeNow();
+          if (mode === 'drag' || mode === 'build') {
+            promptEl.className = 'prompt big';
+            promptEl.textContent = item.base;
+            socket.hidden = false;
+            socket.textContent = item.pp;
+            socket.classList.add('filled');
+            if (mode === 'build') paintWall();
+          } else {
+            promptEl.innerHTML = escapeHtml(item.base) + ' <span class="arrow" aria-hidden="true">\u2192</span> ' + escapeHtml(item.pp);
+          }
         } else {
           promptEl.innerHTML = sentenceHtml(item.sentence, item.aux);
         }
@@ -1500,6 +1634,7 @@
       function refreshArt() {
         applyStones();
         titleImg.src = artCanvas() === 1920 ? './art/title-screen.png' : './art/title-screen-1280x800.png';
+        warmActiveWells();
         renderHotspots();
         if (state.screen === 'play' || state.screen === 'clear') renderChrome();
       }
@@ -1531,6 +1666,7 @@
       document.getElementById('btn-skip').addEventListener('click', function () {
         state.saveSkipped = true;
         document.getElementById('hof-name').value = '';
+        goMap();
       });
       document.getElementById('btn-open-cert').addEventListener('click', showCertificate);
       document.getElementById('btn-cert').addEventListener('click', showCertificate);
@@ -1569,6 +1705,7 @@
       });
       rememberImage('./art/map-overview-1280x800.png');
       rememberImage('./art/map-overview.png');
+      warmActiveWells();
       document.getElementById('btn-listen').addEventListener('click', function () {
         if (state.screen === 'clear') { speak('Well done!'); return; }
         if (state.screen !== 'play' || !state.place) return;
