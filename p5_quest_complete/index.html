@@ -181,6 +181,20 @@
       padding: 0 var(--side);
       background: #F2F8FD;
     }
+    .place-chip { position: relative; height: 100%; display: flex; align-items: center; }
+    .place-label {
+      display: inline-flex;
+      align-items: center;
+      height: calc(100% - 10px);
+      padding: 0 18px;
+      border: 3px solid #000;
+      border-radius: 999px;
+      background: #fff;
+      color: #000;
+      font-weight: 700;
+      font-size: var(--fs-btn);
+      line-height: 1;
+    }
     .plaque { height: 100%; width: auto; display: block; }
     .tools { display: flex; align-items: center; gap: 12px; }
     .stat {
@@ -494,6 +508,31 @@
       background: #111;
       transform: translateX(-50%);
     }
+    .balloon-field {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .balloon-field .opt { pointer-events: auto; }
+    #screen-play[data-mode="balloons"] .opt.away-right {
+      animation: balloon-away-right 0.9s ease-in forwards;
+      pointer-events: none;
+    }
+    #screen-play[data-mode="balloons"] .opt.away-left {
+      animation: balloon-away-left 0.9s ease-in forwards;
+      pointer-events: none;
+    }
+    @keyframes balloon-away-right {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      28% { transform: translate(24px, -48px) rotate(10deg); }
+      100% { transform: translate(460px, -40px) rotate(26deg); }
+    }
+    @keyframes balloon-away-left {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      28% { transform: translate(-24px, -48px) rotate(-10deg); }
+      100% { transform: translate(-460px, -40px) rotate(-26deg); }
+    }
     #screen-play[data-mode="balloons"] .opt.gone {
       visibility: hidden;
       pointer-events: none;
@@ -794,7 +833,10 @@
 
       <section id="screen-play" class="screen" hidden>
         <header class="topbar">
-          <img id="plaque" class="plaque" alt="" draggable="false">
+          <div class="place-chip">
+            <span id="place-label" class="place-label" hidden></span>
+            <img id="plaque" class="plaque" alt="" draggable="false">
+          </div>
           <div class="tools">
             <span class="stat">
               <img id="star-img" src="./art/star-badge.png" alt="" draggable="false">
@@ -809,6 +851,7 @@
           <img id="verb-img" class="verb-img" alt="" hidden draggable="false">
           <img id="well-stamp" class="well-stamp" src="./art/map-stamp-complete.png" alt="" hidden draggable="false">
           <div id="wall" class="wall" hidden></div>
+          <div id="balloon-field" class="balloon-field" hidden></div>
           <div id="puzzle" class="puzzle" hidden>
             <i></i><i></i>
             <div id="puzzle-gap" class="puzzle-gap"></div>
@@ -1106,29 +1149,32 @@
         warm(src);
       }
 
-      function warmActiveWells() {
-        var list = [];
+      function warmUiFirst() {
+        var canvas = artCanvas() === 1920 ? '1920' : '1280';
+        var card = artCanvas() === 1920 ? '444x252' : '296x168';
+        var choice = artCanvas() === 1920 ? '912x252' : '608x168';
         QC.places.forEach(function (place) {
-          QC.questions(place.route).forEach(function (item) {
-            list.push(wellPath(place, item, false));
-          });
+          warm('./art/topbar-' + place.slug + '-' + canvas + '.png');
         });
-        QC.places.forEach(function (place) {
-          QC.questions(place.route).forEach(function (item) {
-            list.push(wellPath(place, item, true));
-          });
+        ['default', 'selected', 'locked', 'wrong'].forEach(function (name) {
+          warm('./art/option-stone-' + name + '-' + card + '.png');
+          warm('./art/l2-choice-' + name + '-' + choice + '.png');
         });
-        var i = 0;
-        function step() {
-          var n = 0;
-          while (i < list.length && n < 8) {
-            warm(list[i]);
-            i += 1;
-            n += 1;
-          }
-          if (i < list.length) setTimeout(step, 12);
-        }
-        step();
+      }
+
+      var wellQueue = [];
+      var wellPumping = false;
+      function queueWell(src) {
+        if (!src || imageCache[src] || wellQueue.indexOf(src) !== -1) return;
+        wellQueue.push(src);
+        if (wellPumping) return;
+        wellPumping = true;
+        setTimeout(function step() {
+          var next = wellQueue.shift();
+          if (next) warm(next);
+          if (wellQueue.length) setTimeout(step, 120);
+          else wellPumping = false;
+        }, 500);
       }
 
       function setWell(place, item, complete) {
@@ -1153,17 +1199,22 @@
           verbImg.hidden = false;
         };
         var loader = warm(src);
-        if (loader.complete && loader.naturalWidth) {
-          apply();
-          return;
+        if (loader.complete && loader.naturalWidth) apply();
+        else loader.addEventListener('load', apply, { once: true });
+      }
+
+      function showPlaceName(place) {
+        var label = document.getElementById('place-label');
+        var src = './art/topbar-' + place.slug + '-' + artCanvas() + '.png';
+        label.textContent = place.name;
+        label.hidden = false;
+        plaque.alt = place.name;
+        function ready() {
+          if (plaque.getAttribute('src') === src && plaque.naturalWidth) label.hidden = true;
         }
-        if (loader.decode) {
-          loader.decode().then(apply, function () {
-            loader.addEventListener('load', apply, { once: true });
-          });
-        } else {
-          loader.addEventListener('load', apply, { once: true });
-        }
+        plaque.onload = ready;
+        if (plaque.getAttribute('src') !== src) plaque.src = src;
+        else ready();
       }
 
       function modeNow() {
@@ -1194,10 +1245,14 @@
           : 'Read the sentence. Choose have or has.';
       }
 
+      function allOpts() {
+        return document.querySelectorAll('#screen-play .opt');
+      }
+
       function clearHold() {
         held = null;
         ghost.hidden = true;
-        Array.prototype.forEach.call(optionsEl.querySelectorAll('.opt'), function (el) {
+        Array.prototype.forEach.call(allOpts(), function (el) {
           el.classList.remove('held');
         });
       }
@@ -1312,9 +1367,12 @@
         if (!state.place) return;
         var place = state.place;
         var item = state.queue[Math.min(state.q, state.queue.length - 1)];
-        plaque.src = './art/topbar-' + place.slug + '-' + artCanvas() + '.png';
-        plaque.alt = place.name;
-        setWell(place, item, state.solved || state.screen === 'clear');
+        showPlaceName(place);
+        var completeNow = state.solved || state.screen === 'clear';
+        requestAnimationFrame(function () {
+          if (!state.place || state.place.slug !== place.slug) return;
+          setWell(place, item, completeNow);
+        });
         var shown = state.screen === 'clear' ? state.queue.length : state.q + 1;
         progressEl.textContent = shown + ' / ' + state.queue.length;
         starCount.textContent = String(state.stars);
@@ -1374,7 +1432,10 @@
           btn._drag = null;
           var mode = modeNow();
           if (moved) {
-            if (overTarget(ev)) onPick(index, word);
+            if (overTarget(ev)) {
+              if (modeNow() === 'build') state.fromGap = true;
+              onPick(index, word);
+            }
             clearHold();
             return;
           }
@@ -1425,16 +1486,41 @@
       }
 
       function placeBalloons() {
-        if (modeNow() !== 'balloons') return;
+        var field = document.getElementById('balloon-field');
+        field.innerHTML = '';
+        if (modeNow() !== 'balloons') {
+          field.hidden = true;
+          return;
+        }
+        field.hidden = false;
         var btns = optionsEl.querySelectorAll('.opt');
+        var wide = well.clientWidth || (artCanvas() === 1920 ? 1848 : 1232);
+        var tall = well.clientHeight || (artCanvas() === 1920 ? 444 : 336);
         var spots = btns.length > 2
-          ? [[6, 2], [74, 2], [28, 46], [66, 44]]
-          : [[14, 10], [66, 40]];
+          ? [[0.03, 0.04], [0.72, 0.02], [0.18, 0.50], [0.58, 0.42]]
+          : [[0.08, 0.10], [0.62, 0.46]];
         Array.prototype.forEach.call(btns, function (btn, i) {
           var spot = spots[i] || spots[0];
-          btn.style.left = spot[0] + '%';
-          btn.style.top = spot[1] + '%';
+          field.appendChild(btn);
+          btn.style.position = 'absolute';
+          btn.style.left = Math.round(spot[0] * wide) + 'px';
+          btn.style.top = Math.round(spot[1] * tall) + 'px';
         });
+      }
+
+      function releaseBalloon(btn) {
+        if (!btn || btn.classList.contains('gone') || btn.classList.contains('away-left') || btn.classList.contains('away-right')) return;
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        btn.style.pointerEvents = 'none';
+        if (reduced) {
+          btn.classList.add('gone');
+          return;
+        }
+        var host = stage.getBoundingClientRect();
+        var box = btn.getBoundingClientRect();
+        var goLeft = (box.left + box.width / 2) > (host.left + host.width / 2);
+        btn.classList.add(goLeft ? 'away-left' : 'away-right');
+        setTimeout(function () { btn.classList.add('gone'); }, 920);
       }
 
       function parkDart() {
@@ -1457,7 +1543,7 @@
       }
 
       function balloonAt(ev) {
-        var nodes = optionsEl.querySelectorAll('.opt');
+        var nodes = allOpts();
         var found = null;
         Array.prototype.forEach.call(nodes, function (btn) {
           if (btn.classList.contains('gone') || found) return;
@@ -1521,17 +1607,17 @@
         renderOptions(item, place);
         placeBalloons();
         paintWall();
-        rememberImage(wellPath(place, item, false));
-        rememberImage(wellPath(place, item, true));
-        if (state.q + 1 < state.queue.length) rememberImage(wellPath(place, state.queue[state.q + 1], false));
+        queueWell(wellPath(place, item, false));
+        queueWell(wellPath(place, item, true));
+        if (state.q + 1 < state.queue.length) queueWell(wellPath(place, state.queue[state.q + 1], false));
         renderChrome();
         live.textContent = '';
       }
 
       function correctButton(item, place) {
-        if (place.level === 1) return optionsEl.querySelector('[data-i="' + item.answer + '"]');
+        if (place.level === 1) return document.querySelector('#screen-play .opt[data-i="' + item.answer + '"]');
         var want = item.aux.toLowerCase();
-        return Array.prototype.filter.call(optionsEl.querySelectorAll('.opt'), function (el) {
+        return Array.prototype.filter.call(allOpts(), function (el) {
           return el.querySelector('.word').textContent.toLowerCase() === want;
         })[0];
       }
@@ -1548,19 +1634,21 @@
           yell.hidden = true;
           promptEl.hidden = false;
           if (live.textContent === 'Try again!') live.textContent = '';
-        }, 900);
+        }, 3200);
       }
 
       function onPick(index, word) {
         if (state.solved || state.screen !== 'play' || !state.place) return;
+        if (modeNow() === 'build' && !state.fromGap) return;
         var place = state.place;
         var item = currentItem();
         var right = place.level === 1 ? index === item.answer : word.toLowerCase() === item.aux.toLowerCase();
-        var btn = optionsEl.querySelector('[data-i="' + index + '"]');
+        var btn = document.querySelector('#screen-play .opt[data-i="' + index + '"]');
+        state.fromGap = false;
         if (!right) {
           if (btn) {
             btn.classList.add('wrong');
-            if (modeNow() === 'balloons') btn.classList.add('gone');
+            if (modeNow() === 'balloons') releaseBalloon(btn);
           }
           state.misses += 1;
           showTryAgain();
@@ -1573,7 +1661,7 @@
         state.solved = true;
         state.token += 1;
         if (state.misses === 0) state.stars += 1;
-        Array.prototype.forEach.call(optionsEl.querySelectorAll('.opt'), function (el) {
+        Array.prototype.forEach.call(allOpts(), function (el) {
           var idx = Number(el.dataset.i);
           var isRight = place.level === 1
             ? idx === item.answer
@@ -1582,7 +1670,7 @@
           el.classList.remove('reveal');
           if (isRight) {
             el.classList.add('selected');
-            if (modeNow() === 'balloons') el.classList.add('gone');
+            if (modeNow() === 'balloons') releaseBalloon(el);
           }
           else if (!el.classList.contains('wrong')) el.classList.add('locked');
         });
@@ -1647,6 +1735,8 @@
         socket.hidden = true;
         wall.hidden = true;
         document.getElementById('puzzle').hidden = true;
+        document.getElementById('balloon-field').hidden = true;
+        document.getElementById('balloon-field').innerHTML = '';
         document.getElementById('sling').hidden = true;
         document.getElementById('dart').hidden = true;
         nextBtn.hidden = true;
@@ -1879,7 +1969,7 @@
       function refreshArt() {
         applyStones();
         titleImg.src = artCanvas() === 1920 ? './art/title-screen.png' : './art/title-screen-1280x800.png';
-        warmActiveWells();
+        warmUiFirst();
         renderHotspots();
         if (state.screen === 'play' || state.screen === 'clear') renderChrome();
       }
@@ -1960,6 +2050,7 @@
       });
       document.getElementById('puzzle-gap').addEventListener('pointerup', function () {
         if (!held || state.solved || modeNow() !== 'build') return;
+        state.fromGap = true;
         onPick(held.index, held.word);
         clearHold();
       });
@@ -1981,7 +2072,7 @@
       });
       rememberImage('./art/map-overview-1280x800.png');
       rememberImage('./art/map-overview.png');
-      warmActiveWells();
+      warmUiFirst();
       document.getElementById('btn-listen').addEventListener('click', function () {
         if (state.screen === 'clear') { speak('Well done!'); return; }
         if (state.screen !== 'play' || !state.place) return;
