@@ -982,6 +982,7 @@
       };
       var HOF_KEY = 'quest-complete-hof-v1';
       var held = null;
+      var dragSession = null;
       var wellToken = 0;
       var imageCache = {};
       var CORAL = ['harbour', 'market', 'ferry-pier', 'beach', 'park', 'school'];
@@ -1087,21 +1088,16 @@
             if (ev && ev.error === 'interrupted') return;
             finish();
           };
-          var start = function () {
+          // Speak after this turn's pointer/click handler returns. Calling
+          // speechSynthesis.cancel() or speak() inside pointerup can freeze Chrome.
+          setTimeout(function () {
             try { synth.speak(utter); } catch (err) { finish(); }
-          };
-          if (synth.speaking || synth.pending) {
-            try { synth.cancel(); } catch (err) { /* ignore */ }
-            setTimeout(start, 60);
-          } else {
-            start();
-          }
+          }, 0);
         });
       }
 
       function stopSpeech() {
         state.token += 1;
-        if (window.speechSynthesis) window.speechSynthesis.cancel();
       }
 
       function showScreen(name) {
@@ -1250,8 +1246,10 @@
       }
 
       function clearHold() {
+        dragSession = null;
         held = null;
         ghost.hidden = true;
+        ghost.style.pointerEvents = 'none';
         Array.prototype.forEach.call(allOpts(), function (el) {
           el.classList.remove('held');
         });
@@ -1414,43 +1412,22 @@
         });
         btn.addEventListener('pointerdown', function (ev) {
           var mode = modeNow();
-          if (state.solved || (mode !== 'drag' && mode !== 'build')) return;
-          ev.preventDefault();
-          try { btn.setPointerCapture(ev.pointerId); } catch (err) { /* ignore */ }
-          btn._drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false };
+          if (state.solved || dragSession || (mode !== 'drag' && mode !== 'build')) return;
+          if (ev.button != null && ev.button !== 0) return;
+          if (ev.pointerType === 'touch') ev.preventDefault();
+          dragSession = {
+            id: ev.pointerId,
+            x: ev.clientX,
+            y: ev.clientY,
+            moved: false,
+            index: index,
+            word: word,
+            btn: btn,
+            started: Date.now()
+          };
           ghost.textContent = word;
+          ghost.style.pointerEvents = 'none';
           moveGhost(ev);
-        });
-        btn.addEventListener('pointermove', function (ev) {
-          if (!btn._drag || btn._drag.id !== ev.pointerId) return;
-          if (Math.abs(ev.clientX - btn._drag.x) + Math.abs(ev.clientY - btn._drag.y) > 10) btn._drag.moved = true;
-          if (btn._drag.moved) moveGhost(ev);
-        });
-        btn.addEventListener('pointerup', function (ev) {
-          if (!btn._drag || btn._drag.id !== ev.pointerId) return;
-          var moved = btn._drag.moved;
-          btn._drag = null;
-          var mode = modeNow();
-          if (moved) {
-            if (overTarget(ev)) {
-              if (modeNow() === 'build') state.fromGap = true;
-              onPick(index, word);
-            }
-            clearHold();
-            return;
-          }
-          if (held && held.index === index) {
-            clearHold();
-            return;
-          }
-          held = { index: index, word: word };
-          ghost.textContent = word;
-          ghost.hidden = true;
-          btn.classList.add('held');
-        });
-        btn.addEventListener('pointercancel', function () {
-          btn._drag = null;
-          clearHold();
         });
         return btn;
       }
@@ -2022,6 +1999,47 @@
       document.getElementById('hof-name').addEventListener('keydown', function (ev) {
         if (ev.key === 'Enter') rememberScore();
       });
+      document.addEventListener('pointermove', function (ev) {
+        if (!dragSession || ev.pointerId !== dragSession.id) return;
+        if (Math.abs(ev.clientX - dragSession.x) + Math.abs(ev.clientY - dragSession.y) > 10) dragSession.moved = true;
+        if (dragSession.moved) moveGhost(ev);
+      });
+      document.addEventListener('pointerup', function (ev) {
+        if (!dragSession || ev.pointerId !== dragSession.id) return;
+        var session = dragSession;
+        dragSession = null;
+        if (session.moved) {
+          if (!state.solved && overTarget(ev)) {
+            if (modeNow() === 'build') state.fromGap = true;
+            onPick(session.index, session.word);
+          }
+          clearHold();
+          return;
+        }
+        if (held && held.index === session.index) {
+          clearHold();
+          return;
+        }
+        held = { index: session.index, word: session.word };
+        ghost.hidden = true;
+        if (session.btn) session.btn.classList.add('held');
+      });
+      document.addEventListener('pointercancel', function (ev) {
+        if (!dragSession || ev.pointerId !== dragSession.id) return;
+        dragSession = null;
+        clearHold();
+      });
+      window.addEventListener('blur', function () {
+        if (!dragSession) return;
+        dragSession = null;
+        clearHold();
+      });
+      setInterval(function () {
+        if (dragSession && Date.now() - dragSession.started > 8000) {
+          dragSession = null;
+          clearHold();
+        }
+      }, 1000);
       var slingAim = null;
       var sling = document.getElementById('sling');
       sling.addEventListener('pointerdown', function (ev) {
@@ -2066,8 +2084,9 @@
         clearHold();
       });
       stage.addEventListener('pointerup', function (ev) {
+        if (dragSession) return;
         if (!held) return;
-        if (ev.target.closest && (ev.target.closest('.opt') || ev.target.closest('.socket') || ev.target.closest('.gap'))) return;
+        if (ev.target.closest && (ev.target.closest('.opt') || ev.target.closest('.socket') || ev.target.closest('.gap') || ev.target.closest('#puzzle-gap'))) return;
         clearHold();
       });
       rememberImage('./art/map-overview-1280x800.png');
