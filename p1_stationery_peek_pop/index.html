@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Stationery Peek & Pop! — How Many Do You Have?</title>
+  <!-- Fredoka & Nunito, same weights as the original Google Fonts link, served locally -->
+  <link rel="stylesheet" href="./vendor/fonts/fonts.css" />
+  <!-- Tailwind utilities compiled with v3.4.17, the same build the CDN script uses -->
+  <link rel="stylesheet" href="./vendor/tailwind.css" />
+  <style>
+    :root {
+      --ink: #3D354B;
+      --cream: #FFFDF7;
+      --pink: #FFD6E0;
+      --mint: #C9F2E3;
+      --sky: #CBE8FF;
+      --yellow: #FFF3B0;
+      --lavender: #E5D4FF;
+      --peach: #FFE2C6;
+      --coral: #FF9EB5;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      color: var(--ink);
+      background-color: #FFF9EE;
+      background-image:
+        radial-gradient(#E8DCC8 1.5px, transparent 1.5px),
+        radial-gradient(#F4E4D8 1.5px, #FFF9EE 1.5px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-comic {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Bold Comic Borders & Offset Shadows */
+    .comic-box {
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0px var(--ink);
+      border-radius: 22px;
+    }
+
+    .comic-box-sm {
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0px var(--ink);
+      border-radius: 14px;
+    }
+
+    .comic-btn {
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0px var(--ink);
+      border-radius: 9999px;
+      font-family: 'Fredoka', sans-serif;
+      min-height: 48px;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .comic-btn:hover:not(:disabled) {
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: 6px 6px 0px var(--ink);
+    }
+
+    .comic-btn:active:not(:disabled) {
+      transform: translate(2.5px, 2.5px);
+      box-shadow: 1.5px 1.5px 0px var(--ink);
+    }
+
+    /* Speech Bubble with Dynamic Tail */
+    .speech-bubble {
+      position: relative;
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0px var(--ink);
+      border-radius: 24px;
+    }
+
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      bottom: -20px;
+      left: 52px;
+      border-width: 20px 16px 0 0;
+      border-style: solid;
+      border-color: var(--ink) transparent transparent transparent;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -13px;
+      left: 55px;
+      border-width: 15px 12px 0 0;
+      border-style: solid;
+      border-color: #FFFFFF transparent transparent transparent;
+    }
+
+    /* Blank Number Slot inside Teacher's Answer Bubble */
+    .number-blank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 84px;
+      padding: 1px 14px;
+      margin: 0 4px;
+      border-radius: 14px;
+      border: 2.5px dashed var(--ink);
+      background-color: var(--yellow);
+      color: var(--ink);
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .number-blank.solved {
+      border-style: solid;
+      background-color: var(--mint);
+      color: #1D5E44;
+      transform: scale(1.06);
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+
+    /* Comic Curtain Overlay when items disappear */
+    #curtain-overlay {
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #curtain-overlay.curtain-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.96);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes popCelebrate {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px) rotate(-4deg); }
+      50% { transform: translateX(8px) rotate(4deg); }
+      75% { transform: translateX(-5px) rotate(-2deg); }
+    }
+
+    .animate-float {
+      animation: floatSlow 2.6s ease-in-out infinite;
+    }
+
+    .animate-pop {
+      animation: popCelebrate 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .animate-shake {
+      animation: shakeWrong 0.35s ease;
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-4 md:p-5 flex flex-col items-center justify-center">
+
+  <!-- MAIN APP CONTAINER -->
+  <div id="app" class="w-full max-w-4xl mx-auto">
+
+    <!-- TOP HEADER BAR -->
+    <header class="comic-box bg-white px-4 py-2.5 sm:px-6 sm:py-3 mb-3 sm:mb-4 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#FFF3B0] border-2.5 border-[#3D354B] flex items-center justify-center shadow-[2px_2px_0px_#3D354B] text-2xl">
+          ✏️
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#3D354B] leading-none">
+          How Many?
+        </h1>
+      </div>
+
+      <!-- HUD STATS (Visible during gameplay) -->
+      <div id="hud-bar" class="hidden flex-wrap items-center gap-2 sm:gap-2.5">
+        <!-- Progress Pill -->
+        <div class="comic-box-sm bg-[#CBE8FF] px-3.5 py-1.5 flex items-center gap-1.5 text-base font-extrabold">
+          <span>📖</span>
+          <span id="hud-progress" class="text-base sm:text-lg font-comic">1 / 10</span>
+        </div>
+
+        <!-- Score Pill -->
+        <div class="comic-box-sm bg-[#FFF3B0] px-3.5 py-1.5 flex items-center gap-1.5 text-base font-extrabold">
+          <span>⭐</span>
+          <span id="hud-score" class="text-base sm:text-lg font-comic">0</span>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button onclick="toggleSound()" title="Sound"
+          class="comic-btn bg-[#E5D4FF] px-3.5 py-2 text-lg font-bold flex items-center justify-center">
+          <span id="sound-icon">🔊</span>
+        </button>
+
+        <!-- Home Button -->
+        <button onclick="resetToStart()" title="Home"
+          class="comic-btn bg-[#FFD6E0] px-3.5 py-2 text-lg font-bold">
+          🏠
+        </button>
+      </div>
+
+      <!-- Sound toggle on start screen -->
+      <div id="start-sound-wrap" class="flex items-center gap-2">
+        <button onclick="toggleSound()" title="Sound" class="comic-btn bg-[#E5D4FF] px-4 py-2 text-lg font-bold flex items-center justify-center">
+          <span id="start-sound-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         SCREEN 1: CLEAN ICON-ONLY START SCREEN (P1 FRIENDLY)
+    ========================================================== -->
+    <section id="screen-start" class="comic-box bg-white p-6 sm:p-10 text-center max-w-2xl mx-auto">
+      <div class="text-5xl sm:text-6xl mb-3 animate-float">✏️ 📏 📕 👀</div>
+      <h2 class="text-3xl sm:text-4xl font-bold text-[#3D354B] mb-2">
+        How Many Do You Have?
+      </h2>
+
+      <!-- Progressive Peek Speed Indicator (Q1-4: 5s, Q5-7: 4s, Q8-9: 3s, Q10: 2s) -->
+      <div class="flex items-center justify-center my-5">
+        <div class="comic-box-sm bg-[#FFF3B0] px-5 py-2 text-lg sm:text-xl font-comic font-bold text-[#3D354B] flex items-center gap-2">
+          <span>⏱️</span>
+          <span>5s ➔ 4s ➔ 3s ➔ 2s</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-4 mt-4">
+        <button onclick="startGame()" class="comic-btn bg-[#C9F2E3] px-10 py-4 text-2xl sm:text-3xl font-bold flex items-center gap-3">
+          <span>▶️</span>
+          <span>1–10</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 2: ACTIVE GAMEPLAY (PEEK & GUESS COMIC SCENE)
+    ========================================================== -->
+    <main id="screen-game" class="hidden">
+      <div class="comic-box bg-[#FFFDF7] p-3 sm:p-4 flex flex-col">
+
+        <!-- Top Control & Visual Cue Bar -->
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span id="panel-badge" class="comic-box-sm bg-[#E5D4FF] px-3.5 py-1.5 text-base sm:text-lg font-extrabold font-comic">
+              # 1
+            </span>
+            <button onclick="speakCurrentDialog()" class="comic-btn bg-[#FFF3B0] px-4 py-1.5 text-xl font-bold flex items-center justify-center" title="Listen">
+              <span>🔊</span>
+            </button>
+            <!-- Peek Again Button (Shown when curtain is closed) -->
+            <button id="btn-peek" onclick="triggerPeek()" class="hidden comic-btn bg-[#FFD6E0] px-4 py-1.5 text-xl font-bold flex items-center justify-center" title="Peek Again">
+              <span>👀</span>
+            </button>
+          </div>
+
+          <!-- Visual Cue Pill -->
+          <div id="cue-banner" class="flex-1 comic-box-sm bg-[#CBE8FF] px-3 py-1.5 flex items-center justify-center gap-2.5 transition-colors duration-200 min-h-[48px]">
+            <span id="cue-emoji" class="text-2xl sm:text-3xl">👀</span>
+            <p id="cue-text" class="text-lg sm:text-xl font-comic font-bold text-[#3D354B] tracking-wide">
+              👀 ⏱️
+            </p>
+          </div>
+
+          <!-- Next Question Button (Appears once solved) -->
+          <button id="btn-next" onclick="nextQuestion()" class="hidden comic-btn bg-[#C9F2E3] hover:bg-[#B2EBD5] px-5 py-2 text-xl sm:text-2xl font-bold text-[#3D354B] shrink-0 animate-bounce">
+            Next ➔
+          </button>
+        </div>
+
+        <!-- QUESTION & TEACHER ANSWER SPEECH BUBBLES -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3.5">
+          <!-- Student Question Bubble -->
+          <div class="comic-box-sm bg-[#CBE8FF]/55 p-3 flex items-center gap-2.5">
+            <span class="text-2xl sm:text-3xl shrink-0">🙋</span>
+            <p id="question-display" class="text-lg sm:text-xl md:text-2xl font-extrabold text-[#3D354B] leading-snug">
+              How many pencils do you have?
+            </p>
+          </div>
+
+          <!-- Teacher Answer Speech Bubble -->
+          <div id="speech-bubble-box" class="speech-bubble p-3 flex items-center gap-2.5">
+            <span class="text-2xl sm:text-3xl shrink-0">👩‍🏫</span>
+            <p id="answer-display" class="text-lg sm:text-xl md:text-2xl font-extrabold text-[#3D354B] leading-snug">
+              I have <span class="number-blank">?</span> pencils.
+            </p>
+          </div>
+        </div>
+
+        <!-- PEEK TIMER PROGRESS BAR -->
+        <div class="w-full h-3.5 bg-[#EFE6D5] rounded-full border-2 border-[#3D354B] overflow-hidden mb-3">
+          <div id="peek-bar" class="h-full bg-[#FF9EB5] transition-all duration-100 ease-linear" style="width: 100%;"></div>
+        </div>
+
+        <!-- UNIFIED COMIC ILLUSTRATION STAGE -->
+        <div id="stage-arena" class="comic-box-sm w-full aspect-[16/10] min-h-[260px] sm:min-h-[340px] max-h-[46vh] relative overflow-hidden bg-[#FFFDF7]">
+          <!-- Cute Pastel Comic Teacher + Stationery SVG -->
+          <div id="comic-illustration" class="absolute inset-0 w-full h-full flex items-center justify-center">
+            <!-- SVG injected dynamically -->
+          </div>
+
+          <!-- COMIC CURTAIN / MYSTERY CLOUD (Covers the stationery after peek time!) -->
+          <div id="curtain-overlay" class="curtain-hidden absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#E5D4FF]/95 backdrop-blur-[2px] p-4 text-center">
+            <div class="comic-box bg-white px-7 py-5 flex flex-col items-center gap-2 animate-float">
+              <div class="text-5xl sm:text-6xl">🙈 ❓</div>
+              <div id="curtain-item-icon" class="text-4xl sm:text-5xl">✏️</div>
+            </div>
+          </div>
+
+          <!-- Celebration Confetti Canvas -->
+          <canvas id="fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
+        </div>
+
+        <!-- NUMBER CHOICE BUTTONS (1 to 10 — Huge E-Board & iPad Touch Targets) -->
+        <div id="number-choices" class="mt-3.5 grid grid-cols-5 gap-2 sm:gap-2.5">
+          <!-- Populated dynamically -->
+        </div>
+
+      </div>
+    </main>
+
+    <!-- =========================================================
+         SCREEN 3: END-OF-GAME TROPHY & SENTENCE REVIEW
+    ========================================================== -->
+    <section id="screen-end" class="hidden comic-box bg-white p-5 sm:p-8 text-center">
+      <div class="text-4xl sm:text-5xl mb-2">🏆 🎉</div>
+      <h2 class="text-3xl sm:text-4xl font-bold text-[#3D354B] mb-1">
+        Great Job! 🌟
+      </h2>
+      <p id="final-score-text" class="text-2xl sm:text-3xl font-comic font-bold text-[#3D354B] mb-5">
+        ⭐ 800
+      </p>
+
+      <!-- Review All Round Sentences with Audio Read-Aloud -->
+      <div class="max-w-3xl mx-auto text-left mb-6">
+        <div id="review-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <button onclick="startGame()" class="comic-btn bg-[#C9F2E3] px-9 py-3.5 text-2xl font-bold flex items-center gap-2">
+          <span>🔄</span>
+          <span>1–10</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- =========================================================
+       GAME ENGINE, CUTE PASTEL SVG STATIONERY & BRITISH ENGLISH TTS
+  ========================================================== -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. STATIONERY ITEMS & NUMBERS 1–10 (RANDOMIZED EACH GAME)
+    // ---------------------------------------------------------
+    const NUMBER_WORDS = {
+      1: "one",
+      2: "two",
+      3: "three",
+      4: "four",
+      5: "five",
+      6: "six",
+      7: "seven",
+      8: "eight",
+      9: "nine",
+      10: "ten"
+    };
+
+    const BUTTON_COLORS = [
+      "#FFD6E0",
+      "#CBE8FF",
+      "#C9F2E3",
+      "#FFF3B0",
+      "#E5D4FF",
+      "#FFE2C6",
+      "#FFD6E0",
+      "#CBE8FF",
+      "#C9F2E3",
+      "#FFF3B0"
+    ];
+
+    const STATIONERY_ITEMS = [
+      {
+        itemKey: "crayon",
+        singular: "crayon",
+        plural: "crayons",
+        article: "a",
+        emoji: "🖍️",
+        bg: "#FFFDF2",
+        desk: "#C9F2E3"
+      },
+      {
+        itemKey: "colouredPencil",
+        singular: "coloured pencil",
+        plural: "coloured pencils",
+        article: "a",
+        emoji: "🌈",
+        bg: "#FFF8EC",
+        desk: "#E5D4FF"
+      },
+      {
+        itemKey: "pencil",
+        singular: "pencil",
+        plural: "pencils",
+        article: "a",
+        emoji: "✏️",
+        bg: "#FFF8EC",
+        desk: "#C9F2E3"
+      },
+      {
+        itemKey: "pen",
+        singular: "pen",
+        plural: "pens",
+        article: "a",
+        emoji: "🖊️",
+        bg: "#F0F8FF",
+        desk: "#FFE2C6"
+      },
+      {
+        itemKey: "eraser",
+        singular: "eraser",
+        plural: "erasers",
+        article: "an",
+        emoji: "🧼",
+        bg: "#F8F3FF",
+        desk: "#FFF3B0"
+      },
+      {
+        itemKey: "ruler",
+        singular: "ruler",
+        plural: "rulers",
+        article: "a",
+        emoji: "📏",
+        bg: "#F3FAFF",
+        desk: "#FFE2C6"
+      },
+      {
+        itemKey: "pencilCase",
+        singular: "pencil case",
+        plural: "pencil cases",
+        article: "a",
+        emoji: "👝",
+        bg: "#FFF9F0",
+        desk: "#CBE8FF"
+      },
+      {
+        itemKey: "book",
+        singular: "book",
+        plural: "books",
+        article: "a",
+        emoji: "📕",
+        bg: "#F2FFF9",
+        desk: "#FFD6E0"
+      }
+    ];
+
+    function buildRandomSessionQuestions() {
+      // Include all 8 stationery types + 2 random extras so each game has 10 questions (Q1–Q10)
+      const tenItems = shuffleArray([
+        ...STATIONERY_ITEMS,
+        ...shuffleArray(STATIONERY_ITEMS).slice(0, 2)
+      ]);
+      // Pool of numbers 1–10 so each question gets a fresh random count every game
+      const numberPool = shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+
+      return tenItems.map((item, idx) => {
+        const count = numberPool[idx];
+        const isOne = count === 1;
+        const nounPhrase = isOne ? item.singular : item.plural;
+        const determiner = isOne ? item.article : NUMBER_WORDS[count];
+
+        return {
+          id: idx + 1,
+          itemKey: item.itemKey,
+          emoji: item.emoji,
+          question: `How many ${item.plural} do you have?`,
+          count,
+          determiner,
+          nounPhrase,
+          answerSentence: `I have ${determiner} ${nounPhrase}.`,
+          bg: item.bg,
+          desk: item.desk
+        };
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 2. CUTE PASTEL COMIC SVG SCENE GENERATOR
+    // ---------------------------------------------------------
+    function drawSingleStationery(itemKey, index) {
+      const pastelFills = ["#FF9EB5", "#8ECAFF", "#85DFBE", "#FFE066", "#C3A4F7", "#FFC187", "#FF8FA3", "#9BF6FF", "#BDB2FF", "#CAFFBF"];
+      const color = pastelFills[index % pastelFills.length];
+
+      switch (itemKey) {
+        case "pencil":
+          return `
+            <g transform="rotate(-10)">
+              <rect x="-5.5" y="-32" width="11" height="50" rx="2.5" fill="#FFE066" stroke="#3D354B" stroke-width="2.3"/>
+              <rect x="-5.5" y="10" width="11" height="8" rx="2" fill="#FF9EB5" stroke="#3D354B" stroke-width="2"/>
+              <polygon points="-5.5,-32 5.5,-32 0,-43" fill="#FFE2C6" stroke="#3D354B" stroke-width="2.1"/>
+              <polygon points="-2,-39 2,-39 0,-43" fill="#3D354B"/>
+            </g>
+          `;
+
+        case "colouredPencil":
+          return `
+            <g transform="rotate(-10)">
+              <rect x="-6" y="-32" width="12" height="52" rx="3" fill="${color}" stroke="#3D354B" stroke-width="2.3"/>
+              <line x1="-6" y1="-16" x2="6" y2="-16" stroke="#FFFFFF" stroke-width="2.5"/>
+              <line x1="-6" y1="6" x2="6" y2="6" stroke="#FFFFFF" stroke-width="2.5"/>
+              <polygon points="-6,-32 6,-32 0,-44" fill="#FFE2C6" stroke="#3D354B" stroke-width="2.1"/>
+              <polygon points="-2.5,-38 2.5,-38 0,-44" fill="${color}" stroke="#3D354B" stroke-width="1.2"/>
+            </g>
+          `;
+
+        case "ruler":
+          return `
+            <g transform="rotate(8)">
+              <rect x="-8.5" y="-36" width="17" height="68" rx="4" fill="${color}" stroke="#3D354B" stroke-width="2.3"/>
+              <line x1="-8.5" y1="-22" x2="-1" y2="-22" stroke="#3D354B" stroke-width="2"/>
+              <line x1="-8.5" y1="-9" x2="2" y2="-9" stroke="#3D354B" stroke-width="2"/>
+              <line x1="-8.5" y1="4" x2="-1" y2="4" stroke="#3D354B" stroke-width="2"/>
+              <line x1="-8.5" y1="17" x2="2" y2="17" stroke="#3D354B" stroke-width="2"/>
+            </g>
+          `;
+
+        case "eraser":
+          return `
+            <g transform="rotate(-6)">
+              <rect x="-17" y="-13" width="34" height="26" rx="7" fill="#FFFFFF" stroke="#3D354B" stroke-width="2.4"/>
+              <rect x="-17" y="-1" width="34" height="14" rx="5" fill="${color}" stroke="#3D354B" stroke-width="2.3"/>
+              <circle cx="-5.5" cy="-6.5" r="1.7" fill="#3D354B"/>
+              <circle cx="5.5" cy="-6.5" r="1.7" fill="#3D354B"/>
+              <path d="M -3 -4.5 Q 0 -1.5 3 -4.5" fill="none" stroke="#3D354B" stroke-width="1.8" stroke-linecap="round"/>
+            </g>
+          `;
+
+        case "book":
+          return `
+            <g>
+              <rect x="-18" y="-22" width="36" height="44" rx="5" fill="${color}" stroke="#3D354B" stroke-width="2.4"/>
+              <rect x="-13" y="-22" width="5.5" height="44" fill="#FFFFFF" fill-opacity="0.55" stroke="#3D354B" stroke-width="1.9"/>
+              <rect x="-2" y="-11" width="14" height="9" rx="2.5" fill="#FFFFFF" stroke="#3D354B" stroke-width="1.7"/>
+            </g>
+          `;
+
+        case "pencilCase":
+          return `
+            <g>
+              <rect x="-24" y="-14" width="48" height="28" rx="11" fill="${color}" stroke="#3D354B" stroke-width="2.4"/>
+              <line x1="-20" y1="-4" x2="20" y2="-4" stroke="#3D354B" stroke-width="2" stroke-dasharray="4 3"/>
+              <circle cx="22" cy="-4" r="4" fill="#FFF3B0" stroke="#3D354B" stroke-width="1.8"/>
+              <circle cx="0" cy="6" r="3" fill="#FFFFFF" stroke="#3D354B" stroke-width="1.5"/>
+            </g>
+          `;
+
+        case "pen":
+          return `
+            <g transform="rotate(-10)">
+              <rect x="-5" y="-28" width="10" height="48" rx="4" fill="#FFFFFF" stroke="#3D354B" stroke-width="2.2"/>
+              <rect x="-5" y="-30" width="10" height="17" rx="4" fill="${color}" stroke="#3D354B" stroke-width="2.2"/>
+              <line x1="5" y1="-26" x2="8.5" y2="-15" stroke="#3D354B" stroke-width="2" stroke-linecap="round"/>
+              <polygon points="-3,20 3,20 0,28" fill="#3D354B"/>
+            </g>
+          `;
+
+        case "crayon":
+        default:
+          return `
+            <g transform="rotate(6)">
+              <rect x="-6.5" y="-24" width="13" height="44" rx="3" fill="${color}" stroke="#3D354B" stroke-width="2.2"/>
+              <rect x="-6.5" y="-13" width="13" height="22" fill="#FFFFFF" fill-opacity="0.72" stroke="#3D354B" stroke-width="1.9"/>
+              <polygon points="-4.5,-24 4.5,-24 2.5,-34 -2.5,-34" fill="${color}" stroke="#3D354B" stroke-width="2.1"/>
+            </g>
+          `;
+      }
+    }
+
+    function getSceneSVG(q) {
+      // Clean, evenly spaced positions on the teacher's table so P1 students can easily count 1–10!
+      const itemsMarkup = [];
+      const count = q.count;
+      const startX = 225;
+      const endX = 495;
+      const centerX = (startX + endX) / 2;
+
+      if (count <= 4) {
+        const spacing = count === 1 ? 0 : Math.min(66, (endX - startX) / (count - 1));
+        const firstX = centerX - ((count - 1) * spacing) / 2;
+        const scale = count === 1 && q.itemKey === "pencilCase" ? 1.55 : 1.05;
+        for (let i = 0; i < count; i++) {
+          const x = firstX + i * spacing;
+          itemsMarkup.push(`<g transform="translate(${x}, 172) scale(${scale})">${drawSingleStationery(q.itemKey, i)}</g>`);
+        }
+      } else {
+        // Two neat rows (up to 5 on top + up to 5 on bottom) for effortless visual counting up to 10
+        const topCount = Math.ceil(count / 2);
+        const botCount = count - topCount;
+        const topSpacing = Math.min(56, (endX - startX) / Math.max(1, topCount - 1));
+        const botSpacing = Math.min(56, (endX - startX) / Math.max(1, botCount - 1));
+
+        const topFirstX = centerX - ((topCount - 1) * topSpacing) / 2;
+        for (let i = 0; i < topCount; i++) {
+          const x = topFirstX + i * topSpacing;
+          itemsMarkup.push(`<g transform="translate(${x}, 136) scale(0.84)">${drawSingleStationery(q.itemKey, i)}</g>`);
+        }
+
+        const botFirstX = centerX - ((botCount - 1) * botSpacing) / 2;
+        for (let i = 0; i < botCount; i++) {
+          const x = botFirstX + i * botSpacing;
+          itemsMarkup.push(`<g transform="translate(${x}, 204) scale(0.84)">${drawSingleStationery(q.itemKey, topCount + i)}</g>`);
+        }
+      }
+
+      return `
+        <svg viewBox="0 0 540 300" class="w-full h-full">
+          <defs>
+            <pattern id="comicDots" width="12" height="12" patternUnits="userSpaceOnUse">
+              <circle cx="3" cy="3" r="1.2" fill="#3D354B" fill-opacity="0.08"/>
+            </pattern>
+          </defs>
+          <rect width="540" height="300" fill="${q.bg}"/>
+          <rect width="540" height="300" fill="url(#comicDots)"/>
+
+          <!-- Cute Pastel Teacher on the Left (Full Hair Covering Head & No Glasses!) -->
+          <g transform="translate(102, 166)">
+            <!-- Back Long Hair Silhouette -->
+            <path d="M -34 -38 C -36 -74 36 -74 34 -38 L 36 16 C 36 24 24 26 20 20 L -20 20 C -24 26 -36 24 -36 16 Z" fill="#5B4232" stroke="#3D354B" stroke-width="3"/>
+
+            <!-- Cardigan / Dress -->
+            <path d="M -28 -6 Q -32 45 -24 55 L 24 55 Q 32 45 28 -6 Z" fill="#FFD6E0" stroke="#3D354B" stroke-width="3"/>
+            <path d="M -11 -6 L 0 10 L 11 -6" fill="#FFFFFF" stroke="#3D354B" stroke-width="2.4"/>
+
+            <!-- Pointing/Presenting Arm toward the stationery -->
+            <path d="M 26 8 Q 48 4 62 12" fill="none" stroke="#FFE0C8" stroke-width="11" stroke-linecap="round"/>
+            <path d="M 26 8 Q 48 4 62 12" fill="none" stroke="#3D354B" stroke-width="2.8" stroke-linecap="round"/>
+            <circle cx="64" cy="13" r="6.5" fill="#FFE0C8" stroke="#3D354B" stroke-width="2.5"/>
+
+            <!-- Head -->
+            <circle cx="0" cy="-35" r="27" fill="#FFE0C8" stroke="#3D354B" stroke-width="3"/>
+
+            <!-- Full Hair Cap & Cute Side-Swept Bangs Covering Top & Sides of Head -->
+            <path d="M -29 -34 C -30 -68 30 -68 29 -34 C 24 -44 12 -46 2 -41 C -8 -46 -22 -44 -29 -34 Z" fill="#5B4232" stroke="#3D354B" stroke-width="2.8" stroke-linejoin="round"/>
+            <!-- Cute Pastel Hair Clip -->
+            <rect x="13" y="-51" width="11" height="5" rx="2.5" transform="rotate(20 18 -48)" fill="#FFF3B0" stroke="#3D354B" stroke-width="1.8"/>
+
+            <!-- Sparkling Eyes (No Glasses!) -->
+            <circle cx="-10" cy="-34" r="3.4" fill="#3D354B"/>
+            <circle cx="10" cy="-34" r="3.4" fill="#3D354B"/>
+            <circle cx="-9" cy="-35.2" r="1.2" fill="#FFFFFF"/>
+            <circle cx="11" cy="-35.2" r="1.2" fill="#FFFFFF"/>
+            <!-- Gentle Eyebrows -->
+            <path d="M -15 -41 Q -10 -43 -6 -41" fill="none" stroke="#3D354B" stroke-width="2" stroke-linecap="round"/>
+            <path d="M 6 -41 Q 10 -43 15 -41" fill="none" stroke="#3D354B" stroke-width="2" stroke-linecap="round"/>
+
+            <!-- Rosy Cheeks & Happy Smile -->
+            <ellipse cx="-16" cy="-26" rx="4.5" ry="2.8" fill="#FF9EB5" fill-opacity="0.7"/>
+            <ellipse cx="16" cy="-26" rx="4.5" ry="2.8" fill="#FF9EB5" fill-opacity="0.7"/>
+            <path d="M -7 -22 Q 0 -14 7 -22" fill="none" stroke="#3D354B" stroke-width="2.6" stroke-linecap="round"/>
+          </g>
+
+          <!-- Classroom Desk / Table -->
+          <rect x="0" y="232" width="540" height="68" fill="${q.desk}" stroke="#3D354B" stroke-width="3"/>
+
+          <!-- Display Mat on Desk -->
+          <rect x="195" y="92" width="325" height="150" rx="22" fill="#FFFFFF" fill-opacity="0.88" stroke="#3D354B" stroke-width="3" stroke-dasharray="8 6"/>
+
+          <!-- Stationery Items to Count -->
+          ${itemsMarkup.join("")}
+        </svg>
+      `;
+    }
+
+    // ---------------------------------------------------------
+    // 3. SOUND EFFECTS & CLEAR BRITISH ENGLISH FEMALE VOICE
+    // ---------------------------------------------------------
+    let soundEnabled = true;
+    let audioCtx = null;
+    let preferredUKFemaleVoice = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const hudIcon = document.getElementById("sound-icon");
+      if (hudIcon) hudIcon.textContent = soundEnabled ? "🔊" : "🔇";
+      const startIcon = document.getElementById("start-sound-icon");
+      if (startIcon) startIcon.textContent = soundEnabled ? "🔊" : "🔇";
+      if (soundEnabled) {
+        initAudio();
+        playPopSound();
+      }
+    }
+
+    function playPopSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(920, now + 0.05);
+      osc.frequency.exponentialRampToValueAtTime(160, now + 0.11);
+
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.11);
+    }
+
+    function playWhooshSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(480, now);
+      osc.frequency.exponentialRampToValueAtTime(220, now + 0.18);
+
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.18);
+    }
+
+    function playCorrectSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        const t = audioCtx.currentTime + idx * 0.075;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.2, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.28);
+      });
+    }
+
+    function playWrongSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      const now = audioCtx.currentTime;
+      osc.frequency.setValueAtTime(250, now);
+      osc.frequency.linearRampToValueAtTime(185, now + 0.22);
+
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.22);
+    }
+
+    function loadBritishFemaleVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || !voices.length) return;
+
+      const preferredNames = [
+        "Google UK English Female",
+        "Microsoft Libby Online (Natural)",
+        "Microsoft Sonia Online (Natural)",
+        "Microsoft Hazel",
+        "Kate",
+        "Serena",
+        "Stephanie",
+        "Martha",
+        "Amy",
+        "Emma"
+      ];
+
+      for (const name of preferredNames) {
+        const match = voices.find(
+          (v) =>
+            v.name.toLowerCase().includes(name.toLowerCase()) &&
+            (v.lang.toLowerCase().includes("gb") || v.lang.toLowerCase().includes("uk") || name.includes("UK"))
+        );
+        if (match) {
+          preferredUKFemaleVoice = match;
+          return;
+        }
+      }
+
+      const gbFemale = voices.find((v) => {
+        const lang = v.lang.toLowerCase();
+        const n = v.name.toLowerCase();
+        const isGB = lang === "en-gb" || lang === "en_gb" || lang.startsWith("en-gb");
+        const isMale = /\b(male|daniel|arthur|oliver|george|ryan|alfie|thomas)\b/.test(n);
+        return isGB && !isMale;
+      });
+      if (gbFemale) {
+        preferredUKFemaleVoice = gbFemale;
+        return;
+      }
+
+      const anyGB = voices.find((v) => v.lang.toLowerCase().startsWith("en-gb"));
+      if (anyGB) preferredUKFemaleVoice = anyGB;
+    }
+
+    if ("speechSynthesis" in window) {
+      loadBritishFemaleVoice();
+      window.speechSynthesis.onvoiceschanged = loadBritishFemaleVoice;
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      if (!preferredUKFemaleVoice) loadBritishFemaleVoice();
+
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-GB";
+      if (preferredUKFemaleVoice) {
+        utter.voice = preferredUKFemaleVoice;
+      }
+      utter.rate = 0.88;
+      utter.pitch = 1.08;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakCurrentDialog() {
+      const q = gameState.queue[gameState.currentIndex];
+      if (!q) return;
+      if (gameState.solved) {
+        speakText(`${q.question} ... ${q.answerSentence}`);
+      } else {
+        speakText(q.question);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 4. GAME STATE & PEEK-AND-HIDE MECHANIC
+    // ---------------------------------------------------------
+    const gameState = {
+      queue: [],
+      currentIndex: 0,
+      score: 0,
+      attemptsOnCurrent: 0,
+      solved: false,
+      peekTimerId: null,
+      peekIntervalId: null
+    };
+
+    // Progressive peek duration: Q1–4 = 5s, Q5–7 = 4s, Q8–9 = 3s, Q10 = 2s
+    function getPeekDurationForIndex(index) {
+      const qNum = index + 1;
+      if (qNum <= 4) return 5000;
+      if (qNum <= 7) return 4000;
+      if (qNum <= 9) return 3000;
+      return 2000;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function clearPeekTimers() {
+      if (gameState.peekTimerId) {
+        clearTimeout(gameState.peekTimerId);
+        gameState.peekTimerId = null;
+      }
+      if (gameState.peekIntervalId) {
+        clearInterval(gameState.peekIntervalId);
+        gameState.peekIntervalId = null;
+      }
+    }
+
+    function startGame() {
+      initAudio();
+      loadBritishFemaleVoice();
+      gameState.queue = buildRandomSessionQuestions();
+      gameState.currentIndex = 0;
+      gameState.score = 0;
+      gameState.attemptsOnCurrent = 0;
+      gameState.solved = false;
+
+      document.getElementById("screen-start").classList.add("hidden");
+      document.getElementById("screen-end").classList.add("hidden");
+      document.getElementById("start-sound-wrap").classList.add("hidden");
+
+      const gameScreen = document.getElementById("screen-game");
+      gameScreen.classList.remove("hidden");
+      gameScreen.classList.add("block");
+
+      const hud = document.getElementById("hud-bar");
+      hud.classList.remove("hidden");
+      hud.classList.add("flex");
+
+      buildNumberButtons();
+      loadQuestion(0);
+    }
+
+    function resetToStart() {
+      clearPeekTimers();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+
+      document.getElementById("screen-game").classList.add("hidden");
+      document.getElementById("screen-game").classList.remove("block");
+      document.getElementById("screen-end").classList.add("hidden");
+      document.getElementById("hud-bar").classList.add("hidden");
+      document.getElementById("hud-bar").classList.remove("flex");
+
+      document.getElementById("screen-start").classList.remove("hidden");
+      document.getElementById("start-sound-wrap").classList.remove("hidden");
+    }
+
+    function buildNumberButtons() {
+      const container = document.getElementById("number-choices");
+      container.innerHTML = "";
+
+      for (let num = 1; num <= 10; num++) {
+        const btn = document.createElement("button");
+        btn.id = `num-btn-${num}`;
+        btn.className = "comic-btn py-2.5 px-1.5 flex flex-col items-center justify-center leading-tight";
+        btn.style.backgroundColor = BUTTON_COLORS[num - 1];
+        const subLabel = num === 1 ? "a / an / one" : NUMBER_WORDS[num];
+        btn.innerHTML = `
+          <span class="text-base sm:text-2xl font-black text-[#3D354B]">${num}</span>
+          <span class="text-base sm:text-2xl font-black text-[#3D354B]">${subLabel}</span>
+        `;
+        btn.onclick = () => checkNumberAnswer(num, btn);
+        container.appendChild(btn);
+      }
+    }
+
+    function loadQuestion(index) {
+      clearPeekTimers();
+      gameState.currentIndex = index;
+      gameState.attemptsOnCurrent = 0;
+      gameState.solved = false;
+
+      const q = gameState.queue[index];
+      document.getElementById("hud-progress").textContent = `${index + 1} / ${gameState.queue.length}`;
+      document.getElementById("hud-score").textContent = gameState.score;
+      document.getElementById("panel-badge").textContent = `# ${index + 1}`;
+
+      // Set Question & Teacher Answer Bubble
+      document.getElementById("question-display").textContent = q.question;
+      renderAnswerBubble(q, false);
+
+      // Inject Comic SVG Illustration
+      document.getElementById("comic-illustration").innerHTML = getSceneSVG(q);
+      document.getElementById("curtain-item-icon").textContent = q.emoji;
+
+      // Reset UI Controls
+      document.getElementById("btn-next").classList.add("hidden");
+      document.getElementById("btn-peek").classList.add("hidden");
+
+      // Re-enable all number buttons 1–10
+      for (let num = 1; num <= 10; num++) {
+        const b = document.getElementById(`num-btn-${num}`);
+        if (b) {
+          b.disabled = false;
+          b.style.opacity = "1";
+        }
+      }
+
+      // Read question aloud & start the Peek countdown!
+      speakText(q.question);
+      triggerPeek();
+    }
+
+    function triggerPeek() {
+      if (gameState.solved) return;
+      clearPeekTimers();
+
+      const curtain = document.getElementById("curtain-overlay");
+      const peekBar = document.getElementById("peek-bar");
+      const banner = document.getElementById("cue-banner");
+      const duration = getPeekDurationForIndex(gameState.currentIndex);
+
+      // Show the stationery picture!
+      curtain.classList.add("curtain-hidden");
+      document.getElementById("btn-peek").classList.add("hidden");
+
+      banner.style.backgroundColor = "#FFF3B0";
+      document.getElementById("cue-emoji").textContent = "👀";
+      document.getElementById("cue-text").textContent = `${duration / 1000}s ⏱️`;
+
+      const startTime = performance.now();
+      peekBar.style.width = "100%";
+      peekBar.style.backgroundColor = "#85DFBE";
+
+      gameState.peekIntervalId = setInterval(() => {
+        const elapsed = performance.now() - startTime;
+        const pct = Math.max(0, 100 - (elapsed / duration) * 100);
+        peekBar.style.width = `${pct}%`;
+        if (pct < 35) {
+          peekBar.style.backgroundColor = "#FF9EB5";
+        }
+      }, 40);
+
+      gameState.peekTimerId = setTimeout(() => {
+        clearPeekTimers();
+        peekBar.style.width = "0%";
+        if (!gameState.solved) {
+          // Hide the picture behind the cute comic curtain!
+          curtain.classList.remove("curtain-hidden");
+          document.getElementById("btn-peek").classList.remove("hidden");
+          playWhooshSound();
+
+          banner.style.backgroundColor = "#CBE8FF";
+          document.getElementById("cue-emoji").textContent = "❓";
+          document.getElementById("cue-text").textContent = "❓ ➔ 1–10 👆";
+        }
+      }, duration);
+    }
+
+    function renderAnswerBubble(q, solved) {
+      const container = document.getElementById("answer-display");
+      if (solved) {
+        container.innerHTML = `I have <span class="number-blank solved">${q.determiner}</span> ${q.nounPhrase}.`;
+      } else {
+        container.innerHTML = `I have <span class="number-blank">?</span> ${q.nounPhrase}.`;
+      }
+    }
+
+    function checkNumberAnswer(selectedNum, btnEl) {
+      if (gameState.solved) return;
+      const q = gameState.queue[gameState.currentIndex];
+
+      if (selectedNum === q.count) {
+        // CORRECT!
+        gameState.solved = true;
+        clearPeekTimers();
+        playCorrectSound();
+
+        const pointsEarned = gameState.attemptsOnCurrent === 0 ? 100 : 70;
+        gameState.score += pointsEarned;
+        document.getElementById("hud-score").textContent = gameState.score;
+
+        // Reveal the picture again so students can verify & count together!
+        document.getElementById("curtain-overlay").classList.add("curtain-hidden");
+        document.getElementById("btn-peek").classList.add("hidden");
+        document.getElementById("peek-bar").style.width = "100%";
+        document.getElementById("peek-bar").style.backgroundColor = "#85DFBE";
+
+        // Fill speech bubble & animate
+        renderAnswerBubble(q, true);
+        const bubble = document.getElementById("speech-bubble-box");
+        bubble.classList.remove("animate-pop");
+        void bubble.offsetWidth;
+        bubble.classList.add("animate-pop");
+
+        // Update Visual Cue Banner
+        const banner = document.getElementById("cue-banner");
+        banner.style.backgroundColor = "#C9F2E3";
+        document.getElementById("cue-emoji").textContent = "🌟";
+        document.getElementById("cue-text").textContent = `${q.count} (${q.determiner}) ! 🎉`;
+
+        // Show Next Button
+        const nextBtn = document.getElementById("btn-next");
+        nextBtn.classList.remove("hidden");
+        nextBtn.textContent =
+          gameState.currentIndex + 1 === gameState.queue.length ? "🎉" : "Next ➔";
+
+        launchConfetti();
+
+        // Read the complete answer sentence aloud in clear British English!
+        setTimeout(() => speakText(q.answerSentence), 300);
+      } else {
+        // WRONG GUESS
+        gameState.attemptsOnCurrent++;
+        playWrongSound();
+
+        btnEl.classList.remove("animate-shake");
+        void btnEl.offsetWidth;
+        btnEl.classList.add("animate-shake");
+        btnEl.style.opacity = "0.45";
+        btnEl.disabled = true;
+
+        const banner = document.getElementById("cue-banner");
+        banner.style.backgroundColor = "#FFF3B0";
+        document.getElementById("cue-emoji").textContent = "❌";
+        document.getElementById("cue-text").textContent = `${selectedNum} ❌  •  👀 ❓`;
+      }
+    }
+
+    function nextQuestion() {
+      if (gameState.currentIndex + 1 < gameState.queue.length) {
+        loadQuestion(gameState.currentIndex + 1);
+      } else {
+        showEndScreen();
+      }
+    }
+
+    function showEndScreen() {
+      clearPeekTimers();
+      playCorrectSound();
+
+      document.getElementById("screen-game").classList.add("hidden");
+      document.getElementById("screen-game").classList.remove("block");
+      document.getElementById("screen-end").classList.remove("hidden");
+
+      document.getElementById("final-score-text").textContent = `⭐ ${gameState.score}`;
+
+      const reviewList = document.getElementById("review-list");
+      reviewList.innerHTML = "";
+      gameState.queue.forEach((q, idx) => {
+        const card = document.createElement("div");
+        card.className = "comic-box-sm p-3 flex items-center justify-between gap-2";
+        card.style.backgroundColor = BUTTON_COLORS[idx % BUTTON_COLORS.length];
+        card.innerHTML = `
+          <div>
+            <p class="text-xs sm:text-sm font-bold text-[#3D354B]/75">${q.question}</p>
+            <p class="font-extrabold text-base sm:text-lg text-[#3D354B]">${q.emoji} ${q.answerSentence}</p>
+          </div>
+          <button onclick="speakText('${q.question.replace(/'/g, "\\'")} ... ${q.answerSentence.replace(/'/g, "\\'")}')"
+            class="comic-btn bg-white px-4 py-2 text-lg font-bold shrink-0" title="Listen">
+            🔊
+          </button>
+        `;
+        reviewList.appendChild(card);
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 5. CELEBRATION CONFETTI BURST ON STAGE
+    // ---------------------------------------------------------
+    function launchConfetti() {
+      const canvas = document.getElementById("fx-canvas");
+      const stage = document.getElementById("stage-arena");
+      const rect = stage.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const colors = ["#FFD6E0", "#C9F2E3", "#FFF3B0", "#CBE8FF", "#E5D4FF"];
+      const particles = Array.from({ length: 34 }, (_, i) => {
+        const angle = (Math.PI * 2 * i) / 34 + (Math.random() - 0.5) * 0.3;
+        const speed = 3 + Math.random() * 6;
+        return {
+          x: rect.width * 0.62,
+          y: rect.height * 0.52,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2,
+          size: 6 + Math.random() * 6,
+          color: colors[i % colors.length],
+          life: 1
+        };
+      });
+
+      function step() {
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        let alive = false;
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22;
+          p.life -= 0.022;
+          if (p.life > 0) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = p.life;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * 0.65, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = "#3D354B";
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+        if (alive) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+  </script>
+</body>
+</html>
