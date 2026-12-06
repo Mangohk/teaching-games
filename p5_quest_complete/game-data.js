@@ -57,7 +57,6 @@
   [50, 'read', 'read', ''],
   [51, 'pay', 'paid', ''],
   [52, 'hold', 'held', ''],
-  [53, 'love', 'loved', ''],
   [54, 'happen', 'happened', ''],
   [55, 'hope', 'hoped', ''],
   [56, 'cost', 'cost', ''],
@@ -120,7 +119,6 @@
   ['I ____ read this story twice already.', 'have'],
   ['Mum and Dad ____ paid the MTR fares already.', 'have'],
   ['Ken ____ held the class flag since the parade began.', 'has'],
-  ['They ____ loved this park since they were small.', 'have'],
   ['This problem ____ happened twice this week already.', 'has'],
   ['I ____ always hoped to join the school choir.', 'have'],
   ['The school trip ____ cost two hundred dollars already.', 'has'],
@@ -133,7 +131,7 @@
   var REGULAR = {
     liked: 1, worked: 1, used: 1, looked: 1, wanted: 1, needed: 1, called: 1,
     tried: 1, owned: 1, pointed: 1, helped: 1, asked: 1, started: 1, talked: 1,
-    lived: 1, played: 1, included: 1, booked: 1, studied: 1, turned: 1, loved: 1,
+    lived: 1, played: 1, included: 1, booked: 1, studied: 1, turned: 1,
     happened: 1, hoped: 1, presented: 1, trained: 1
   };
 
@@ -307,7 +305,6 @@
   { options: ['read', 'readed', 'red', 'readen'], answer: 0 },
   { options: ['payed', 'paid', 'payd', 'paied'], answer: 1 },
   { options: ['holded', 'helded', 'holt', 'held'], answer: 3 },
-  { options: ['lovd', 'loveed', 'loved', 'lovved'], answer: 2 },
   { options: ['happened', 'happenned', 'happend', 'happnd'], answer: 0 },
   { options: ['hopeed', 'hoped', 'hopd', 'hopet'], answer: 1 },
   { options: ['costed', 'costd', 'costen', 'cost'], answer: 3 },
@@ -340,6 +337,7 @@
     var out = [];
     var i;
     for (i = 0; i < 10; i++) {
+      if (!items[start + i]) break;
       if (items[start + i].art) out.push(items[start + i]);
     }
     return out;
@@ -351,7 +349,8 @@
 
   function selfTest() {
     var errors = [];
-    if (items.length !== 60 || LOCKED_L1.length !== 60) errors.push('expected 60 items');
+    if (items.length !== 59 || LOCKED_L1.length !== 59) errors.push('expected 59 items');
+    if (items.some(function (item) { return item.base === 'love'; })) errors.push('love must be absent');
     var letters = [];
     var haveCount = 0;
     var hasCount = 0;
@@ -383,8 +382,8 @@
     for (i = 1; i < letters.length; i++) {
       if (letters[i] === letters[i - 1]) errors.push('correct letter repeats at ' + (i + 1));
     }
-    if (haveCount !== 32 || hasCount !== 28) errors.push('aux counts ' + haveCount + '/' + hasCount);
-    var learn = items[56];
+    if (haveCount !== 31 || hasCount !== 28) errors.push('aux counts ' + haveCount + '/' + hasCount);
+    var learn = items[55];
     if (learn.base !== 'learn' || learn.pp !== 'learnt' || learn.options.join('|') !== 'learnted|learnd|learnt|learntt') errors.push('learn lock');
     var get = items[6];
     if (get.base !== 'get' || get.pp !== 'got' || get.options.indexOf('gotten') >= 0) errors.push('get lock');
@@ -394,9 +393,12 @@
     if (items[4].base !== 'go' || items[4].options.join('|') !== 'went|goed|gone|gon' || items[4].answer !== 2) errors.push('go lock');
     if (items[10].options.join('|') !== 'saw|seen|seed|sen' || items[10].answer !== 1) errors.push('see lock');
     function qCount(route) { return questionsFor(route).length; }
-    [1, 2, 3, 4, 5, 6].forEach(function (route) {
+    [1, 2, 3, 4, 5].forEach(function (route) {
       if (qCount(route) !== 10) errors.push('route ' + route + ' count ' + qCount(route));
     });
+    if (qCount(6) !== 9) errors.push('route 6 count ' + qCount(6));
+    var route6 = questionsFor(6).map(function (item) { return item.base; }).join(',');
+    if (route6 !== 'pay,hold,happen,hope,cost,learn,present,speak,train') errors.push('route 6 verbs ' + route6);
     if (questionsFor(1)[5].base !== 'know') errors.push('harbour should include know');
     var seq1 = [0,1,2,3,4,5,6,7,8,9].map(function (q) { return modeFor(1, q); }).join(',');
     if (seq1 !== 'choose,drag,balloons,choose,drag,balloons,choose,drag,balloons,choose') errors.push('route1 modes ' + seq1);
@@ -408,7 +410,7 @@
     [1, 2, 3, 4, 5, 6].forEach(function (route) {
       var counts = { choose: 0, drag: 0, balloons: 0 };
       var q;
-      for (q = 0; q < 10; q++) {
+      for (q = 0; q < questionsFor(route).length; q++) {
         var modeName = modeFor(route, q);
         if (!counts.hasOwnProperty(modeName)) errors.push('unknown mode ' + modeName);
         else counts[modeName] += 1;
@@ -446,10 +448,14 @@
   root.QC = {
     items: items,
     places: PLACES,
-    item: function (route, qIndex) { return items[(route - 1) * 10 + qIndex]; },
+    item: function (route, qIndex) {
+      var start = (route - 1) * 10;
+      if (qIndex < 0 || !items[start + qIndex]) return null;
+      return items[start + qIndex];
+    },
     questions: questionsFor,
     mode: modeFor,
-    hasResult: {be:1,become:1,book:1,bring:1,come:1,do:1,find:1,get:1,give:1,happen:1,have:1,help:1,include:1,keep:1,let:1,like:1,look:1,love:1,make:1,mean:1,need:1,own:1,pay:1,play:1,point:1,present:1,put:1,read:1,say:1,set:1,show:1,speak:1,study:1,take:1,tell:1,think:1,train:1,try:1,turn:1,use:1,work:1,write:1},
+    hasResult: {be:1,become:1,book:1,bring:1,come:1,do:1,find:1,get:1,give:1,happen:1,have:1,help:1,include:1,keep:1,let:1,like:1,look:1,make:1,mean:1,need:1,own:1,pay:1,play:1,point:1,present:1,put:1,read:1,say:1,set:1,show:1,speak:1,study:1,take:1,tell:1,think:1,train:1,try:1,turn:1,use:1,work:1,write:1},
     selfTest: selfTest
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
