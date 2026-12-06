@@ -248,7 +248,10 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      /* Wide wells are clipped to the middle action. Full height stays in frame
+         so heads and hands are not cut; empty side background is left out. */
+      object-fit: cover;
+      object-position: center center;
       background: transparent;
       pointer-events: none;
     }
@@ -855,11 +858,6 @@
           <div id="wall" class="wall" hidden></div>
           <div id="balloon-field" class="balloon-field" hidden></div>
         </div>
-        <div id="puzzle" class="puzzle" hidden>
-          <i></i><i></i>
-          <div id="puzzle-gap" class="puzzle-gap"></div>
-          <i></i><i></i>
-        </div>
         <div class="stem">
           <div class="stem-inner">
             <p id="yell" class="yell" hidden></p>
@@ -1244,11 +1242,6 @@
             ? 'Shoot the balloon with the correct past participle.'
             : 'Read the sentence. Shoot the balloon with have or has.';
         }
-        if (mode === 'build') {
-          return coral
-            ? 'Put the correct past participle into the puzzle.'
-            : 'Read the sentence. Put have or has into the puzzle.';
-        }
         return coral
           ? 'Choose the correct past participle.'
           : 'Read the sentence. Choose have or has.';
@@ -1285,7 +1278,6 @@
       }
 
       function dropTarget() {
-        if (modeNow() === 'build') return document.getElementById('puzzle-gap');
         if (socket && !socket.hidden) return socket;
         return promptEl.querySelector('.gap');
       }
@@ -1420,12 +1412,12 @@
         btn.addEventListener('click', function () {
           var mode = modeNow();
           if (mode === 'balloons') { shootBalloon(btn); return; }
-          if (mode === 'drag' || mode === 'build') return;
+          if (mode === 'drag') return;
           onPick(index, word);
         });
         btn.addEventListener('pointerdown', function (ev) {
           var mode = modeNow();
-          if (state.solved || dragSession || (mode !== 'drag' && mode !== 'build')) return;
+          if (state.solved || dragSession || mode !== 'drag') return;
           if (ev.button != null && ev.button !== 0) return;
           if (ev.pointerType === 'touch') ev.preventDefault();
           dragSession = {
@@ -1464,15 +1456,6 @@
 
       function paintWall() {
         wall.hidden = true;
-        var puzzle = document.getElementById('puzzle');
-        var gap = document.getElementById('puzzle-gap');
-        var show = modeNow() === 'build';
-        puzzle.hidden = !show;
-        if (!show) return;
-        if (!(state.solved && state.place)) {
-          gap.textContent = '';
-          gap.classList.remove('filled');
-        }
       }
 
       function placeBalloons() {
@@ -1484,8 +1467,8 @@
         }
         field.hidden = false;
         var btns = optionsEl.querySelectorAll('.opt');
-        var wide = well.clientWidth || (artCanvas() === 1920 ? 1848 : 1232);
-        var tall = well.clientHeight || (artCanvas() === 1920 ? 444 : 336);
+        var wide = well.clientWidth || (artCanvas() === 1920 ? 624 : 420);
+        var tall = well.clientHeight || (artCanvas() === 1920 ? 468 : 315);
         var spots = btns.length > 2
           ? [[0.03, 0.04], [0.72, 0.02], [0.18, 0.50], [0.58, 0.42]]
           : [[0.08, 0.10], [0.62, 0.46]];
@@ -1651,12 +1634,10 @@
 
       function onPick(index, word) {
         if (state.solved || state.screen !== 'play' || !state.place) return;
-        if (modeNow() === 'build' && !state.fromGap) return;
         var place = state.place;
         var item = currentItem();
         var right = place.level === 1 ? index === item.answer : word.toLowerCase() === item.aux.toLowerCase();
         var btn = document.querySelector('#screen-play .opt[data-i="' + index + '"]');
-        state.fromGap = false;
         if (!right) {
           if (btn) {
             btn.classList.add('wrong');
@@ -1692,28 +1673,17 @@
         promptEl.className = 'prompt sent';
         if (place.level === 1) {
           var mode = modeNow();
-          if (mode === 'drag' || mode === 'build') {
+          if (mode === 'drag') {
             promptEl.className = 'prompt big';
             promptEl.textContent = item.base;
-            if (mode === 'drag') {
-              socket.hidden = false;
-              socket.textContent = item.pp;
-              socket.classList.add('filled');
-            } else {
-              var gap = document.getElementById('puzzle-gap');
-              gap.textContent = item.pp;
-              gap.classList.add('filled');
-            }
+            socket.hidden = false;
+            socket.textContent = item.pp;
+            socket.classList.add('filled');
           } else {
             promptEl.innerHTML = escapeHtml(item.base) + ' <span class="arrow" aria-hidden="true">\u2192</span> ' + escapeHtml(item.pp);
           }
         } else {
           promptEl.innerHTML = sentenceHtml(item.sentence, item.aux);
-          if (modeNow() === 'build') {
-            var gapL2 = document.getElementById('puzzle-gap');
-            gapL2.textContent = word;
-            gapL2.classList.add('filled');
-          }
         }
         setWell(place, item, true);
         starCount.textContent = String(state.stars);
@@ -1741,7 +1711,6 @@
         clearActions.hidden = false;
         socket.hidden = true;
         wall.hidden = true;
-        document.getElementById('puzzle').hidden = true;
         document.getElementById('balloon-field').hidden = true;
         document.getElementById('balloon-field').innerHTML = '';
         document.getElementById('sling').hidden = true;
@@ -2039,10 +2008,7 @@
         var session = dragSession;
         dragSession = null;
         if (session.moved) {
-          if (!state.solved && overTarget(ev)) {
-            if (modeNow() === 'build') state.fromGap = true;
-            onPick(session.index, session.word);
-          }
+          if (!state.solved && overTarget(ev)) onPick(session.index, session.word);
           clearHold();
           return;
         }
@@ -2096,12 +2062,6 @@
         slingAim = null;
         parkDart();
       });
-      document.getElementById('puzzle-gap').addEventListener('pointerup', function () {
-        if (!held || state.solved || modeNow() !== 'build') return;
-        state.fromGap = true;
-        onPick(held.index, held.word);
-        clearHold();
-      });
       socket.addEventListener('pointerup', function () {
         if (!held || state.solved) return;
         onPick(held.index, held.word);
@@ -2116,7 +2076,7 @@
       stage.addEventListener('pointerup', function (ev) {
         if (dragSession) return;
         if (!held) return;
-        if (ev.target.closest && (ev.target.closest('.opt') || ev.target.closest('.socket') || ev.target.closest('.gap') || ev.target.closest('#puzzle-gap'))) return;
+        if (ev.target.closest && (ev.target.closest('.opt') || ev.target.closest('.socket') || ev.target.closest('.gap'))) return;
         clearHold();
       });
       rememberImage('./art/map-overview-1280x800.png');

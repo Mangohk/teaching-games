@@ -399,10 +399,22 @@
     });
     if (questionsFor(1)[5].base !== 'know') errors.push('harbour should include know');
     var seq1 = [0,1,2,3,4,5,6,7,8,9].map(function (q) { return modeFor(1, q); }).join(',');
-    if (seq1 !== 'choose,drag,balloons,build,choose,drag,balloons,build,choose,drag') errors.push('route1 modes ' + seq1);
+    if (seq1 !== 'choose,drag,balloons,choose,drag,balloons,choose,drag,balloons,choose') errors.push('route1 modes ' + seq1);
     var seq2 = [0,1,2,3,4,5,6,7,8,9].map(function (q) { return modeFor(2, q); }).join(',');
-    if (seq2 !== 'drag,balloons,build,choose,drag,balloons,build,choose,drag,balloons') errors.push('route2 modes ' + seq2);
-    if (modeFor(5, 0) !== 'choose' || modeFor(6, 0) !== 'drag') errors.push('route offset');
+    if (seq2 !== 'drag,balloons,choose,drag,balloons,choose,drag,balloons,choose,drag') errors.push('route2 modes ' + seq2);
+    var seq3 = [0,1,2,3,4,5,6,7,8,9].map(function (q) { return modeFor(3, q); }).join(',');
+    if (seq3 !== 'balloons,choose,drag,balloons,choose,drag,balloons,choose,drag,balloons') errors.push('route3 modes ' + seq3);
+    if (modeFor(5, 0) !== 'drag' || modeFor(6, 0) !== 'balloons') errors.push('route offset');
+    [1, 2, 3, 4, 5, 6].forEach(function (route) {
+      var counts = { choose: 0, drag: 0, balloons: 0 };
+      var q;
+      for (q = 0; q < 10; q++) {
+        var modeName = modeFor(route, q);
+        if (!counts.hasOwnProperty(modeName)) errors.push('unknown mode ' + modeName);
+        else counts[modeName] += 1;
+      }
+      if (counts.choose < 3 || counts.drag < 3 || counts.balloons < 3) errors.push('uneven ' + route);
+    });
     ['1280', '1920'].forEach(function (key) {
       var limit = key === '1280' ? [1280, 800] : [1920, 1080];
       var i2, j2;
@@ -425,11 +437,10 @@
     return errors;
   }
 
-  var MODE_ORDER = ['choose', 'drag', 'balloons', 'build'];
+  var MODE_ORDER = ['choose', 'drag', 'balloons'];
   function modeFor(route, qIndex) {
-    var offset = (route - 1) % 4;
-    var step = qIndex >= 8 ? qIndex - 8 : qIndex;
-    return MODE_ORDER[(offset + step) % 4];
+    var offset = (route - 1) % 3;
+    return MODE_ORDER[(offset + qIndex) % 3];
   }
 
   root.QC = {
