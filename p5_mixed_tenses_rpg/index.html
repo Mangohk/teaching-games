@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Provisional title only. The owner will choose the real title later.
+       "The Kingdom Out of Time" is not a locked logo. Student-facing lines
+       live in STRINGS and the unlocked question draft lives in questions.js. -->
+  <title>The Kingdom Out of Time</title>
+  <link rel="stylesheet" href="./vendor/fonts/fonts.css">
+  <script>
+    window.fitKingdom = function () {
+      var w = window.innerWidth;
+      var h = window.innerHeight;
+      if (window.visualViewport) {
+        w = Math.min(w, window.visualViewport.width);
+        h = Math.min(h, window.visualViewport.height);
+      }
+      var s = Math.min(w / 1280, h / 800);
+      if (!isFinite(s) || s <= 0) s = 1;
+      document.documentElement.style.setProperty("--fit", String(Math.round(s * 10000) / 10000));
+    };
+    window.fitKingdom();
+    window.addEventListener("resize", window.fitKingdom);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", window.fitKingdom);
+  </script>
+  <style>
+    /* Fixed 1280×800 stage, scaled to the board (including 1920×1080).
+       PLACEHOLDER visuals: map wash, battle backgrounds, frozen props,
+       enemy silhouettes, seals, and attack FX. Swap those blocks when
+       final art arrives. Hero poses are the accepted PNGs. */
+    :root {
+      --ink: #142033;
+      --paper: #f7f1e6;
+      --white: #ffffff;
+      --navy: #1b3a5f;
+      --line-soft: #c8c1b4;
+      --disabled-bg: #e7e1d6;
+      --disabled-ink: #3a342c;
+      --dim-bg: #efeae2;
+      --dim-ink: #243044;
+      --heart: #c4273a;
+      --fit: 1;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+    body {
+      font-family: "Nunito", "Segoe UI", sans-serif;
+      font-weight: 800;
+      color: var(--ink);
+      background: #c9d7e4;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    button, h1, h2, p { font-family: inherit; }
+    h1, h2, .role, .place-name, #game-title, .outcome-title {
+      font-family: "Fredoka", "Nunito", sans-serif;
+      font-weight: 700;
+    }
+    button {
+      cursor: pointer;
+      color: inherit;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:disabled { cursor: default; opacity: 1; }
+    button:focus-visible { outline: 4px solid var(--navy); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .fit {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #c9d7e4;
+    }
+    .app {
+      width: 1280px;
+      height: 800px;
+      flex: 0 0 auto;
+      background: var(--paper);
+      transform: scale(var(--fit));
+      transform-origin: center center;
+      position: relative;
+    }
+    .screen {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .btn {
+      border-radius: 16px;
+      border: 4px solid var(--ink);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+    .btn-primary { background: var(--navy); color: var(--white); }
+    .btn-secondary { background: var(--white); color: var(--ink); }
+    .btn-primary:disabled {
+      background: var(--disabled-bg);
+      color: var(--disabled-ink);
+      border: 4px dashed #6f675c;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .btn:active:not(:disabled) { transform: translateY(2px); }
+    }
+
+    /* Title */
+    #screen-title { align-items: center; }
+    .title-panel {
+      margin: 24px 24px 0;
+      flex: 1;
+      width: calc(100% - 48px);
+      border: 4px solid var(--ink);
+      border-radius: 24px;
+      background: linear-gradient(180deg, #d7eef8 0%, #f6e7c8 58%, #c5d7a4 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .title-art {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 8px;
+      height: 280px;
+    }
+    .title-art img { height: 270px; width: auto; }
+    #game-title {
+      margin: 8px 24px 28px;
+      font-size: 56px;
+      line-height: 1.1;
+      text-align: center;
+      color: var(--ink);
+    }
+    #start {
+      width: 400px;
+      height: 120px;
+      margin: 20px 0 24px;
+      font-size: 36px;
+    }
+
+    /* Character select — pass3: 2×2, Confirm locks the choice */
+    #screen-select { padding: 12px 24px 0; }
+    .select-head { padding: 4px 0 8px; }
+    .select-head h1 { margin: 0; font-size: 36px; line-height: 1.1; color: var(--ink); }
+    .select-head p { margin: 6px 0 0; font-size: 22px; line-height: 1.25; color: var(--ink); }
+    .select-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 16px 20px;
+      padding-top: 12px;
+    }
+    .hero-card {
+      min-height: 96px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--white);
+      border: 6px solid var(--line-soft);
+      border-radius: 18px;
+      padding: 0 0 8px;
+      overflow: hidden;
+      color: var(--ink);
+    }
+    .hero-card.is-selected { border-color: var(--ink); }
+    .pick-flag {
+      align-self: stretch;
+      flex: 0 0 32px;
+      height: 32px;
+      line-height: 32px;
+      text-align: center;
+      font-size: 22px;
+      color: transparent;
+    }
+    .hero-card.is-selected .pick-flag {
+      background: var(--navy);
+      color: var(--white);
+    }
+    .hero-card img {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: auto;
+      max-width: 92%;
+      object-fit: contain;
+      object-position: bottom center;
+    }
+    .hero-card .role { font-size: 36px; line-height: 1; color: var(--ink); }
+    .hero-card .look { font-size: 22px; line-height: 1.15; color: var(--ink); }
+    .confirm-row {
+      height: 144px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #confirm { width: 400px; height: 120px; font-size: 36px; }
+
+    /* Map */
+    .map-head {
+      flex: 0 0 104px;
+      height: 104px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+    .map-head h1 { margin: 0; font-size: 36px; color: var(--ink); }
+    #map-home { width: 180px; height: 96px; }
+    .map-frame {
+      position: relative;
+      flex: 1;
+      margin: 0 24px 24px;
+      border: 4px solid var(--ink);
+      border-radius: 18px;
+      overflow: hidden;
+      background: #f3e4c4;
+    }
+    .map-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .castle-wash { fill: #7d8da3; }
+    .map-route { fill: none; stroke: #142033; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; opacity: 0.45; }
+    .castle-mark { fill: none; stroke: #142033; stroke-width: 0.6; }
+    .region {
+      position: absolute;
+      z-index: 2;
+      margin: 0;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 22px;
+      line-height: 1.2;
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: 3px solid var(--ink);
+      pointer-events: none;
+    }
+    .road-label { left: 12px; top: 12px; }
+    .castle-label { left: 46%; top: 12px; }
+    .nodes { position: absolute; inset: 0; z-index: 3; }
+    .node {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center;
+    }
+    .node::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(20, 32, 51, 0.35);
+    }
+    .node-dot {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 4px solid var(--ink);
+      background: var(--white);
+      display: grid;
+      place-items: center;
+    }
+    .node.is-cleared .node-dot { background: var(--navy); }
+    .node.is-quiet .node-dot {
+      background: #e4ddd2;
+      border-style: dashed;
+    }
+    .seal { width: 22px; height: 26px; display: block; }
+    .node-label {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      width: max-content;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 22px;
+      line-height: 1.15;
+      padding: 2px 6px;
+      border-radius: 8px;
+      pointer-events: none;
+    }
+    .node-label.below { top: calc(100% - 8px); left: 50%; transform: translateX(-50%); align-items: center; }
+    .node-label.above { bottom: calc(100% - 8px); left: 50%; transform: translateX(-50%); align-items: center; }
+    .node-label.left { right: calc(100% - 10px); top: 50%; transform: translateY(-50%); align-items: flex-end; text-align: right; }
+    .node-label.right { left: calc(100% - 10px); top: 50%; transform: translateY(-50%); align-items: flex-start; text-align: left; }
+
+    /* Battle */
+    .topbar {
+      flex: 0 0 108px;
+      height: 108px;
+      display: grid;
+      grid-template-columns: minmax(300px, 1fr) minmax(240px, 1.1fr) minmax(300px, 1fr);
+      align-items: center;
+      background: var(--white);
+      border-bottom: 4px solid var(--ink);
+    }
+    .cluster { padding: 0 18px; min-width: 0; }
+    .cluster.place {
+      text-align: center;
+      border-left: 3px solid #d9d3c8;
+      border-right: 3px solid #d9d3c8;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cluster-label { font-size: 22px; line-height: 1.1; color: var(--ink); }
+    .cluster-label .who { font-weight: 800; }
+    .meters { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+    .heart-row { display: flex; gap: 6px; }
+    .heart { width: 36px; height: 32px; display: block; }
+    .pip-grid { display: grid; grid-template-columns: repeat(5, 22px); gap: 4px; }
+    .pip {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      border: 2px solid var(--ink);
+      background: var(--white);
+    }
+    .pip.is-full { background: var(--navy); }
+    .count { font-size: 22px; color: var(--ink); }
+    .place-name { margin: 0; font-size: 32px; line-height: 1.1; color: var(--ink); }
+    .well {
+      position: relative;
+      flex: 1 1 220px;
+      min-height: 200px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 8px 36px 6px;
+      overflow: hidden;
+    }
+    .well.road-a { background: linear-gradient(#c5e4f5, #f6e7c8 55%, #b7d39a); }
+    .well.road-b { background: linear-gradient(#d7ecf8, #f3e2b8 48%, #d2be96); }
+    .well.camp { background: linear-gradient(#f6e2b6, #e7c48a 62%, #c4a574); }
+    .well.castle { background: linear-gradient(#d5dde8, #8ea0b5 72%, #6e8096); }
+    .well.hall { background: linear-gradient(#efe4d2, #cbb892); }
+    .well.library { background: linear-gradient(#e7dcc8, #b08968 82%); }
+    .well.throne { background: linear-gradient(#efe6f6, #b7a6cc 46%, #6d6288); }
+    .prop {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      width: 220px;
+      height: 120px;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .fighter {
+      position: relative;
+      z-index: 1;
+      width: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .hero-img { height: 200px; width: auto; max-width: 100%; object-fit: contain; object-position: bottom center; }
+    .enemy-svg { width: 180px; height: 200px; display: block; }
+    .fighter figcaption {
+      margin: 2px 0 0;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 22px;
+      line-height: 1.15;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 3px solid var(--ink);
+      max-width: 100%;
+      text-align: center;
+    }
+    .enemy-svg .face-hurt { display: none; }
+    .enemy-side.is-hurt .enemy-svg .face-idle { display: none; }
+    .enemy-side.is-hurt .enemy-svg .face-hurt { display: inline; }
+    .toast {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      margin: 0;
+      padding: 6px 22px;
+      background: var(--white);
+      color: var(--ink);
+      border: 4px solid var(--ink);
+      border-radius: 16px;
+      font-family: "Fredoka", "Nunito", sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .fx {
+      position: absolute;
+      left: 46%;
+      top: 38%;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .fx.is-on { opacity: 1; }
+    .fx.knight {
+      width: 140px;
+      height: 70px;
+      border-top: 10px solid #f7fbff;
+      border-right: 6px solid transparent;
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px #142033;
+    }
+    .fx.mage {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff8dc 0%, #f8d878 55%, rgba(248, 216, 120, 0) 72%);
+      box-shadow: 0 0 0 4px #5c4a20;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-side.is-lunging .hero-img { transform: translateX(36px); transition: transform 220ms ease-out; }
+      .enemy-side.is-hurt .enemy-svg { transform: translateX(8px); }
+    }
+    .sentence {
+      flex: 0 0 auto;
+      margin: 8px 24px;
+      min-height: 96px;
+      background: var(--white);
+      border: 4px solid var(--ink);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px 20px;
+    }
+    #sentence-text {
+      margin: 0;
+      font-size: 36px;
+      line-height: 1.25;
+      color: var(--ink);
+      font-weight: 800;
+    }
+    .gap {
+      display: inline-block;
+      width: 1.7em;
+      min-width: 72px;
+      border-bottom: 5px solid var(--ink);
+      margin: 0 0.15em;
+      transform: translateY(-0.08em);
+    }
+    .answers {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 0 24px 8px;
+    }
+    .opt {
+      height: 100px;
+      min-height: 96px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 18px;
+      border-radius: 16px;
+      border: 4px solid var(--ink);
+      background: var(--white);
+      color: var(--ink);
+      font-size: 28px;
+      font-weight: 800;
+      text-align: left;
+    }
+    .opt .badge {
+      flex: 0 0 64px;
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      background: var(--navy);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+    }
+    .opt .opt-text { color: inherit; }
+    .opt.is-right { box-shadow: inset 0 0 0 4px var(--navy); }
+    .opt.is-dim {
+      background: var(--dim-bg);
+      color: var(--dim-ink);
+      border-color: #8d867a;
+    }
+    .opt.is-dim .badge { background: #8d867a; }
+    .opt.is-right::after {
+      content: "✓";
+      margin-left: auto;
+      font-size: 28px;
+      color: var(--ink);
+    }
+    .bottom {
+      flex: 0 0 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 24px 16px;
+    }
+    .instruction {
+      flex: 1;
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    #next { width: 240px; height: 96px; }
+    #next:not(:disabled)::after { content: " \25B6"; }
+
+    .outcome {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 12px 24px 20px;
+      text-align: center;
+    }
+    .outcome-title {
+      margin: 0;
+      font-size: 48px;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+    .outcome-place { margin: 0; font-size: 22px; color: var(--ink); }
+    .seal-badge {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 6px solid var(--ink);
+      background: var(--white);
+      display: grid;
+      place-items: center;
+    }
+    .seal-badge svg { width: 56px; height: 68px; }
+    #won-next, #ending-next, #retry {
+      width: 400px;
+      height: 120px;
+      font-size: 36px;
+    }
+    .pair { display: flex; gap: 16px; width: min(640px, 100%); }
+    .pair .btn { flex: 1; height: 96px; min-width: 96px; }
+
+    /* Ending */
+    .ending-panel {
+      margin: 24px 24px 0;
+      flex: 1;
+      border: 4px solid var(--ink);
+      border-radius: 24px;
+      background: linear-gradient(180deg, #fff6d8 0%, #d9f0d0 55%, #c5e4f5 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 0;
+    }
+    .ending-art svg { width: 280px; height: 180px; display: block; }
+    #ending-line {
+      margin: 0 32px;
+      font-family: "Fredoka", "Nunito", sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: center;
+      color: var(--ink);
+    }
+    #screen-ending { align-items: stretch; }
+    .ending-panel { width: auto; }
+    #ending-next { align-self: center; margin: 20px 0 24px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-side.is-lunging .hero-img,
+      .enemy-side.is-hurt .enemy-svg { transform: none; transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="fit">
+    <div class="app">
+      <section id="screen-title" class="screen">
+        <div class="title-panel">
+          <div class="title-art" aria-hidden="true">
+            <img src="./art/hero-knight-male-idle.png" alt="" draggable="false">
+            <img src="./art/hero-knight-female-idle.png" alt="" draggable="false">
+            <img src="./art/hero-mage-male-idle.png" alt="" draggable="false">
+            <img src="./art/hero-mage-female-idle.png" alt="" draggable="false">
+          </div>
+          <h1 id="game-title"></h1>
+        </div>
+        <button type="button" id="start" class="btn btn-primary"></button>
+      </section>
+
+      <section id="screen-select" class="screen" hidden>
+        <div class="select-head">
+          <h1 id="choose-title"></h1>
+          <p id="choose-hint"></p>
+        </div>
+        <div class="select-grid" id="hero-cards">
+          <button type="button" class="hero-card" data-role="knight" data-look="boy" aria-pressed="false">
+            <span class="pick-flag"></span>
+            <img src="./art/hero-knight-male-idle.png" alt="" draggable="false">
+            <span class="role"></span>
+            <span class="look"></span>
+          </button>
+          <button type="button" class="hero-card" data-role="mage" data-look="boy" aria-pressed="false">
+            <span class="pick-flag"></span>
+            <img src="./art/hero-mage-male-idle.png" alt="" draggable="false">
+            <span class="role"></span>
+            <span class="look"></span>
+          </button>
+          <button type="button" class="hero-card" data-role="knight" data-look="girl" aria-pressed="false">
+            <span class="pick-flag"></span>
+            <img src="./art/hero-knight-female-idle.png" alt="" draggable="false">
+            <span class="role"></span>
+            <span class="look"></span>
+          </button>
+          <button type="button" class="hero-card" data-role="mage" data-look="girl" aria-pressed="false">
+            <span class="pick-flag"></span>
+            <img src="./art/hero-mage-female-idle.png" alt="" draggable="false">
+            <span class="role"></span>
+            <span class="look"></span>
+          </button>
+        </div>
+        <div class="confirm-row">
+          <button type="button" id="confirm" class="btn btn-primary" disabled></button>
+        </div>
+      </section>
+
+      <section id="screen-map" class="screen" hidden>
+        <header class="map-head">
+          <h1 id="map-title"></h1>
+          <button type="button" id="map-home" class="btn btn-secondary"></button>
+        </header>
+        <div class="map-frame" id="map-frame">
+          <svg class="map-art" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <polygon class="castle-wash" points="54,0 100,0 100,70 70,88 48,34"></polygon>
+            <polyline class="map-route" id="map-route" points=""></polyline>
+            <!-- Placeholder castle silhouette. Replace with map art. -->
+            <g class="castle-mark">
+              <rect x="70" y="3" width="12" height="9"></rect>
+              <polygon points="74.5,3 76,0.6 77.5,3"></polygon>
+              <rect x="71.2" y="1.2" width="1.6" height="1.8"></rect>
+              <rect x="78.6" y="1.6" width="1.6" height="1.4"></rect>
+            </g>
+          </svg>
+          <p class="region road-label" id="label-road"></p>
+          <p class="region castle-label" id="label-castle"></p>
+          <div class="nodes" id="nodes"></div>
+        </div>
+      </section>
+
+      <section id="screen-battle" class="screen" hidden>
+        <header class="topbar">
+          <div class="cluster">
+            <div class="cluster-label"><span class="who" id="hero-word"></span> <span id="class-name"></span></div>
+            <div class="meters">
+              <div class="heart-row" id="hero-hearts"></div>
+              <span class="count" id="hero-count"></span>
+            </div>
+          </div>
+          <div class="cluster place">
+            <h2 class="place-name" id="place-name"></h2>
+          </div>
+          <div class="cluster">
+            <div class="cluster-label"><span class="who" id="enemy-word"></span> <span class="count" id="enemy-count"></span></div>
+            <div class="pip-grid" id="enemy-pips"></div>
+          </div>
+        </header>
+        <div class="well road-a" id="well">
+          <div class="prop" id="prop" aria-hidden="true"></div>
+          <p class="toast" id="toast" role="status" hidden></p>
+          <div class="fx" id="fx" aria-hidden="true"></div>
+          <figure class="fighter hero-side" id="hero-side">
+            <img class="hero-img" id="hero-img" alt="" draggable="false">
+            <figcaption id="hero-caption"></figcaption>
+          </figure>
+          <figure class="fighter enemy-side" id="enemy-side">
+            <div id="enemy-art"></div>
+            <figcaption id="enemy-caption"></figcaption>
+          </figure>
+        </div>
+        <div id="battle-play">
+          <div class="sentence">
+            <p id="sentence-text" aria-live="polite"></p>
+          </div>
+          <div class="answers" id="answers"></div>
+          <footer class="bottom">
+            <p class="instruction" id="instruction"></p>
+            <button type="button" id="next" class="btn btn-primary" disabled></button>
+          </footer>
+        </div>
+        <div class="outcome" id="battle-won" hidden>
+          <h2 class="outcome-title" id="won-title"></h2>
+          <div class="seal-badge" aria-hidden="true" id="won-seal"></div>
+          <p class="outcome-place" id="won-place"></p>
+          <button type="button" id="won-next" class="btn btn-primary" disabled></button>
+        </div>
+        <div class="outcome" id="battle-lost" hidden>
+          <h2 class="outcome-title" id="lost-title"></h2>
+          <button type="button" id="retry" class="btn btn-primary"></button>
+          <div class="pair">
+            <button type="button" id="lost-map" class="btn btn-secondary"></button>
+            <button type="button" id="lost-home" class="btn btn-secondary"></button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-ending" class="screen" hidden>
+        <div class="ending-panel">
+          <div class="ending-art" id="ending-art" aria-hidden="true"></div>
+          <p id="ending-line"></p>
+        </div>
+        <button type="button" id="ending-next" class="btn btn-primary" disabled></button>
+      </section>
+    </div>
+  </div>
+
+  <script src="./questions.js"></script>
+  <script>
+    /* Provisional student-facing copy. Not locked.
+       Swap this object when English Master locks the lines.
+       Sources, all still drafts: the 6 Dec 2026 proposal, UI pass3,
+       and the English Master draft. */
+    var STRINGS = {
+      title: "The Kingdom Out of Time",
+      start: "Start",
+      chooseHero: "Choose your hero",
+      chooseHint: "Choose a hero, then press Confirm.",
+      knight: "Knight",
+      mage: "Mage",
+      boy: "Boy",
+      girl: "Girl",
+      selected: "Selected",
+      confirm: "Confirm",
+      mapTitle: "Kingdom Map",
+      openRoad: "The Open Road",
+      darkCastle: "The Dark Castle",
+      home: "Home",
+      hero: "Hero",
+      enemy: "Enemy",
+      instruction: "Read the sentence. Choose the correct verb.",
+      yes: "Yes!",
+      tryAgain: "Try again!",
+      tryBattleAgain: "Try the battle again!",
+      retry: "Retry",
+      map: "Map",
+      next: "Next",
+      wellDone: "Well done!",
+      ending: "The kingdom's time is restored."
+    };
+
+    var STORE_KEY = "p5-mixed-tenses-rpg-draft-v1";
+    var QUESTIONS = (window.RPG_DRAFT && window.RPG_DRAFT.questions) || [];
+    var BATTLES = (window.RPG_DRAFT && window.RPG_DRAFT.battles) || [];
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var speechRun = 0;
+    var LETTERS = ["A", "B", "C", "D"];
+
+    var state = {
+      hero: null,
+      pendingPick: null,
+      cleared: new Set(),
+      battle: null,
+      queue: [],
+      qPos: 0,
+      question: null,
+      order: [],
+      phase: "title",
+      busy: false,
+      heroHearts: 3,
+      enemyHearts: 5
+    };
+
+    /* Placeholder enemy silhouettes. Classroom-safe, no weapons that fire,
+       no blood, no scary faces. Replace #enemy-art when final pixels arrive. */
+    function enemyArt(kind) {
+      var open = '<svg class="enemy-svg" viewBox="0 0 200 240" aria-hidden="true">';
+      var shadow = '<ellipse cx="100" cy="222" rx="48" ry="8" fill="#142033" opacity="0.12"/>';
+      var close = "</svg>";
+      if (kind === "golem") {
+        return open + shadow +
+          '<rect x="58" y="118" width="84" height="70" rx="18" fill="#a7b0a4" stroke="#181818" stroke-width="4"/>' +
+          '<rect x="70" y="62" width="60" height="52" rx="16" fill="#c5cec0" stroke="#181818" stroke-width="4"/>' +
+          '<circle cx="88" cy="84" r="5" fill="#181818"/><circle cx="112" cy="84" r="5" fill="#181818"/>' +
+          '<path class="face-idle" d="M90 98 Q100 106 110 98" fill="none" stroke="#181818" stroke-width="3" stroke-linecap="round"/>' +
+          '<path class="face-hurt" d="M90 100 H110" fill="none" stroke="#181818" stroke-width="3" stroke-linecap="round"/>' +
+          '<circle cx="78" cy="150" r="8" fill="#7d9a78"/><circle cx="124" cy="160" r="6" fill="#7d9a78"/>' +
+          '<rect x="36" y="140" width="22" height="22" rx="6" fill="#a7b0a4" stroke="#181818" stroke-width="4"/>' +
+          '<rect x="142" y="140" width="22" height="22" rx="6" fill="#a7b0a4" stroke="#181818" stroke-width="4"/>' +
+          close;
+      }
+      if (kind === "sprite") {
+        return open + shadow +
+          '<ellipse cx="100" cy="150" rx="46" ry="28" fill="#d7f6fb" stroke="#181818" stroke-width="4"/>' +
+          '<ellipse cx="70" cy="132" rx="28" ry="20" fill="#eefcff" stroke="#181818" stroke-width="4"/>' +
+          '<ellipse cx="130" cy="128" rx="26" ry="18" fill="#c6eef6" stroke="#181818" stroke-width="4"/>' +
+          '<circle cx="100" cy="86" r="28" fill="#f4fdff" stroke="#181818" stroke-width="4"/>' +
+          '<circle cx="90" cy="84" r="4" fill="#181818"/><circle cx="112" cy="84" r="4" fill="#181818"/>' +
+          '<path class="face-idle" d="M92 96 Q100 104 108 96" fill="none" stroke="#181818" stroke-width="3" stroke-linecap="round"/>' +
+          '<path class="face-hurt" d="M92 98 H108" fill="none" stroke="#181818" stroke-width="3" stroke-linecap="round"/>' +
+          '<path d="M46 70 l8 8 l-8 2 z" fill="#f8d878" stroke="#181818" stroke-width="2"/>' +
+          '<path d="M150 64 l8 8 l-8 2 z" fill="#f8d878" stroke="#181818" stroke-width="2"/>' +
+          close;
+      }
+      if (kind === "book") {
+        return open + shadow +
+          '<path d="M48 70 H150 a12 12 0 0 1 12 12 V190 a12 12 0 0 1 -12 12 H48 a10 10 0 0 1 -10 -10 V80 a10 10 0 0 1 10 -10z" fill="#c4894f" stroke="#181818" stroke-width="4"/>' +
+          '<path d="M48 70 V202" fill="none" stroke="#f3e2c4" stroke-width="8"/>' +
+          '<circle cx="92" cy="120" r="6" fill="#181818"/><circle cx="124" cy="120" r="6" fill="#181818"/>' +
+          '<path class="face-idle" d="M96 142 Q110 154 126 142" fill="none" stroke="#181818" stroke-width="3" stroke-linecap="round"/>' +
+          '<path class="face-hurt" d="M98 146 H124" fill="none" stroke="#181818" stroke-width="3" stroke-linecap="round"/>' +
+          '<path d="M150 78 h16 v36 h-16" fill="#7d9a78" stroke="#181818" stroke-width="3"/>' +
+          '<circle cx="78" cy="196" r="8" fill="#f8b888" stroke="#181818" stroke-width="3"/>' +
+          '<circle cx="126" cy="196" r="8" fill="#f8b888" stroke="#181818" stroke-width="3"/>' +
+          close;
+      }
+      if (kind === "apprentice") {
+        return open + shadow +
+          '<path d="M70 120 L100 210 H40z" fill="#8d7cb8" stroke="#181818" stroke-width="4"/>' +
+          '<path d="M130 120 L160 210 H100z" fill="#7d6aa8" stroke="#181818" stroke-width="4"/>' +
+          '<circle cx="100" cy="108" r="26" fill="#f8b888" stroke="#181818" stroke-width="4"/>' +
+          '<path d="M78 96 L100 62 L122 96 Z" fill="#c4b6e0" stroke="#181818" stroke-width="4"/>' +
+          '<circle cx="92" cy="108" r="3.5" fill="#181818"/><circle cx="110" cy="108" r="3.5" fill="#181818"/>' +
+          '<path class="face-idle" d="M94 118 Q100 124 108 118" fill="none" stroke="#181818" stroke-width="3" stroke-linecap="round"/>' +
+          '<path class="face-hurt" d="M94 120 H108" fill="none" stroke="#181818" stroke-width="3" stroke-linecap="round"/>' +
+          '<line x1="148" y1="80" x2="148" y2="200" stroke="#684838" stroke-width="6" stroke-linecap="round"/>' +
+          '<path d="M148 78 a16 16 0 1 1 18 20" fill="none" stroke="#f8d878" stroke-width="4"/>' +
+          close;
+      }
+      if (kind === "wizard") {
+        return open + shadow +
+          '<path d="M58 118 L100 224 H28z" fill="#3c2a58" stroke="#181818" stroke-width="4"/>' +
+          '<path d="M142 118 L176 224 H100z" fill="#2e2048" stroke="#181818" stroke-width="4"/>' +
+          '<circle cx="100" cy="104" r="28" fill="#f8b888" stroke="#181818" stroke-width="4"/>' +
+          '<path d="M64 92 L100 28 L136 92 Z" fill="#4a3670" stroke="#181818" stroke-width="4"/>' +
+          '<rect x="62" y="88" width="76" height="10" rx="3" fill="#286868" stroke="#181818" stroke-width="3"/>' +
+          '<circle cx="90" cy="104" r="4" fill="#181818"/><circle cx="112" cy="104" r="4" fill="#181818"/>' +
+          '<path class="face-idle" d="M92 116 Q100 124 110 116" fill="none" stroke="#181818" stroke-width="3" stroke-linecap="round"/>' +
+          '<path class="face-hurt" d="M92 118 H110" fill="none" stroke="#181818" stroke-width="3" stroke-linecap="round"/>' +
+          '<line x1="158" y1="70" x2="158" y2="210" stroke="#684838" stroke-width="7" stroke-linecap="round"/>' +
+          '<circle cx="158" cy="62" r="14" fill="#f8d878" stroke="#5c4a20" stroke-width="3"/>' +
+          close;
+      }
+      return open + shadow +
+        '<ellipse cx="78" cy="78" rx="16" ry="20" fill="#e39a45" stroke="#181818" stroke-width="4"/>' +
+        '<ellipse cx="122" cy="78" rx="16" ry="20" fill="#e39a45" stroke="#181818" stroke-width="4"/>' +
+        '<circle cx="100" cy="112" r="46" fill="#f0b36a" stroke="#181818" stroke-width="4"/>' +
+        '<ellipse cx="100" cy="176" rx="34" ry="28" fill="#e39a45" stroke="#181818" stroke-width="4"/>' +
+        '<circle cx="84" cy="108" r="6" fill="#181818"/><circle cx="116" cy="108" r="6" fill="#181818"/>' +
+        '<circle cx="86" cy="106" r="2" fill="#fff"/><circle cx="118" cy="106" r="2" fill="#fff"/>' +
+        '<path class="face-idle" d="M86 126 Q100 138 114 126" fill="none" stroke="#181818" stroke-width="4" stroke-linecap="round"/>' +
+        '<path class="face-hurt" d="M88 128 H114" fill="none" stroke="#181818" stroke-width="4" stroke-linecap="round"/>' +
+        '<ellipse cx="74" cy="120" rx="6" ry="3" fill="#f0a0a0"/>' +
+        '<ellipse cx="126" cy="120" rx="6" ry="3" fill="#f0a0a0"/>' +
+        close;
+    }
+
+    /* Placeholder "time is stuck" props for the battle well. */
+    var PROPS = {
+      bridge: '<svg viewBox="0 0 220 120"><path d="M20 90 Q70 20 120 90 Q170 20 210 90" fill="none" stroke="#8a5a3a" stroke-width="10"/><rect x="40" y="48" width="18" height="14" fill="#c4c8ce" transform="rotate(-18 49 55)"/><rect x="150" y="36" width="16" height="12" fill="#b7b2a8"/></svg>',
+      mill: '<svg viewBox="0 0 220 120"><rect x="86" y="58" width="48" height="46" fill="#e6d2a8" stroke="#8a5a3a" stroke-width="4"/><polygon points="80,58 110,28 140,58" fill="#c4894f" stroke="#8a5a3a" stroke-width="4"/><circle cx="154" cy="48" r="22" fill="none" stroke="#8a5a3a" stroke-width="6"/><path d="M154 28 V68 M132 48 H176" stroke="#c4a574" stroke-width="6" stroke-linecap="round"/></svg>',
+      boat: '<svg viewBox="0 0 220 120"><path d="M30 78 Q110 108 190 78 L170 96 Q110 112 50 96 Z" fill="#d7e7f2" stroke="#1b3a5f" stroke-width="4"/><path d="M108 78 V36" stroke="#8a5a3a" stroke-width="4"/><path d="M108 40 L150 70" stroke="#8a5a3a" stroke-width="4"/></svg>',
+      flag: '<svg viewBox="0 0 220 120"><line x1="70" y1="20" x2="70" y2="110" stroke="#8a5a3a" stroke-width="6"/><path d="M70 24 Q110 24 110 48 Q70 48 70 68" fill="#f2d48a" stroke="#142033" stroke-width="3"/></svg>',
+      gate: '<svg viewBox="0 0 220 120"><rect x="36" y="28" width="16" height="78" fill="#9aa3ae" stroke="#142033" stroke-width="3"/><rect x="168" y="28" width="16" height="78" fill="#9aa3ae" stroke="#142033" stroke-width="3"/><path d="M52 36 H120" stroke="#9aa3ae" stroke-width="10"/></svg>',
+      campfire: '<svg viewBox="0 0 220 120"><ellipse cx="110" cy="96" rx="36" ry="10" fill="#c4894f"/><path d="M110 88 L96 60 H124 Z" fill="#f2d48a" stroke="#e39a45" stroke-width="3"/><circle cx="150" cy="48" r="16" fill="none" stroke="#f8d878" stroke-width="4"/></svg>',
+      ivy: '<svg viewBox="0 0 220 120"><path d="M40 110 C70 70 90 60 110 40" fill="none" stroke="#5f8f62" stroke-width="6"/><circle cx="78" cy="72" r="8" fill="#7d9a78"/><rect x="150" y="36" width="22" height="16" fill="#b7b2a8" transform="rotate(-12 161 44)"/></svg>',
+      fountain: '<svg viewBox="0 0 220 120"><path d="M70 96 H150 L140 78 H80 Z" fill="#d5dde8" stroke="#1b3a5f" stroke-width="3"/><circle cx="96" cy="52" r="6" fill="#d7f6fb" stroke="#1b3a5f"/><circle cx="112" cy="40" r="5" fill="#d7f6fb" stroke="#1b3a5f"/><circle cx="124" cy="58" r="4" fill="#d7f6fb" stroke="#1b3a5f"/></svg>',
+      candle: '<svg viewBox="0 0 220 120"><rect x="70" y="70" width="80" height="16" rx="4" fill="#e7dcc8" stroke="#8a5a3a"/><rect x="108" y="40" width="8" height="28" fill="#f2d48a" stroke="#8a5a3a"/><ellipse cx="112" cy="36" rx="8" ry="10" fill="#fff6d0" stroke="#e39a45"/></svg>',
+      books: '<svg viewBox="0 0 220 120"><rect x="40" y="48" width="54" height="40" rx="3" fill="#c4894f" stroke="#142033" transform="rotate(-16 67 68)"/><path d="M120 70 H190" stroke="#1b3a5f" stroke-width="3"/><circle cx="168" cy="70" r="4" fill="#1b3a5f"/></svg>',
+      stairs: '<svg viewBox="0 0 220 120"><path d="M30 100 H70 V80 H110 V60 H150 V40 H190" fill="none" stroke="#9aa3ae" stroke-width="8"/><ellipse cx="120" cy="36" rx="16" ry="28" fill="#d5dde8" opacity="0.9"/></svg>',
+      hourglass: '<svg viewBox="0 0 220 120"><path d="M90 24 H130 L112 58 L130 96 H90 L108 58 Z" fill="none" stroke="#f8d878" stroke-width="4"/><circle cx="104" cy="46" r="3" fill="#f8d878"/><circle cx="116" cy="40" r="2.5" fill="#f8d878"/></svg>'
+    };
+
+    var SEAL_SVG = '<svg viewBox="0 0 40 52" aria-hidden="true"><path d="M8 4 H32 L22 26 L32 48 H8 L18 26 Z" fill="none" stroke="#1b3a5f" stroke-width="3"/><circle cx="20" cy="16" r="3" fill="#f8d878"/></svg>';
+
+    function questionById(id) {
+      for (var i = 0; i < QUESTIONS.length; i++) {
+        if (QUESTIONS[i].id === id) return QUESTIONS[i];
+      }
+      throw new Error("Missing draft question " + id);
+    }
+
+    function shuffle(list) {
+      var a = list.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = a[i];
+        a[i] = a[j];
+        a[j] = tmp;
+      }
+      return a;
+    }
+
+    function wait(ms) {
+      return new Promise(function (resolve) {
+        if (ms <= 0) {
+          requestAnimationFrame(function () { requestAnimationFrame(resolve); });
+          return;
+        }
+        setTimeout(resolve, ms);
+      });
+    }
+
+    function motionMs(ms) {
+      return reduceMotion.matches ? 0 : ms;
+    }
+
+    function showScreen(name) {
+      ["title", "select", "map", "battle", "ending"].forEach(function (id) {
+        var el = document.getElementById("screen-" + id);
+        el.hidden = id !== name;
+      });
+      state.phase = name === "battle" ? state.phase : name;
+    }
+
+    function loadProgress() {
+      try {
+        var raw = sessionStorage.getItem(STORE_KEY);
+        if (!raw) return;
+        var data = JSON.parse(raw);
+        if (data.hero && (data.hero.role === "knight" || data.hero.role === "mage") &&
+            (data.hero.look === "boy" || data.hero.look === "girl")) {
+          state.hero = data.hero;
+          state.pendingPick = { role: data.hero.role, look: data.hero.look };
+        }
+        if (Array.isArray(data.cleared)) {
+          data.cleared.forEach(function (id) { state.cleared.add(id); });
+        }
+      } catch (err) { /* keep a fresh lesson */ }
+    }
+
+    function saveProgress() {
+      try {
+        sessionStorage.setItem(STORE_KEY, JSON.stringify({
+          hero: state.hero,
+          cleared: Array.from(state.cleared)
+        }));
+      } catch (err) { /* private mode */ }
+    }
+
+    function applyStrings() {
+      document.getElementById("game-title").textContent = STRINGS.title;
+      document.getElementById("start").textContent = STRINGS.start;
+      document.getElementById("choose-title").textContent = STRINGS.chooseHero;
+      document.getElementById("choose-hint").textContent = STRINGS.chooseHint;
+      document.getElementById("confirm").textContent = STRINGS.confirm;
+      document.getElementById("map-title").textContent = STRINGS.mapTitle;
+      document.getElementById("map-home").textContent = STRINGS.home;
+      document.getElementById("label-road").textContent = STRINGS.openRoad;
+      document.getElementById("label-castle").textContent = STRINGS.darkCastle;
+      document.getElementById("hero-word").textContent = STRINGS.hero;
+      document.getElementById("enemy-word").textContent = STRINGS.enemy;
+      document.getElementById("instruction").textContent = STRINGS.instruction;
+      document.getElementById("next").textContent = STRINGS.next;
+      document.getElementById("won-title").textContent = STRINGS.wellDone;
+      document.getElementById("won-next").textContent = STRINGS.next;
+      document.getElementById("lost-title").textContent = STRINGS.tryBattleAgain;
+      document.getElementById("retry").textContent = STRINGS.retry;
+      document.getElementById("lost-map").textContent = STRINGS.map;
+      document.getElementById("lost-home").textContent = STRINGS.home;
+      document.getElementById("ending-line").textContent = STRINGS.ending;
+      document.getElementById("ending-next").textContent = STRINGS.next;
+      document.querySelectorAll(".hero-card").forEach(function (card) {
+        var role = card.getAttribute("data-role") === "mage" ? STRINGS.mage : STRINGS.knight;
+        var look = card.getAttribute("data-look") === "girl" ? STRINGS.girl : STRINGS.boy;
+        card.querySelector(".role").textContent = role;
+        card.querySelector(".look").textContent = look;
+      });
+      paintSelection();
+    }
+
+    function paintSelection() {
+      var pick = state.pendingPick;
+      document.querySelectorAll(".hero-card").forEach(function (card) {
+        var on = !!(pick && card.getAttribute("data-role") === pick.role && card.getAttribute("data-look") === pick.look);
+        card.classList.toggle("is-selected", on);
+        card.setAttribute("aria-pressed", on ? "true" : "false");
+        card.querySelector(".pick-flag").textContent = on ? STRINGS.selected : "";
+      });
+      document.getElementById("confirm").disabled = !pick;
+    }
+
+    function heroFile(pose) {
+      var look = state.hero && state.hero.look === "girl" ? "female" : "male";
+      var role = state.hero && state.hero.role === "mage" ? "mage" : "knight";
+      return "./art/hero-" + role + "-" + look + "-" + pose + ".png";
+    }
+
+    function preloadHero() {
+      ["idle", "attack", "hurt", "win"].forEach(function (pose) {
+        var img = new Image();
+        img.src = heroFile(pose);
+      });
+    }
+
+    function setHeroPose(pose) {
+      var img = document.getElementById("hero-img");
+      img.src = heroFile(pose);
+      img.dataset.pose = pose;
+      var side = document.getElementById("hero-side");
+      side.classList.toggle("is-lunging", pose === "attack");
+      side.classList.toggle("is-hurt", pose === "hurt");
+    }
+
+    function setEnemyPose(pose) {
+      document.getElementById("enemy-side").classList.toggle("is-hurt", pose === "hurt");
+    }
+
+    function setFx(on) {
+      var fx = document.getElementById("fx");
+      var role = state.hero && state.hero.role === "mage" ? "mage" : "knight";
+      fx.className = "fx " + role + (on ? " is-on" : "");
+    }
+
+    function heartMarkup(filled) {
+      var fill = filled ? "#c4273a" : "none";
+      return '<svg class="heart" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20s-7.2-4.6-9.4-9.2C1 7.6 2.4 4.2 5.6 3.6 7.6 3.2 9.2 4.2 12 6.6 14.8 4.2 16.4 3.2 18.4 3.6c3.2.6 4.6 4 3 7.2C19.2 15.4 12 20 12 20z" fill="' + fill + '" stroke="#142033" stroke-width="1.7"/></svg>';
+    }
+
+    function renderMeters() {
+      var hearts = document.getElementById("hero-hearts");
+      hearts.innerHTML = [0, 1, 2].map(function (i) { return heartMarkup(i < state.heroHearts); }).join("");
+      document.getElementById("hero-count").textContent = state.heroHearts + "/3";
+      var max = state.battle ? state.battle.hearts : 5;
+      var pips = document.getElementById("enemy-pips");
+      pips.innerHTML = "";
+      for (var i = 0; i < max; i++) {
+        var pip = document.createElement("span");
+        pip.className = "pip" + (i < state.enemyHearts ? " is-full" : "");
+        pips.appendChild(pip);
+      }
+      document.getElementById("enemy-count").textContent = state.enemyHearts + "/" + max;
+      document.getElementById("hero-hearts").setAttribute("aria-label", STRINGS.hero + " " + state.heroHearts + " of 3");
+      pips.setAttribute("aria-label", STRINGS.enemy + " " + state.enemyHearts + " of " + max);
+    }
+
+    function castleReady() {
+      return ["outer-wall", "courtyard", "great-hall", "spell-library", "tower-stairs"].every(function (id) {
+        return state.cleared.has(id);
+      });
+    }
+
+    function renderMap() {
+      var route = document.getElementById("map-route");
+      route.setAttribute("points", BATTLES.map(function (b) { return b.x + "," + b.y; }).join(" "));
+      var layer = document.getElementById("nodes");
+      layer.textContent = "";
+      var quietThrone = !castleReady();
+      BATTLES.forEach(function (battle) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "node";
+        btn.style.left = battle.x + "%";
+        btn.style.top = battle.y + "%";
+        if (state.cleared.has(battle.id)) btn.classList.add("is-cleared");
+        if (battle.final && quietThrone && !state.cleared.has(battle.id)) btn.classList.add("is-quiet");
+        var dot = document.createElement("span");
+        dot.className = "node-dot";
+        dot.setAttribute("aria-hidden", "true");
+        if (state.cleared.has(battle.id)) {
+          dot.innerHTML = '<svg class="seal" viewBox="0 0 40 52"><path d="M8 4 H32 L22 26 L32 48 H8 L18 26 Z" fill="none" stroke="#ffffff" stroke-width="3"/><circle cx="20" cy="16" r="3" fill="#f8d878"/></svg>';
+        }
+        var label = document.createElement("span");
+        label.className = "node-label " + battle.label;
+        battle.lines.forEach(function (line) {
+          var span = document.createElement("span");
+          span.textContent = line;
+          label.appendChild(span);
+        });
+        btn.appendChild(dot);
+        btn.appendChild(label);
+        btn.addEventListener("click", function () { startBattle(battle.id); });
+        layer.appendChild(btn);
+      });
+    }
+
+    function showMap() {
+      cancelSpeech();
+      state.busy = false;
+      showScreen("map");
+      renderMap();
+    }
+
+    function renderStem(stem) {
+      var p = document.getElementById("sentence-text");
+      p.textContent = "";
+      var parts = stem.split("______");
+      parts.forEach(function (part, index) {
+        p.appendChild(document.createTextNode(part));
+        if (index < parts.length - 1) {
+          var gap = document.createElement("span");
+          gap.className = "gap";
+          var sr = document.createElement("span");
+          sr.className = "sr-only";
+          sr.textContent = "blank";
+          gap.appendChild(sr);
+          p.appendChild(gap);
+        }
+      });
+    }
+
+    function renderModel(model) {
+      document.getElementById("sentence-text").textContent = model;
+    }
+
+    function showToast(text) {
+      var toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.hidden = false;
+    }
+
+    function hideToast() {
+      var toast = document.getElementById("toast");
+      toast.hidden = true;
+      toast.textContent = "";
+    }
+
+    function setNextEnabled(on) {
+      document.getElementById("next").disabled = !on;
+    }
+
+    function setAnswersEnabled(on) {
+      document.querySelectorAll("#answers .opt").forEach(function (btn) {
+        btn.disabled = !on;
+      });
+    }
+
+    function showBattlePlay() {
+      document.getElementById("battle-play").hidden = false;
+      document.getElementById("battle-won").hidden = true;
+      document.getElementById("battle-lost").hidden = true;
+    }
+
+    function renderBattleChrome() {
+      var battle = state.battle;
+      document.getElementById("class-name").textContent = state.hero.role === "mage" ? STRINGS.mage : STRINGS.knight;
+      document.getElementById("hero-caption").textContent = state.hero.role === "mage" ? STRINGS.mage : STRINGS.knight;
+      document.getElementById("place-name").textContent = battle.name;
+      document.getElementById("enemy-caption").textContent = battle.enemyName;
+      document.getElementById("enemy-art").innerHTML = enemyArt(battle.enemy);
+      var well = document.getElementById("well");
+      well.className = "well " + battle.bg;
+      document.getElementById("prop").innerHTML = PROPS[battle.prop] || "";
+      setHeroPose("idle");
+      setEnemyPose("idle");
+      setFx(false);
+      hideToast();
+      renderMeters();
+      showBattlePlay();
+    }
+
+    function presentQuestion() {
+      if (!state.queue.length) return;
+      if (state.qPos >= state.queue.length) {
+        var previous = state.question ? state.question.id : "";
+        var again = shuffle(state.queue);
+        if (again.length > 1 && again[0].id === previous) again.push(again.shift());
+        state.queue = again;
+        state.qPos = 0;
+      }
+      state.question = state.queue[state.qPos];
+      state.order = shuffle([0, 1, 2, 3]);
+      state.phase = "ask";
+      state.busy = false;
+      showBattlePlay();
+      renderStem(state.question.stem);
+      document.getElementById("sentence-text").dataset.qid = state.question.id;
+      var box = document.getElementById("answers");
+      box.textContent = "";
+      state.order.forEach(function (optionIndex, displayIndex) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt";
+        btn.dataset.option = String(optionIndex);
+        var badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = LETTERS[displayIndex];
+        var word = document.createElement("span");
+        word.className = "opt-text";
+        word.textContent = state.question.options[optionIndex];
+        btn.appendChild(badge);
+        btn.appendChild(word);
+        btn.addEventListener("click", function () { choose(optionIndex); });
+        box.appendChild(btn);
+      });
+      setAnswersEnabled(true);
+      setNextEnabled(false);
+      setHeroPose("idle");
+      setEnemyPose("idle");
+      hideToast();
+      cancelSpeech();
+      speakAll(state.question.stem);
+    }
+
+    function highlightCorrect() {
+      document.querySelectorAll("#answers .opt").forEach(function (btn) {
+        var idx = Number(btn.dataset.option);
+        if (idx === state.question.answer) btn.classList.add("is-right");
+        else btn.classList.add("is-dim");
+        btn.disabled = true;
+      });
+    }
+
+    function startBattle(id) {
+      var battle = null;
+      for (var i = 0; i < BATTLES.length; i++) {
+        if (BATTLES[i].id === id) battle = BATTLES[i];
+      }
+      if (!battle || !state.hero) return;
+      cancelSpeech();
+      state.battle = battle;
+      state.heroHearts = 3;
+      state.enemyHearts = battle.hearts;
+      state.queue = shuffle(battle.questions.map(questionById));
+      state.qPos = 0;
+      state.question = null;
+      state.busy = false;
+      preloadHero();
+      showScreen("battle");
+      state.phase = "ask";
+      renderBattleChrome();
+      presentQuestion();
+    }
+
+    async function choose(optionIndex) {
+      if (state.busy || state.phase !== "ask" || !state.question) return;
+      var correct = optionIndex === state.question.answer;
+      state.busy = true;
+      cancelSpeech();
+      hideToast();
+      setAnswersEnabled(false);
+
+      if (!correct) {
+        showToast(STRINGS.tryAgain);
+        setHeroPose("attack");
+        var trySpeech = speakAll(STRINGS.tryAgain);
+        await wait(motionMs(380));
+        if (state.phase === "lost" || state.phase === "map" || state.phase === "title") return;
+        setHeroPose("hurt");
+        state.heroHearts = Math.max(0, state.heroHearts - 1);
+        renderMeters();
+        await Promise.all([trySpeech, wait(motionMs(420))]);
+        if (state.heroHearts <= 0) {
+          hideToast();
+          await showLost();
+          return;
+        }
+        setAnswersEnabled(true);
+        state.busy = false;
+        state.phase = "ask";
+        return;
+      }
+
+      state.phase = "resolving";
+      highlightCorrect();
+      showToast(STRINGS.yes);
+      await speakAll(STRINGS.yes);
+      if (state.phase !== "resolving") return;
+      hideToast();
+      renderModel(state.question.model);
+      setHeroPose("attack");
+      setFx(true);
+      var modelSpeech = speakAll(state.question.model);
+      await wait(motionMs(480));
+      if (state.phase !== "resolving") return;
+      state.enemyHearts = Math.max(0, state.enemyHearts - 1);
+      setEnemyPose("hurt");
+      renderMeters();
+      await Promise.all([modelSpeech, wait(motionMs(320))]);
+      setFx(false);
+      if (state.phase !== "resolving") return;
+      if (state.enemyHearts <= 0) {
+        setHeroPose("win");
+        await showWon();
+        return;
+      }
+      state.phase = "await-next";
+      state.busy = false;
+      setNextEnabled(true);
+    }
+
+    function onNextQuestion() {
+      if (state.phase !== "await-next" || state.busy) return;
+      var nextBtn = document.getElementById("next");
+      if (nextBtn.disabled) return;
+      state.qPos += 1;
+      setNextEnabled(false);
+      presentQuestion();
+    }
+
+    async function showWon() {
+      state.phase = "won";
+      state.busy = true;
+      state.cleared.add(state.battle.id);
+      saveProgress();
+      document.getElementById("battle-play").hidden = true;
+      document.getElementById("battle-lost").hidden = true;
+      document.getElementById("battle-won").hidden = false;
+      document.getElementById("won-place").textContent = state.battle.name;
+      document.getElementById("won-seal").innerHTML = SEAL_SVG;
+      document.getElementById("won-next").disabled = true;
+      setHeroPose("win");
+      cancelSpeech();
+      await speakAll(STRINGS.wellDone);
+      if (state.phase !== "won") return;
+      document.getElementById("won-next").disabled = false;
+    }
+
+    async function showLost() {
+      state.phase = "lost";
+      state.busy = true;
+      document.getElementById("battle-play").hidden = true;
+      document.getElementById("battle-won").hidden = true;
+      document.getElementById("battle-lost").hidden = false;
+      setHeroPose("hurt");
+      cancelSpeech();
+      await speakAll(STRINGS.tryBattleAgain);
+    }
+
+    async function showEnding() {
+      cancelSpeech();
+      showScreen("ending");
+      state.phase = "ending";
+      document.getElementById("ending-next").disabled = true;
+      document.getElementById("ending-art").innerHTML =
+        '<svg viewBox="0 0 280 180" aria-hidden="true">' +
+        '<circle cx="210" cy="42" r="22" fill="#f8d878" stroke="#142033" stroke-width="4"/>' +
+        '<path d="M118 20 H162 L140 78 L162 150 H118 L140 78 Z" fill="#fffdf8" stroke="#142033" stroke-width="4"/>' +
+        '<path d="M126 118 H154 L140 86 Z" fill="#f8d878"/>' +
+        "</svg>";
+      await speakAll(STRINGS.ending);
+      if (state.phase !== "ending") return;
+      document.getElementById("ending-next").disabled = false;
+    }
+
+    function cancelSpeech() {
+      speechRun += 1;
+      if (window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch (err) { /* already quiet */ }
+      }
+    }
+
+    function splitSentences(text) {
+      var spoken = String(text).split("______").join("blank");
+      var parts = spoken.match(/[^.!?]+[.!?]+|[^.!?]+$/g);
+      if (!parts) return [spoken];
+      return parts.map(function (line) { return line.trim(); }).filter(Boolean);
+    }
+
+    function pickVoice() {
+      if (!window.speechSynthesis || typeof window.speechSynthesis.getVoices !== "function") return null;
+      var voices = window.speechSynthesis.getVoices() || [];
+      var gb = voices.filter(function (v) { return /en-GB/i.test(v.lang); });
+      var female = gb.filter(function (v) { return /female|woman|libby|hazel|sonia|serena/i.test(v.name); });
+      if (female[0]) return female[0];
+      if (gb[0]) return gb[0];
+      for (var i = 0; i < voices.length; i++) {
+        if (/^en/i.test(voices[i].lang)) return voices[i];
+      }
+      return null;
+    }
+
+    function warmVoices() {
+      if (!window.speechSynthesis) return;
+      try { window.speechSynthesis.getVoices(); } catch (err) { /* no engine */ }
+      window.speechSynthesis.onvoiceschanged = function () {
+        try { window.speechSynthesis.getVoices(); } catch (err) { /* no engine */ }
+      };
+    }
+
+    function speakLine(text, runId) {
+      return new Promise(function (resolve) {
+        var settled = false;
+        function finish() {
+          if (settled) return;
+          settled = true;
+          resolve();
+        }
+        if (runId !== speechRun) { finish(); return; }
+        if (!text || !window.speechSynthesis || typeof SpeechSynthesisUtterance !== "function") {
+          finish();
+          return;
+        }
+        var synth = window.speechSynthesis;
+        var utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "en-GB";
+        utterance.rate = 0.95;
+        var voice = pickVoice();
+        if (voice) utterance.voice = voice;
+        /* Wait for onend. The timer is only a deadlock guard for engines
+           that never fire onend, so Next can still be used in class. */
+        var cap = setTimeout(finish, Math.min(12000, Math.max(7000, text.length * 90)));
+        utterance.onend = function () { clearTimeout(cap); finish(); };
+        utterance.onerror = function () { clearTimeout(cap); finish(); };
+        setTimeout(function () {
+          if (runId !== speechRun) { clearTimeout(cap); finish(); return; }
+          try {
+            if (synth.paused && synth.resume) synth.resume();
+            synth.speak(utterance);
+          } catch (err) {
+            clearTimeout(cap);
+            finish();
+          }
+        }, 40);
+      });
+    }
+
+    async function speakAll(text) {
+      var runId = speechRun;
+      var lines = splitSentences(text);
+      for (var i = 0; i < lines.length; i++) {
+        if (runId !== speechRun) return;
+        await speakLine(lines[i], runId);
+      }
+    }
+
+    function wire() {
+      document.getElementById("start").addEventListener("click", function () {
+        warmVoices();
+        cancelSpeech();
+        showScreen("select");
+        paintSelection();
+      });
+      document.getElementById("hero-cards").addEventListener("click", function (event) {
+        var card = event.target.closest(".hero-card");
+        if (!card) return;
+        state.pendingPick = {
+          role: card.getAttribute("data-role"),
+          look: card.getAttribute("data-look")
+        };
+        paintSelection();
+      });
+      document.getElementById("confirm").addEventListener("click", function () {
+        if (!state.pendingPick) return;
+        state.hero = { role: state.pendingPick.role, look: state.pendingPick.look };
+        saveProgress();
+        preloadHero();
+        showMap();
+      });
+      document.getElementById("map-home").addEventListener("click", function () {
+        cancelSpeech();
+        showScreen("title");
+      });
+      document.getElementById("next").addEventListener("click", onNextQuestion);
+      document.getElementById("won-next").addEventListener("click", function () {
+        if (state.phase !== "won" || document.getElementById("won-next").disabled) return;
+        cancelSpeech();
+        if (state.battle && state.battle.final) {
+          showEnding();
+          return;
+        }
+        showMap();
+      });
+      document.getElementById("ending-next").addEventListener("click", function () {
+        if (document.getElementById("ending-next").disabled) return;
+        cancelSpeech();
+        showMap();
+      });
+      document.getElementById("retry").addEventListener("click", function () {
+        if (!state.battle) return;
+        startBattle(state.battle.id);
+      });
+      document.getElementById("lost-map").addEventListener("click", showMap);
+      document.getElementById("lost-home").addEventListener("click", function () {
+        cancelSpeech();
+        showScreen("title");
+      });
+      document.addEventListener("pointerdown", warmVoices, { once: true });
+    }
+
+    loadProgress();
+    applyStrings();
+    wire();
+    showScreen("title");
+  </script>
+</body>
+</html>
