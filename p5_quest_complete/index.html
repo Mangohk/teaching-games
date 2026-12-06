@@ -12,15 +12,16 @@
     :root { color-scheme: light; }
     #stage {
       --top: 56px;
-      --well-w: 1232px;
-      --well-h: 336px;
-      --stem-h: 120px;
-      --opt-h: 168px;
-      --bot-h: 88px;
+      --well-w: 420px;
+      --well-h: 315px;
+      --stem-w: 1184px;
+      --stem-h: 104px;
+      --opt-h: 140px;
+      --bot-h: 80px;
       --side: 24px;
       --gap-card: 16px;
-      --card-w: 296px;
-      --card-h: 168px;
+      --card-w: 270px;
+      --card-h: 120px;
       --l2-w: 608px;
       --fs-main: 56px;
       --lh-main: 68px;
@@ -34,15 +35,16 @@
     }
     #stage[data-canvas="1920"] {
       --top: 80px;
-      --well-w: 1848px;
-      --well-h: 444px;
-      --stem-h: 160px;
-      --opt-h: 252px;
-      --bot-h: 112px;
+      --well-w: 624px;
+      --well-h: 468px;
+      --stem-w: 1760px;
+      --stem-h: 140px;
+      --opt-h: 180px;
+      --bot-h: 100px;
       --side: 36px;
       --gap-card: 24px;
-      --card-w: 444px;
-      --card-h: 252px;
+      --card-w: 400px;
+      --card-h: 160px;
       --l2-w: 912px;
       --fs-main: 80px;
       --lh-main: 96px;
@@ -234,7 +236,7 @@
       height: var(--well-h);
       margin: 0 auto;
       position: relative;
-      background-color: transparent;
+      background-color: #F2F8FD;
       background-repeat: no-repeat;
       background-position: center;
       background-size: contain;
@@ -261,7 +263,8 @@
     }
     .stem {
       flex: 0 0 var(--stem-h);
-      width: var(--well-w);
+      width: var(--stem-w);
+      max-width: calc(100% - 48px);
       height: var(--stem-h);
       margin: 0 auto;
       background: #F2F8FD;
@@ -456,7 +459,7 @@
     }
     #screen-play[data-mode="drag"] .opt.l2,
     #screen-play[data-mode="build"] .opt.l2 { width: 220px; background-image: none; }
-    #screen-play[data-mode="balloons"] .opt.l2 { width: 150px; height: 150px; background-image: none; }
+    #screen-play[data-mode="balloons"] .opt.l2 { width: 108px; height: 108px; background-image: none; }
     #screen-play[data-mode="drag"] .opt.wrong,
     #screen-play[data-mode="drag"] .opt.locked,
     #screen-play[data-mode="build"] .opt.wrong,
@@ -487,13 +490,13 @@
     #screen-play[data-mode="balloons"] .opt {
       position: absolute;
       pointer-events: auto;
-      width: 150px;
-      height: 150px;
+      width: 108px;
+      height: 108px;
       border: 4px solid #000;
       border-radius: 50%;
       background: radial-gradient(circle at 32% 30%, #ffffff 0, #ffffff 42%, #f3f3f3 100%);
       color: #000;
-      font-size: 24px;
+      font-size: 18px;
       line-height: 1.05;
       box-shadow: inset -14px -16px 0 rgba(0, 0, 0, 0.06);
     }
@@ -539,16 +542,15 @@
     }
     #screen-play[data-mode="balloons"] .opt.reveal { outline: 6px solid #000; outline-offset: 4px; }
     .puzzle {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 14px;
+      position: relative;
       z-index: 3;
       display: flex;
       justify-content: center;
       align-items: flex-end;
       gap: 8px;
+      margin: 0 auto;
       pointer-events: none;
+      flex: 0 0 auto;
     }
     .puzzle i, .puzzle-gap {
       width: 132px;
@@ -612,7 +614,7 @@
     .dart.flying { bottom: auto; transition: left 0.16s linear, top 0.16s linear; }
     #stage[data-canvas="1920"] #screen-play[data-mode="drag"] .opt { width: 300px; height: 150px; font-size: 48px; }
     #stage[data-canvas="1920"] #screen-play[data-mode="build"] .opt { width: 280px; height: 140px; font-size: 44px; }
-    #stage[data-canvas="1920"] #screen-play[data-mode="balloons"] .opt { width: 210px; height: 210px; font-size: 32px; }
+    #stage[data-canvas="1920"] #screen-play[data-mode="balloons"] .opt { width: 140px; height: 140px; font-size: 28px; }
     #stage[data-canvas="1920"] .puzzle i,
     #stage[data-canvas="1920"] .puzzle-gap { width: 180px; height: 128px; font-size: 36px; }
     .opt.held { outline: 4px solid #000; outline-offset: 4px; }
@@ -852,11 +854,11 @@
           <img id="well-stamp" class="well-stamp" src="./art/map-stamp-complete.png" alt="" hidden draggable="false">
           <div id="wall" class="wall" hidden></div>
           <div id="balloon-field" class="balloon-field" hidden></div>
-          <div id="puzzle" class="puzzle" hidden>
-            <i></i><i></i>
-            <div id="puzzle-gap" class="puzzle-gap"></div>
-            <i></i><i></i>
-          </div>
+        </div>
+        <div id="puzzle" class="puzzle" hidden>
+          <i></i><i></i>
+          <div id="puzzle-gap" class="puzzle-gap"></div>
+          <i></i><i></i>
         </div>
         <div class="stem">
           <div class="stem-inner">
@@ -983,6 +985,8 @@
       var HOF_KEY = 'quest-complete-hof-v1';
       var held = null;
       var dragSession = null;
+      var tryAgainTimer = null;
+      var tryAgainUntil = 0;
       var wellToken = 0;
       var imageCache = {};
       var CORAL = ['harbour', 'market', 'ferry-pier', 'beach', 'park', 'school'];
@@ -1175,8 +1179,6 @@
 
       function setWell(place, item, complete) {
         var token = ++wellToken;
-        well.style.backgroundImage = 'none';
-        well.style.backgroundColor = 'transparent';
         wellStamp.hidden = true;
         var src = wellPath(place, item, complete);
         if (!src) {
@@ -1186,8 +1188,6 @@
           return;
         }
         if (verbImg.getAttribute('data-shown') === src && !verbImg.hidden && verbImg.naturalWidth) return;
-        verbImg.removeAttribute('src');
-        verbImg.hidden = true;
         var apply = function () {
           if (token !== wellToken) return;
           verbImg.src = src;
@@ -1205,8 +1205,21 @@
         label.textContent = place.name;
         label.hidden = false;
         plaque.alt = place.name;
+        if (plaque.getAttribute('data-ready') === src && plaque.naturalWidth) {
+          plaque.hidden = false;
+          label.hidden = true;
+          return;
+        }
+        plaque.hidden = true;
         function ready() {
-          if (plaque.getAttribute('src') === src && plaque.naturalWidth) label.hidden = true;
+          if (plaque.getAttribute('src') !== src || !plaque.naturalWidth) return;
+          plaque.setAttribute('data-ready', src);
+          plaque.hidden = false;
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              if (plaque.getAttribute('data-ready') === src) label.hidden = true;
+            });
+          });
         }
         plaque.onload = ready;
         if (plaque.getAttribute('src') !== src) plaque.src = src;
@@ -1571,6 +1584,7 @@
         clearActions.hidden = true;
         nextBtn.hidden = false;
         nextBtn.disabled = true;
+        endTryAgain();
         instruction.textContent = hintFor(place);
         var useSocket = place.level === 1 && mode === 'drag';
         stem.classList.toggle('with-socket', useSocket);
@@ -1599,19 +1613,40 @@
         })[0];
       }
 
+      function endTryAgain() {
+        tryAgainUntil = 0;
+        clearTimeout(tryAgainTimer);
+        tryAgainTimer = null;
+        if (!yell.hidden && yell.textContent === 'Try again!') {
+          yell.textContent = '';
+          yell.hidden = true;
+          if (!state.solved && state.screen === 'play') promptEl.hidden = false;
+        }
+        if (instruction.dataset.modeLine) {
+          instruction.textContent = instruction.dataset.modeLine;
+          delete instruction.dataset.modeLine;
+        }
+        if (live.textContent === 'Try again!') live.textContent = '';
+      }
+
       function showTryAgain() {
-        var my = ++state.token;
+        tryAgainUntil = Date.now() + 3500;
         yell.textContent = 'Try again!';
         yell.hidden = false;
         promptEl.hidden = true;
+        if (!instruction.dataset.modeLine) instruction.dataset.modeLine = instruction.textContent;
+        instruction.textContent = 'Try again!';
         live.textContent = 'Try again!';
-        setTimeout(function () {
-          if (my !== state.token || state.solved) return;
-          yell.textContent = '';
-          yell.hidden = true;
-          promptEl.hidden = false;
-          if (live.textContent === 'Try again!') live.textContent = '';
-        }, 3200);
+        clearTimeout(tryAgainTimer);
+        tryAgainTimer = setTimeout(function tick() {
+          var left = tryAgainUntil - Date.now();
+          if (left > 40) {
+            tryAgainTimer = setTimeout(tick, left);
+            return;
+          }
+          if (state.solved) return;
+          endTryAgain();
+        }, 3500);
       }
 
       function onPick(index, word) {
@@ -1682,15 +1717,10 @@
         }
         setWell(place, item, true);
         starCount.textContent = String(state.stars);
-        nextBtn.disabled = true;
-        var said = answerSpeech(item, place);
-        var heard = state.token;
-        live.textContent = 'Yes! ' + said;
-        var unlock = function () {
-          if (heard !== state.token) return;
-          if (state.solved && state.screen === 'play') nextBtn.disabled = false;
-        };
-        speak(said).then(unlock, unlock);
+        endTryAgain();
+        nextBtn.disabled = false;
+        live.textContent = 'Yes! ' + answerSpeech(item, place);
+        speak(answerSpeech(item, place));
       }
 
       function showClear() {
