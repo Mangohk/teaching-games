@@ -1175,17 +1175,33 @@
         }, 500);
       }
 
+      function verbOf(src) {
+        var match = String(src || '').match(/\/l[12]-([a-z0-9]+)-/);
+        return match ? match[1] : '';
+      }
+
+      function applyCrop(item) {
+        verbImg.style.objectPosition = (item && item.art === 'show') ? '40.8% center' : 'center center';
+      }
+
+      function clearWell() {
+        verbImg.hidden = true;
+        verbImg.removeAttribute('src');
+        verbImg.removeAttribute('data-shown');
+      }
+
       function setWell(place, item, complete) {
         var token = ++wellToken;
         wellStamp.hidden = true;
         var src = wellPath(place, item, complete);
+        applyCrop(item);
         if (!src) {
-          verbImg.hidden = true;
-          verbImg.removeAttribute('src');
-          verbImg.removeAttribute('data-shown');
+          clearWell();
           return;
         }
         if (verbImg.getAttribute('data-shown') === src && !verbImg.hidden && verbImg.naturalWidth) return;
+        var shown = verbImg.getAttribute('data-shown') || '';
+        if (verbOf(shown) !== verbOf(src)) clearWell();
         var apply = function () {
           if (token !== wellToken) return;
           verbImg.src = src;
@@ -1917,6 +1933,7 @@
         state.screen = 'play';
         certScreen.hidden = true;
         hofScreen.hidden = true;
+        clearWell();
         showScreen('play');
         renderQuestion();
       }
