@@ -462,7 +462,7 @@
     }
     #screen-play[data-mode="drag"] .opt.l2,
     #screen-play[data-mode="build"] .opt.l2 { width: 220px; background-image: none; }
-    #screen-play[data-mode="balloons"] .opt.l2 { width: 108px; height: 108px; background-image: none; }
+    #screen-play[data-mode="balloons"] .opt.l2 { width: 120px; height: 120px; background-image: none; }
     #screen-play[data-mode="drag"] .opt.wrong,
     #screen-play[data-mode="drag"] .opt.locked,
     #screen-play[data-mode="build"] .opt.wrong,
@@ -479,22 +479,11 @@
     #screen-play[data-mode="build"] .opt.wrong,
     #screen-play[data-mode="drag"] .opt.locked,
     #screen-play[data-mode="build"] .opt.locked { opacity: 0.4; }
-    #screen-play[data-mode="balloons"] .options {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: var(--top);
-      height: var(--well-h);
-      z-index: 4;
-      display: block;
-      padding: 0;
-      pointer-events: none;
-    }
     #screen-play[data-mode="balloons"] .opt {
       position: absolute;
       pointer-events: auto;
-      width: 108px;
-      height: 108px;
+      width: 120px;
+      height: 120px;
       border: 4px solid #000;
       border-radius: 50%;
       background: radial-gradient(circle at 32% 30%, #ffffff 0, #ffffff 42%, #f3f3f3 100%);
@@ -516,7 +505,10 @@
     }
     .balloon-field {
       position: absolute;
-      inset: 0;
+      left: 0;
+      right: 0;
+      top: calc(var(--top) + 8px);
+      height: var(--well-h);
       z-index: 4;
       pointer-events: none;
     }
@@ -577,47 +569,9 @@
       text-align: center;
     }
     .puzzle-gap.filled { border-style: solid; background: #f6e7c1; }
-    .sling {
-      position: absolute;
-      z-index: 5;
-      left: 50%;
-      bottom: calc(var(--bot-h) + 24px);
-      width: 128px;
-      height: 96px;
-      transform: translateX(-50%);
-      border: 0;
-      padding: 0;
-      background: transparent;
-      cursor: pointer;
-    }
-    .sling::before, .sling::after {
-      content: "";
-      position: absolute;
-      bottom: 6px;
-      width: 8px;
-      height: 78px;
-      background: #111;
-      border-radius: 6px;
-    }
-    .sling::before { left: 22px; transform: rotate(26deg); transform-origin: bottom center; }
-    .sling::after { right: 22px; transform: rotate(-26deg); transform-origin: bottom center; }
-    .dart {
-      position: absolute;
-      z-index: 6;
-      left: 50%;
-      bottom: calc(var(--bot-h) + 78px);
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      transform: translateX(-50%);
-      pointer-events: none;
-      background: #111;
-      border: 4px solid #000;
-    }
-    .dart.flying { bottom: auto; transition: left 0.16s linear, top 0.16s linear; }
     #stage[data-canvas="1920"] #screen-play[data-mode="drag"] .opt { width: 300px; height: 150px; font-size: 48px; }
     #stage[data-canvas="1920"] #screen-play[data-mode="build"] .opt { width: 280px; height: 140px; font-size: 44px; }
-    #stage[data-canvas="1920"] #screen-play[data-mode="balloons"] .opt { width: 140px; height: 140px; font-size: 28px; }
+    #stage[data-canvas="1920"] #screen-play[data-mode="balloons"] .opt { width: 150px; height: 150px; font-size: 32px; }
     #stage[data-canvas="1920"] .puzzle i,
     #stage[data-canvas="1920"] .puzzle-gap { width: 180px; height: 128px; font-size: 36px; }
     .opt.held { outline: 4px solid #000; outline-offset: 4px; }
@@ -856,8 +810,8 @@
           <img id="verb-img" class="verb-img" alt="" hidden draggable="false">
           <img id="well-stamp" class="well-stamp" src="./art/map-stamp-complete.png" alt="" hidden draggable="false">
           <div id="wall" class="wall" hidden></div>
-          <div id="balloon-field" class="balloon-field" hidden></div>
         </div>
+        <div id="balloon-field" class="balloon-field" hidden></div>
         <div class="stem">
           <div class="stem-inner">
             <p id="yell" class="yell" hidden></p>
@@ -866,8 +820,6 @@
           </div>
         </div>
         <div class="options-slot">
-          <button type="button" id="sling" class="sling" hidden aria-label="Dart"></button>
-          <div id="dart" class="dart" hidden></div>
           <div id="options" class="options"></div>
           <div id="clear-actions" class="options" hidden>
             <div class="save-row">
@@ -1483,17 +1435,29 @@
         }
         field.hidden = false;
         var btns = optionsEl.querySelectorAll('.opt');
-        var wide = well.clientWidth || (artCanvas() === 1920 ? 624 : 420);
-        var tall = well.clientHeight || (artCanvas() === 1920 ? 468 : 315);
-        var spots = btns.length > 2
-          ? [[0.03, 0.04], [0.72, 0.02], [0.18, 0.50], [0.58, 0.42]]
-          : [[0.08, 0.10], [0.62, 0.46]];
+        Array.prototype.forEach.call(btns, function (btn) { field.appendChild(btn); });
+        var stageW = stage.offsetWidth;
+        var fieldH = field.clientHeight || (artCanvas() === 1920 ? 468 : 315);
+        var wellW = well.offsetWidth || (artCanvas() === 1920 ? 624 : 420);
+        var gutter = (stageW - wellW) / 2;
+        var n = btns.length;
         Array.prototype.forEach.call(btns, function (btn, i) {
-          var spot = spots[i] || spots[0];
-          field.appendChild(btn);
+          var bw = btn.offsetWidth || 120;
+          var bh = btn.offsetHeight || 120;
+          var stringH = 30;
+          var rows = n > 2 ? 2 : 1;
+          var row = n > 2 ? Math.floor(i / 2) : 0;
+          var usable = Math.max(bh, fieldH - stringH);
+          var y = rows === 1
+            ? Math.round((usable - bh) / 2)
+            : Math.round(row * (usable - bh));
+          if (y < 4) y = 4;
+          var side = (n > 2 ? i % 2 : i) === 0 ? 'left' : 'right';
+          var inset = Math.max(28, Math.round((gutter - bw) / 2));
+          var x = side === 'left' ? inset : stageW - inset - bw;
           btn.style.position = 'absolute';
-          btn.style.left = Math.round(spot[0] * wide) + 'px';
-          btn.style.top = Math.round(spot[1] * tall) + 'px';
+          btn.style.left = x + 'px';
+          btn.style.top = y + 'px';
         });
       }
 
@@ -1512,65 +1476,10 @@
         setTimeout(function () { btn.classList.add('gone'); }, 920);
       }
 
-      function parkDart() {
-        var dart = document.getElementById('dart');
-        dart.classList.remove('flying');
-        dart.classList.remove('aiming');
-        dart.style.left = '';
-        dart.style.top = '';
-        dart.style.bottom = '';
-        dart.style.transform = '';
-      }
-
-      function moveDart(ev) {
-        var dart = document.getElementById('dart');
-        var p = stagePoint(ev);
-        dart.style.bottom = 'auto';
-        dart.style.transform = 'translate(-50%, -130%)';
-        dart.style.left = p.x + 'px';
-        dart.style.top = p.y + 'px';
-      }
-
-      function balloonAt(ev) {
-        var nodes = allOpts();
-        var found = null;
-        Array.prototype.forEach.call(nodes, function (btn) {
-          if (btn.classList.contains('gone') || found) return;
-          var r = btn.getBoundingClientRect();
-          var slop = 28;
-          if (ev.clientX >= r.left - slop && ev.clientX <= r.right + slop &&
-            ev.clientY >= r.top - slop && ev.clientY <= r.bottom + slop) found = btn;
-        });
-        return found;
-      }
-
       function shootBalloon(btn) {
         if (!btn || state.solved || btn.classList.contains('gone') || btn.dataset.shooting === '1') return;
         btn.dataset.shooting = '1';
-        var dart = document.getElementById('dart');
-        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var rect = btn.getBoundingClientRect();
-        var host = stage.getBoundingClientRect();
-        var scale = host.width / stage.offsetWidth || 1;
-        var x = (rect.left + rect.width / 2 - host.left) / scale;
-        var y = (rect.top + rect.height / 2 - host.top) / scale;
-        dart.classList.add('flying');
-        dart.style.bottom = 'auto';
-        dart.style.transform = 'translate(-50%, -50%)';
-        dart.style.left = x + 'px';
-        dart.style.top = y + 'px';
-        var word = btn.querySelector('.word').textContent;
-        var index = Number(btn.dataset.i);
-        var done = false;
-        var finish = function () {
-          if (done) return;
-          done = true;
-          btn.classList.remove('popping');
-          parkDart();
-          onPick(index, word);
-        };
-        if (reduced) finish();
-        else setTimeout(finish, 180);
+        onPick(Number(btn.dataset.i), btn.querySelector('.word').textContent);
       }
 
       function renderQuestion() {
@@ -1590,9 +1499,6 @@
         socket.hidden = !useSocket;
         socket.textContent = '';
         socket.classList.remove('filled');
-        document.getElementById('sling').hidden = mode !== 'balloons';
-        document.getElementById('dart').hidden = mode !== 'balloons';
-        parkDart();
         showPrompt(item, place);
         renderOptions(item, place);
         placeBalloons();
@@ -1729,8 +1635,6 @@
         wall.hidden = true;
         document.getElementById('balloon-field').hidden = true;
         document.getElementById('balloon-field').innerHTML = '';
-        document.getElementById('sling').hidden = true;
-        document.getElementById('dart').hidden = true;
         nextBtn.hidden = true;
         instruction.textContent = '';
         yell.textContent = 'Well done!';
@@ -2053,32 +1957,6 @@
           clearHold();
         }
       }, 1000);
-      var slingAim = null;
-      var sling = document.getElementById('sling');
-      sling.addEventListener('pointerdown', function (ev) {
-        if (modeNow() !== 'balloons' || state.solved) return;
-        ev.preventDefault();
-        try { sling.setPointerCapture(ev.pointerId); } catch (err) { /* ignore */ }
-        slingAim = { id: ev.pointerId, moved: false, x: ev.clientX, y: ev.clientY };
-        moveDart(ev);
-      });
-      sling.addEventListener('pointermove', function (ev) {
-        if (!slingAim || slingAim.id !== ev.pointerId) return;
-        if (Math.abs(ev.clientX - slingAim.x) + Math.abs(ev.clientY - slingAim.y) > 12) slingAim.moved = true;
-        moveDart(ev);
-      });
-      sling.addEventListener('pointerup', function (ev) {
-        if (!slingAim || slingAim.id !== ev.pointerId) return;
-        var moved = slingAim.moved;
-        slingAim = null;
-        var hit = moved ? balloonAt(ev) : null;
-        if (hit) shootBalloon(hit);
-        else parkDart();
-      });
-      sling.addEventListener('pointercancel', function () {
-        slingAim = null;
-        parkDart();
-      });
       socket.addEventListener('pointerup', function () {
         if (!held || state.solved) return;
         onPick(held.index, held.word);
