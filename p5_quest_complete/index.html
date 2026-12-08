@@ -514,22 +514,20 @@
     }
     .balloon-field .opt { pointer-events: auto; }
     #screen-play[data-mode="balloons"] .opt.away-right {
-      animation: balloon-away-right 0.9s ease-in forwards;
+      animation: balloon-away-right 0.8s ease-out forwards;
       pointer-events: none;
     }
     #screen-play[data-mode="balloons"] .opt.away-left {
-      animation: balloon-away-left 0.9s ease-in forwards;
+      animation: balloon-away-left 0.8s ease-out forwards;
       pointer-events: none;
     }
     @keyframes balloon-away-right {
-      0% { transform: translate(0, 0) rotate(0deg); }
-      28% { transform: translate(24px, -48px) rotate(10deg); }
-      100% { transform: translate(460px, -40px) rotate(26deg); }
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(560px, 0); }
     }
     @keyframes balloon-away-left {
-      0% { transform: translate(0, 0) rotate(0deg); }
-      28% { transform: translate(-24px, -48px) rotate(-10deg); }
-      100% { transform: translate(-460px, -40px) rotate(-26deg); }
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(-560px, 0); }
     }
     #screen-play[data-mode="balloons"] .opt.gone {
       visibility: hidden;
@@ -763,6 +761,10 @@
     @keyframes drift {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-10px); }
+    }
+    #screen-play[data-mode="balloons"] .opt.away-left,
+    #screen-play[data-mode="balloons"] .opt.away-right {
+      animation-delay: 0s;
     }
     @media print {
       body { background: #fff; }
@@ -1207,8 +1209,8 @@
         }
         if (mode === 'balloons') {
           return coral
-            ? 'Shoot the balloon with the correct past participle.'
-            : 'Read the sentence. Shoot the balloon with have or has.';
+            ? 'Tap the balloon with the correct past participle.'
+            : 'Read the sentence. Tap the balloon with have or has.';
         }
         return coral
           ? 'Choose the correct past participle.'
@@ -1471,9 +1473,9 @@
         }
         var host = stage.getBoundingClientRect();
         var box = btn.getBoundingClientRect();
-        var goLeft = (box.left + box.width / 2) > (host.left + host.width / 2);
-        btn.classList.add(goLeft ? 'away-left' : 'away-right');
-        setTimeout(function () { btn.classList.add('gone'); }, 920);
+        var onRight = (box.left + box.width / 2) > (host.left + host.width / 2);
+        btn.classList.add(onRight ? 'away-right' : 'away-left');
+        setTimeout(function () { btn.classList.add('gone'); }, 820);
       }
 
       function shootBalloon(btn) {
