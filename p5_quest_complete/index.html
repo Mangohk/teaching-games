@@ -167,13 +167,13 @@
       position: absolute;
       left: 50%;
       bottom: 100%;
-      height: 32px;
+      height: 56px;
       width: auto;
       margin-bottom: 4px;
       transform: translateX(-50%);
       pointer-events: none;
     }
-    #stage[data-canvas="1920"] .hot-stamp { height: 46px; margin-bottom: 6px; }
+    #stage[data-canvas="1920"] .hot-stamp { height: 80px; margin-bottom: 6px; }
     #screen-play {
       display: flex;
       flex-direction: column;
@@ -346,7 +346,7 @@
       text-underline-offset: 0.12em;
     }
     .arrow { font-family: "DejaVu Sans", "Segoe UI Symbol", sans-serif; padding: 0 0.15em; }
-    .options-slot { flex: 0 0 var(--opt-h); height: var(--opt-h); }
+    .options-slot { position: relative; flex: 0 0 var(--opt-h); height: var(--opt-h); }
     #clear-actions {
       position: absolute;
       left: 36px;
@@ -393,6 +393,44 @@
     .opt.l2.wrong { background-image: var(--choice-wrong); }
     .opt.l2.locked { background-image: var(--choice-locked); }
     .opt.l2.selected, .opt.l2.reveal { background-image: var(--choice-selected); }
+    #screen-play[data-mode="choose"] .opt {
+      background-color: #fff;
+      border: 4px solid #000;
+      border-radius: 18px;
+      box-shadow: 0 6px 0 #c8b48a;
+    }
+    #screen-play[data-mode="choose"] .opt:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 4px 0 #c8b48a;
+    }
+    #screen-play[data-mode="choose"] .opt.wrong,
+    #screen-play[data-mode="choose"] .opt.l2.wrong {
+      background-color: #fbe3d6;
+      background-image: none;
+      border-color: #b5431a;
+      color: #000;
+      opacity: 1;
+    }
+    #screen-play[data-mode="choose"] .opt.wrong .word {
+      text-decoration: line-through;
+      text-decoration-thickness: 4px;
+    }
+    #screen-play[data-mode="choose"] .opt.locked,
+    #screen-play[data-mode="choose"] .opt.l2.locked {
+      background-color: #fff;
+      background-image: none;
+      opacity: 0.55;
+    }
+    #screen-play[data-mode="choose"] .opt.selected,
+    #screen-play[data-mode="choose"] .opt.reveal,
+    #screen-play[data-mode="choose"] .opt.l2.selected,
+    #screen-play[data-mode="choose"] .opt.l2.reveal {
+      background-color: #e3f4e8;
+      background-image: none;
+      border-color: #1f7a3a;
+      box-shadow: 0 0 0 4px #1f7a3a;
+      opacity: 1;
+    }
     .opt:disabled { cursor: default; }
     .opt .word {
       display: flex;
@@ -426,10 +464,24 @@
     }
     .instruction {
       margin: 0;
+      flex: 1 1 auto;
       font-weight: 700;
       font-size: var(--fs-sent);
       line-height: 1.15;
     }
+    .feedback {
+      margin: 0 8px 0 auto;
+      flex: 0 0 auto;
+      padding: 8px 20px;
+      border: 3px solid #b5431a;
+      border-radius: 999px;
+      background: #fbe3d6;
+      color: #000;
+      font-weight: 700;
+      font-size: 36px;
+      line-height: 1;
+    }
+    #stage[data-canvas="1920"] .feedback { font-size: 40px; }
     .next {
       display: inline-flex;
       align-items: center;
@@ -455,7 +507,18 @@
     }
     @media (prefers-reduced-motion: no-preference) {
       .well-stamp { animation: stamp-pop 0.4s ease-out; }
-      .yell.pop { animation: yell-pop 0.28s ease-out; }
+      .yell.pop, .stat-stars.bump { animation: yell-pop 0.28s ease-out; }
+      .next.armed:not(:disabled) { animation: next-pop 0.2s ease-out; }
+      .hot-stamp.is-done { animation: hot-pop 0.35s ease-out; }
+    }
+    @keyframes next-pop {
+      0% { transform: scale(0.96); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    @keyframes hot-pop {
+      from { transform: translateX(-50%) scale(0.7); }
+      to { transform: translateX(-50%) scale(1); }
     }
     @keyframes yell-pop {
       from { transform: scale(0.9); }
@@ -560,33 +623,40 @@
       pointer-events: none;
     }
     .balloon-field .opt { pointer-events: auto; }
-    #screen-play[data-mode="balloons"] .opt.away-right {
-      animation: balloon-away-right 0.8s ease-out forwards;
+    #screen-play[data-mode="balloons"] {
+      background: linear-gradient(180deg, #dff2ff 0 48%, #e6f4d8 48% 100%);
+    }
+    #screen-play[data-mode="balloons"] .opt.pop-fade {
+      animation: balloon-pop-fade 0.5s ease-out forwards;
       pointer-events: none;
     }
-    #screen-play[data-mode="balloons"] .opt.away-left {
-      animation: balloon-away-left 0.8s ease-out forwards;
-      pointer-events: none;
-    }
-    @keyframes balloon-away-right {
-      0% { transform: translate(0, 0) scale(1); }
-      16% { transform: translate(16px, 0) scale(1.1); }
-      100% { transform: translate(640px, 0) scale(1); }
-    }
-    @keyframes balloon-away-left {
-      0% { transform: translate(0, 0) scale(1); }
-      16% { transform: translate(-16px, 0) scale(1.1); }
-      100% { transform: translate(-640px, 0) scale(1); }
+    @keyframes balloon-pop-fade {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      35% { transform: translateY(-4px) scale(1.15); opacity: 1; }
+      100% { transform: translateY(-16px) scale(1.15); opacity: 0; }
     }
     #screen-play[data-mode="balloons"] .opt.wrong {
-      animation: balloon-shake 0.48s ease-in-out;
+      box-shadow: inset -14px -16px 0 rgba(0, 0, 0, 0.06), 0 0 0 4px #b5431a;
+      animation: balloon-shake-left 0.5s ease-in-out;
     }
-    @keyframes balloon-shake {
+    #screen-play[data-mode="balloons"] .opt.balloon-right.wrong {
+      animation-name: balloon-shake-right;
+    }
+    @keyframes balloon-shake-left {
       0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-8px); }
-      40% { transform: translateX(8px); }
-      60% { transform: translateX(-6px); }
-      80% { transform: translateX(5px); }
+      15% { transform: translateX(-16px); }
+      30% { transform: translateX(8px); }
+      45% { transform: translateX(-16px); }
+      60% { transform: translateX(8px); }
+      80% { transform: translateX(-8px); }
+    }
+    @keyframes balloon-shake-right {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(16px); }
+      30% { transform: translateX(-8px); }
+      45% { transform: translateX(16px); }
+      60% { transform: translateX(-8px); }
+      80% { transform: translateX(8px); }
     }
     #screen-play[data-mode="balloons"] .opt.gone {
       visibility: hidden;
@@ -821,11 +891,78 @@
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-10px); }
     }
-    #screen-play[data-mode="balloons"] .opt.away-left,
-    #screen-play[data-mode="balloons"] .opt.away-right,
+    #screen-play[data-mode="balloons"] .opt.pop-fade,
     #screen-play[data-mode="balloons"] .opt.wrong {
       animation-delay: 0s;
     }
+    #screen-play[data-mode="balloons"] #options { display: none; }
+    .progress-dots {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .progress-dots .dot {
+      width: 40px;
+      height: 40px;
+      border: 3px solid #000;
+      border-radius: 50%;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .progress-dots .dot.now { border-width: 5px; }
+    .progress-dots .dot img { width: 28px; height: 28px; object-fit: contain; }
+    #stage[data-canvas="1920"] .progress-dots .dot { width: 48px; height: 48px; }
+    #screen-play.is-clear { background: #f4e7c8; }
+    #screen-play.is-clear .stem,
+    #screen-play.is-clear .options-slot,
+    #screen-play.is-clear .bottom,
+    #screen-play.is-clear #clear-actions {
+      background: #f4e7c8;
+      box-shadow: none;
+    }
+    #screen-play.is-clear #clear-actions {
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: 0;
+    }
+    .clear-stars {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 0;
+      font-size: 36px;
+      font-weight: 700;
+    }
+    .clear-stars img { width: 48px; height: 48px; object-fit: contain; }
+    #btn-save {
+      min-height: 96px;
+      padding: 0 28px;
+      border: 4px solid #000;
+      border-radius: 999px;
+      background: #385C4D;
+      color: #fff;
+      font-size: var(--fs-btn);
+    }
+    #btn-save:disabled { opacity: 1; background: #1f7a3a; cursor: default; }
+    #screen-play.is-clear .save-row button { min-height: 96px; font-size: var(--fs-btn); padding: 0 22px; }
+    .save-hint, .save-note { margin: 0; flex: 1 0 100%; text-align: center; font-size: 22px; font-weight: 700; }
+    .hof-view button, .hof-actions button { min-height: 96px; }
+    .hof-cols section {
+      background: #fff;
+      border: 4px solid #000;
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+    .hof-star { width: 26px; height: 26px; vertical-align: -6px; margin-right: 6px; }
+    .hof-floor { display: flex; justify-content: center; gap: 28px; margin: 36px 0 0; }
+    .hof-floor img { width: 48px; height: 48px; object-fit: contain; }
     @media print {
       body { background: #fff; }
       #fit, #stage { position: static !important; transform: none !important; width: auto !important; height: auto !important; overflow: visible !important; }
@@ -870,6 +1007,7 @@
         </header>
         <div id="well" class="well">
           <img id="verb-img" class="verb-img" alt="" hidden draggable="false">
+          <img id="verb-img-next" class="verb-img" alt="" hidden draggable="false">
           <img id="well-stamp" class="well-stamp" src="./art/map-stamp-complete.png" alt="" hidden draggable="false">
           <div id="wall" class="wall" hidden></div>
         </div>
@@ -883,17 +1021,23 @@
         </div>
         <div class="options-slot">
           <div id="options" class="options"></div>
+          <div id="progress-dots" class="progress-dots" hidden></div>
           <div id="clear-actions" class="options" hidden>
+            <p id="clear-stars" class="clear-stars" hidden></p>
             <div class="save-row">
               <label>Name <input id="hof-name" autocomplete="off"></label>
+              <button type="button" id="btn-save">Save</button>
               <button type="button" id="btn-skip">Skip</button>
               <button type="button" id="btn-open-cert" hidden>Certificate</button>
+              <p id="save-hint" class="save-hint" hidden>Type your name first.</p>
+              <p id="save-note" class="save-note" hidden>Saved to Hall of Fame.</p>
             </div>
             <button type="button" id="btn-done-home" class="home-primary">Home</button>
           </div>
         </div>
         <footer class="bottom">
           <p id="instruction" class="instruction"></p>
+          <p id="feedback" class="feedback" hidden>Try again!</p>
           <button type="button" class="next" id="btn-next" disabled>Next</button>
         </footer>
       </section>
@@ -929,6 +1073,13 @@
             <p id="hof-times-empty" hidden>No scores yet.</p>
           </section>
         </div>
+        <p class="hof-floor" aria-hidden="true">
+          <img src="./art/star-badge.png" alt="">
+          <img src="./art/star-badge.png" alt="">
+          <img src="./art/star-badge.png" alt="">
+          <img src="./art/star-badge.png" alt="">
+          <img src="./art/star-badge.png" alt="">
+        </p>
         <p class="no-print">Saved on this board only.</p>
         <div class="hof-actions">
           <button type="button" id="btn-hof-clear">Clear the Hall of Fame</button>
@@ -958,12 +1109,15 @@
       var plaque = document.getElementById('plaque');
       var well = document.getElementById('well');
       var verbImg = document.getElementById('verb-img');
+      var verbImgNext = document.getElementById('verb-img-next');
+      var frontImg = verbImg;
       var wellStamp = document.getElementById('well-stamp');
       var yell = document.getElementById('yell');
       var promptEl = document.getElementById('prompt');
       var optionsEl = document.getElementById('options');
       var clearActions = document.getElementById('clear-actions');
       var instruction = document.getElementById('instruction');
+      var feedbackEl = document.getElementById('feedback');
       var progressEl = document.getElementById('progress');
       var starCount = document.getElementById('star-count');
       var nextBtn = document.getElementById('btn-next');
@@ -1177,16 +1331,15 @@
       var wellQueue = [];
       var wellPumping = false;
       function queueWell(src) {
-        if (!src || imageCache[src] || wellQueue.indexOf(src) !== -1) return;
-        wellQueue.push(src);
-        if (wellPumping) return;
-        wellPumping = true;
-        setTimeout(function step() {
-          var next = wellQueue.shift();
-          if (next) warm(next);
-          if (wellQueue.length) setTimeout(step, 120);
-          else wellPumping = false;
-        }, 500);
+        if (!src || imageCache[src]) return;
+        warm(src);
+      }
+
+      function warmFirstQuestions() {
+        QC.places.forEach(function (place) {
+          var first = QC.questions(place.route)[0];
+          if (first) queueWell(wellPath(place, first, false));
+        });
       }
 
       function verbOf(src) {
@@ -1196,12 +1349,28 @@
 
       function applyCrop() {
         verbImg.style.objectPosition = 'center center';
+        verbImgNext.style.objectPosition = 'center center';
       }
 
       function clearWell() {
-        verbImg.hidden = true;
-        verbImg.removeAttribute('src');
-        verbImg.removeAttribute('data-shown');
+        frontImg = verbImg;
+        [verbImg, verbImgNext].forEach(function (img) {
+          img.hidden = true;
+          img.removeAttribute('src');
+          img.removeAttribute('data-shown');
+        });
+      }
+
+      function whenDecoded(img, done) {
+        var finish = function () {
+          if (img.decode) img.decode().then(done, done);
+          else done();
+        };
+        if (img.complete && img.naturalWidth) finish();
+        else {
+          img.addEventListener('load', finish, { once: true });
+          img.addEventListener('error', done, { once: true });
+        }
       }
 
       function setWell(place, item, complete) {
@@ -1213,18 +1382,21 @@
           clearWell();
           return;
         }
-        if (verbImg.getAttribute('data-shown') === src && !verbImg.hidden && verbImg.naturalWidth) return;
-        var shown = verbImg.getAttribute('data-shown') || '';
-        if (verbOf(shown) !== verbOf(src)) clearWell();
-        var apply = function () {
-          if (token !== wellToken) return;
-          verbImg.src = src;
-          verbImg.setAttribute('data-shown', src);
-          verbImg.hidden = false;
-        };
+        if (frontImg.getAttribute('data-shown') === src && !frontImg.hidden && frontImg.naturalWidth) return;
         var loader = warm(src);
-        if (loader.complete && loader.naturalWidth) apply();
-        else loader.addEventListener('load', apply, { once: true });
+        whenDecoded(loader, function () {
+          if (token !== wellToken) return;
+          if (frontImg.getAttribute('data-shown') === src && !frontImg.hidden) return;
+          var back = frontImg === verbImg ? verbImgNext : verbImg;
+          back.src = src;
+          back.setAttribute('data-shown', src);
+          whenDecoded(back, function () {
+            if (token !== wellToken) return;
+            back.hidden = false;
+            if (frontImg !== back) frontImg.hidden = true;
+            frontImg = back;
+          });
+        });
       }
 
       function showPlaceName(place) {
@@ -1382,10 +1554,11 @@
             btn.style.height = box[3] + 'px';
             btn.setAttribute('aria-label', place.name);
             if (!QC.questions(place.route).length) btn.setAttribute('aria-disabled', 'true');
-            if (index === 0 && saved[place.slug] && saved[place.slug].done) {
+            if (index === 0) {
+              var done = !!(saved[place.slug] && saved[place.slug].done);
               var stamp = document.createElement('img');
-              stamp.className = 'hot-stamp';
-              stamp.src = './art/map-stamp-complete.png';
+              stamp.className = 'hot-stamp' + (done ? ' is-done' : '');
+              stamp.src = done ? './art/map-stamp-complete.png' : './art/map-stamp-empty.png';
               stamp.alt = '';
               stamp.draggable = false;
               btn.appendChild(stamp);
@@ -1402,10 +1575,7 @@
         var item = state.queue[Math.min(state.q, state.queue.length - 1)];
         showPlaceName(place);
         var completeNow = state.solved || state.screen === 'clear';
-        requestAnimationFrame(function () {
-          if (!state.place || state.place.slug !== place.slug) return;
-          setWell(place, item, completeNow);
-        });
+        setWell(place, item, completeNow);
         var shown = state.screen === 'clear' ? state.queue.length : state.q + 1;
         progressEl.textContent = shown + ' / ' + state.queue.length;
         starCount.textContent = String(state.stars);
@@ -1528,18 +1698,15 @@
       }
 
       function releaseBalloon(btn) {
-        if (!btn || btn.classList.contains('gone') || btn.classList.contains('away-left') || btn.classList.contains('away-right')) return;
-        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!btn || btn.classList.contains('gone') || btn.classList.contains('pop-fade')) return;
         btn.style.pointerEvents = 'none';
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (reduced) {
           btn.classList.add('gone');
           return;
         }
-        var host = stage.getBoundingClientRect();
-        var box = btn.getBoundingClientRect();
-        var onRight = (box.left + box.width / 2) > (host.left + host.width / 2);
-        btn.classList.add(onRight ? 'away-right' : 'away-left');
-        setTimeout(function () { btn.classList.add('gone'); }, 820);
+        btn.classList.add('pop-fade');
+        setTimeout(function () { btn.classList.add('gone'); }, 520);
       }
 
       function shootBalloon(btn) {
@@ -1548,16 +1715,43 @@
         onPick(Number(btn.dataset.i), btn.querySelector('.word').textContent);
       }
 
+      function renderDots() {
+        var box = document.getElementById('progress-dots');
+        if (!state.place || state.screen !== 'play' || modeNow() !== 'balloons') {
+          box.hidden = true;
+          return;
+        }
+        box.hidden = false;
+        box.innerHTML = '';
+        state.queue.forEach(function (item, i) {
+          var dot = document.createElement('span');
+          dot.className = 'dot';
+          var done = i < state.q || (i === state.q && state.solved);
+          if (i === state.q) dot.classList.add('now');
+          if (done) {
+            var img = document.createElement('img');
+            img.src = './art/star-badge.png';
+            img.alt = '';
+            dot.appendChild(img);
+            dot.classList.add('done');
+          }
+          box.appendChild(dot);
+        });
+      }
+
       function renderQuestion() {
         var place = state.place;
         var item = currentItem();
         var mode = modeNow();
         state.screen = 'play';
+        playScreenEl.classList.remove('is-clear');
         playScreenEl.dataset.mode = mode;
         optionsEl.hidden = false;
         clearActions.hidden = true;
+        document.getElementById('clear-stars').hidden = true;
         nextBtn.hidden = false;
         nextBtn.disabled = true;
+        nextBtn.classList.remove('armed');
         endTryAgain();
         instruction.textContent = hintFor(place);
         var useSocket = place.level === 1 && mode === 'drag';
@@ -1568,6 +1762,7 @@
         showPrompt(item, place);
         renderOptions(item, place);
         placeBalloons();
+        renderDots();
         paintWall();
         queueWell(wellPath(place, item, false));
         queueWell(wellPath(place, item, true));
@@ -1588,15 +1783,7 @@
         tryAgainUntil = 0;
         clearTimeout(tryAgainTimer);
         tryAgainTimer = null;
-        if (!yell.hidden && yell.textContent === 'Try again!') {
-          yell.textContent = '';
-          yell.hidden = true;
-          if (!state.solved && state.screen === 'play') promptEl.hidden = false;
-        }
-        if (instruction.dataset.modeLine) {
-          instruction.textContent = instruction.dataset.modeLine;
-          delete instruction.dataset.modeLine;
-        }
+        feedbackEl.hidden = true;
         if (live.textContent === 'Try again!') live.textContent = '';
       }
 
@@ -1609,13 +1796,8 @@
 
       function showTryAgain() {
         tryAgainUntil = Date.now() + 3500;
-        yell.textContent = 'Try again!';
-        yell.hidden = false;
-        promptEl.hidden = true;
-        if (!instruction.dataset.modeLine) instruction.dataset.modeLine = instruction.textContent;
-        instruction.textContent = 'Try again!';
+        feedbackEl.hidden = false;
         live.textContent = 'Try again!';
-        flashYell();
         clearTimeout(tryAgainTimer);
         tryAgainTimer = setTimeout(function tick() {
           var left = tryAgainUntil - Date.now();
@@ -1646,7 +1828,13 @@
         }
         state.solved = true;
         state.token += 1;
-        if (state.misses === 0) state.stars += 1;
+        if (state.misses === 0) {
+          state.stars += 1;
+          var badge = document.querySelector('.stat-stars');
+          badge.classList.remove('bump');
+          void badge.offsetWidth;
+          badge.classList.add('bump');
+        }
         Array.prototype.forEach.call(allOpts(), function (el) {
           var idx = Number(el.dataset.i);
           var isRight = place.level === 1
@@ -1681,8 +1869,12 @@
         }
         setWell(place, item, true);
         starCount.textContent = String(state.stars);
+        renderDots();
         endTryAgain();
         nextBtn.disabled = false;
+        nextBtn.classList.remove('armed');
+        void nextBtn.offsetWidth;
+        nextBtn.classList.add('armed');
         live.textContent = 'Yes! ' + answerSpeech(item, place);
         speak(answerSpeech(item, place));
       }
@@ -1701,8 +1893,20 @@
           ms: bestMs
         };
         saveProgress(saved);
+        playScreenEl.classList.add('is-clear');
         optionsEl.hidden = true;
+        document.getElementById('progress-dots').hidden = true;
         clearActions.hidden = false;
+        var starsLine = document.getElementById('clear-stars');
+        starsLine.hidden = false;
+        starsLine.innerHTML = '<img src="./art/star-badge.png" alt=""> ' + starLine(state.stars);
+        var saveBtn = document.getElementById('btn-save');
+        saveBtn.hidden = false;
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save';
+        document.getElementById('save-hint').hidden = true;
+        document.getElementById('save-note').hidden = true;
+        feedbackEl.hidden = true;
         socket.hidden = true;
         wall.hidden = true;
         document.getElementById('balloon-field').hidden = true;
@@ -1715,6 +1919,7 @@
         promptEl.textContent = '';
         var nameInput = document.getElementById('hof-name');
         nameInput.value = '';
+        nameInput.readOnly = false;
         nameInput.parentElement.hidden = false;
         document.getElementById('btn-skip').hidden = false;
         document.getElementById('btn-open-cert').hidden = !islandReady();
@@ -1792,10 +1997,28 @@
         try { localStorage.setItem(HOF_KEY, JSON.stringify(rows)); } catch (err) { /* this board only */ }
       }
 
-      function rememberScore() {
-        if (state.saveSkipped || !state.place) return;
-        var name = document.getElementById('hof-name').value.trim();
-        if (!name) return;
+      function markSaved() {
+        var btn = document.getElementById('btn-save');
+        btn.textContent = 'Saved';
+        btn.disabled = true;
+        document.getElementById('hof-name').readOnly = true;
+        document.getElementById('save-hint').hidden = true;
+        document.getElementById('save-note').hidden = false;
+        document.getElementById('btn-skip').hidden = true;
+      }
+
+      function rememberScore(opts) {
+        opts = opts || {};
+        if (state.saveSkipped || !state.place || state.screen !== 'clear') return false;
+        var input = document.getElementById('hof-name');
+        var name = input.value.trim();
+        if (!name) {
+          if (opts.prompt) {
+            document.getElementById('save-hint').hidden = false;
+            input.focus();
+          }
+          return false;
+        }
         var rows = loadHof();
         rows.push({
           name: name,
@@ -1806,6 +2029,8 @@
         });
         saveHof(rows);
         state.saveSkipped = true;
+        markSaved();
+        return true;
       }
 
       function formatTime(ms) {
@@ -1859,12 +2084,12 @@
         timeList.innerHTML = '';
         scores.forEach(function (row) {
           var li = document.createElement('li');
-          li.textContent = row.name + ' — ' + row.stars;
+          li.innerHTML = '<img class="hof-star" src="./art/star-badge.png" alt=""> ' + escapeHtml(row.name) + ' — ' + row.stars;
           scoreList.appendChild(li);
         });
         times.forEach(function (row) {
           var li = document.createElement('li');
-          li.textContent = row.name + ' — ' + formatTime(row.ms);
+          li.innerHTML = '<img class="hof-star" src="./art/star-badge.png" alt=""> ' + escapeHtml(row.name) + ' — ' + formatTime(row.ms);
           timeList.appendChild(li);
         });
         document.getElementById('hof-scores-empty').hidden = scores.length > 0;
@@ -1909,7 +2134,6 @@
         state.screen = 'play';
         certScreen.hidden = true;
         hofScreen.hidden = true;
-        clearWell();
         showScreen('play');
         renderQuestion();
       }
@@ -1926,6 +2150,7 @@
         document.getElementById('btn-cert').hidden = !certKind();
         if (mapImg.getAttribute('src') !== mapFile()) mapImg.src = mapFile();
         renderHotspots();
+        warmFirstQuestions();
       }
 
       function goTitle() {
@@ -1963,10 +2188,14 @@
         document.getElementById('btn-cert').hidden = !certKind();
         showScreen('map');
         renderHotspots();
+        warmFirstQuestions();
       });
       document.getElementById('map-home').addEventListener('click', goTitle);
       document.getElementById('btn-home').addEventListener('click', goMap);
       document.getElementById('btn-done-home').addEventListener('click', goMap);
+      document.getElementById('btn-save').addEventListener('click', function () {
+        rememberScore({ prompt: true });
+      });
       document.getElementById('btn-skip').addEventListener('click', function () {
         state.saveSkipped = true;
         document.getElementById('hof-name').value = '';
@@ -1989,7 +2218,7 @@
         renderHof('All');
       });
       document.getElementById('hof-name').addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter') rememberScore();
+        if (ev.key === 'Enter') rememberScore({ prompt: true });
       });
       document.addEventListener('pointermove', function (ev) {
         if (!dragSession || ev.pointerId !== dragSession.id) return;
