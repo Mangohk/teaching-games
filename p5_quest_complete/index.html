@@ -8,12 +8,16 @@
   <style>
     /* Locked boards: 1280×800 and 1920×1080.
        Option text inset is the measured flat panel: 18px / 27px.
-       Picture wells contain place art; they are not cropped with cover. */
+       Picture wells show the whole comic with contain, at the art size
+       in Choose and Drag, and slightly smaller in Balloons so the
+       balloons can sit beside the picture. */
     :root { color-scheme: light; }
     #stage {
       --top: 56px;
-      --well-w: 420px;
-      --well-h: 315px;
+      --well-w: 1232px;
+      --well-h: 336px;
+      --balloon-band: 315px;
+      --pic-h: 262px;
       --stem-w: 1184px;
       --stem-h: 104px;
       --opt-h: 140px;
@@ -35,8 +39,10 @@
     }
     #stage[data-canvas="1920"] {
       --top: 80px;
-      --well-w: 624px;
-      --well-h: 468px;
+      --well-w: 1848px;
+      --well-h: 444px;
+      --balloon-band: 468px;
+      --pic-h: 360px;
       --stem-w: 1760px;
       --stem-h: 140px;
       --opt-h: 180px;
@@ -203,11 +209,19 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      min-height: 44px;
+      min-height: calc(var(--top) - 12px);
       font-weight: 700;
       font-size: var(--fs-chrome);
       line-height: 1;
     }
+    .stat-badge {
+      padding: 0 16px;
+      border: 3px solid #000;
+      border-radius: 999px;
+      background: #fff;
+    }
+    .stat-stars { margin-right: 16px; }
+    #stage[data-canvas="1920"] .stat-stars { margin-right: 24px; }
     #star-img {
       width: calc(var(--fs-chrome) + 14px);
       height: calc(var(--fs-chrome) + 14px);
@@ -248,12 +262,29 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      /* Wide wells are clipped to the middle action. Full height stays in frame
-         so heads and hands are not cut; empty side background is left out. */
-      object-fit: cover;
+      object-fit: contain;
       object-position: center center;
       background: transparent;
       pointer-events: none;
+    }
+    #screen-play[data-mode="balloons"] {
+      --well-w: 960px;
+    }
+    #stage[data-canvas="1920"] #screen-play[data-mode="balloons"] {
+      --well-w: 1500px;
+    }
+    #screen-play[data-mode="balloons"] .well {
+      flex-basis: var(--balloon-band);
+      height: var(--balloon-band);
+      outline: none;
+      background: transparent;
+    }
+    #screen-play[data-mode="balloons"] .verb-img {
+      top: 50%;
+      bottom: auto;
+      height: var(--pic-h);
+      transform: translateY(-50%);
+      outline: 4px solid #000;
     }
     .well-stamp {
       position: absolute;
@@ -424,6 +455,11 @@
     }
     @media (prefers-reduced-motion: no-preference) {
       .well-stamp { animation: stamp-pop 0.4s ease-out; }
+      .yell.pop { animation: yell-pop 0.28s ease-out; }
+    }
+    @keyframes yell-pop {
+      from { transform: scale(0.9); }
+      to { transform: scale(1); }
     }
     @keyframes stamp-pop {
       from { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
@@ -467,32 +503,43 @@
     #screen-play[data-mode="drag"] .opt.locked,
     #screen-play[data-mode="build"] .opt.wrong,
     #screen-play[data-mode="build"] .opt.locked,
-    #screen-play[data-mode="balloons"] .opt.wrong,
-    #screen-play[data-mode="balloons"] .opt.locked,
     #screen-play[data-mode="drag"] .opt.selected,
     #screen-play[data-mode="drag"] .opt.reveal,
     #screen-play[data-mode="build"] .opt.selected,
-    #screen-play[data-mode="build"] .opt.reveal,
-    #screen-play[data-mode="balloons"] .opt.selected,
-    #screen-play[data-mode="balloons"] .opt.reveal { background-image: none; }
+    #screen-play[data-mode="build"] .opt.reveal { background-image: none; }
     #screen-play[data-mode="drag"] .opt.wrong,
     #screen-play[data-mode="build"] .opt.wrong,
     #screen-play[data-mode="drag"] .opt.locked,
     #screen-play[data-mode="build"] .opt.locked { opacity: 0.4; }
     #screen-play[data-mode="balloons"] .opt {
       position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       pointer-events: auto;
       width: 120px;
       height: 120px;
       border: 4px solid #000;
       border-radius: 50%;
-      background: radial-gradient(circle at 32% 30%, #ffffff 0, #ffffff 42%, #f3f3f3 100%);
+      background: radial-gradient(circle at 32% 30%, #fff 0, #ffe4ef 48%, #ffc6dc 100%);
       color: #000;
-      font-size: 18px;
+      font-size: 22px;
       line-height: 1.05;
       box-shadow: inset -14px -16px 0 rgba(0, 0, 0, 0.06);
     }
-    #screen-play[data-mode="balloons"] .opt .word { white-space: normal; }
+    #screen-play[data-mode="balloons"] .opt.balloon-right {
+      background: radial-gradient(circle at 32% 30%, #fff 0, #e2f3ff 48%, #c5e6ff 100%);
+    }
+    #screen-play[data-mode="balloons"] .opt .word {
+      display: block;
+      width: max-content;
+      max-width: 100%;
+      height: auto;
+      padding: 0;
+      text-align: center;
+      white-space: nowrap;
+      line-height: 1.05;
+    }
     #screen-play[data-mode="balloons"] .opt::after {
       content: "";
       position: absolute;
@@ -508,7 +555,7 @@
       left: 0;
       right: 0;
       top: calc(var(--top) + 8px);
-      height: var(--well-h);
+      height: var(--balloon-band);
       z-index: 4;
       pointer-events: none;
     }
@@ -522,12 +569,24 @@
       pointer-events: none;
     }
     @keyframes balloon-away-right {
-      0% { transform: translate(0, 0); }
-      100% { transform: translate(560px, 0); }
+      0% { transform: translate(0, 0) scale(1); }
+      16% { transform: translate(16px, 0) scale(1.1); }
+      100% { transform: translate(640px, 0) scale(1); }
     }
     @keyframes balloon-away-left {
-      0% { transform: translate(0, 0); }
-      100% { transform: translate(-560px, 0); }
+      0% { transform: translate(0, 0) scale(1); }
+      16% { transform: translate(-16px, 0) scale(1.1); }
+      100% { transform: translate(-640px, 0) scale(1); }
+    }
+    #screen-play[data-mode="balloons"] .opt.wrong {
+      animation: balloon-shake 0.48s ease-in-out;
+    }
+    @keyframes balloon-shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(5px); }
     }
     #screen-play[data-mode="balloons"] .opt.gone {
       visibility: hidden;
@@ -569,7 +628,7 @@
     .puzzle-gap.filled { border-style: solid; background: #f6e7c1; }
     #stage[data-canvas="1920"] #screen-play[data-mode="drag"] .opt { width: 300px; height: 150px; font-size: 48px; }
     #stage[data-canvas="1920"] #screen-play[data-mode="build"] .opt { width: 280px; height: 140px; font-size: 44px; }
-    #stage[data-canvas="1920"] #screen-play[data-mode="balloons"] .opt { width: 150px; height: 150px; font-size: 32px; }
+    #stage[data-canvas="1920"] #screen-play[data-mode="balloons"] .opt { width: 170px; height: 170px; font-size: 32px; }
     #stage[data-canvas="1920"] .puzzle i,
     #stage[data-canvas="1920"] .puzzle-gap { width: 180px; height: 128px; font-size: 36px; }
     .opt.held { outline: 4px solid #000; outline-offset: 4px; }
@@ -763,7 +822,8 @@
       50% { transform: translateY(-10px); }
     }
     #screen-play[data-mode="balloons"] .opt.away-left,
-    #screen-play[data-mode="balloons"] .opt.away-right {
+    #screen-play[data-mode="balloons"] .opt.away-right,
+    #screen-play[data-mode="balloons"] .opt.wrong {
       animation-delay: 0s;
     }
     @media print {
@@ -799,11 +859,11 @@
             <img id="plaque" class="plaque" alt="" draggable="false">
           </div>
           <div class="tools">
-            <span class="stat">
+            <span class="stat stat-badge stat-stars">
               <img id="star-img" src="./art/star-badge.png" alt="" draggable="false">
               <span id="star-count">0</span>
             </span>
-            <span class="stat" id="progress">1 / 10</span>
+            <span class="stat stat-badge" id="progress">1 / 10</span>
             <button type="button" class="tool-btn" id="btn-listen">Listen</button>
             <button type="button" class="tool-btn" id="btn-home">Home</button>
           </div>
@@ -1134,8 +1194,8 @@
         return match ? match[1] : '';
       }
 
-      function applyCrop(item) {
-        verbImg.style.objectPosition = (item && item.art === 'show') ? '40.8% center' : 'center center';
+      function applyCrop() {
+        verbImg.style.objectPosition = 'center center';
       }
 
       function clearWell() {
@@ -1148,7 +1208,7 @@
         var token = ++wellToken;
         wellStamp.hidden = true;
         var src = wellPath(place, item, complete);
-        applyCrop(item);
+        applyCrop();
         if (!src) {
           clearWell();
           return;
@@ -1439,13 +1499,15 @@
         var btns = optionsEl.querySelectorAll('.opt');
         Array.prototype.forEach.call(btns, function (btn) { field.appendChild(btn); });
         var stageW = stage.offsetWidth;
-        var fieldH = field.clientHeight || (artCanvas() === 1920 ? 468 : 315);
-        var wellW = well.offsetWidth || (artCanvas() === 1920 ? 624 : 420);
+        var wide = artCanvas() === 1920;
+        var fieldH = field.clientHeight || (wide ? 468 : 315);
+        var wellW = well.offsetWidth || (wide ? 1500 : 960);
         var gutter = (stageW - wellW) / 2;
+        var clear = wide ? 24 : 16;
         var n = btns.length;
         Array.prototype.forEach.call(btns, function (btn, i) {
-          var bw = btn.offsetWidth || 120;
-          var bh = btn.offsetHeight || 120;
+          var bw = btn.offsetWidth || (wide ? 150 : 120);
+          var bh = btn.offsetHeight || bw;
           var stringH = 30;
           var rows = n > 2 ? 2 : 1;
           var row = n > 2 ? Math.floor(i / 2) : 0;
@@ -1455,7 +1517,9 @@
             : Math.round(row * (usable - bh));
           if (y < 4) y = 4;
           var side = (n > 2 ? i % 2 : i) === 0 ? 'left' : 'right';
-          var inset = Math.max(28, Math.round((gutter - bw) / 2));
+          btn.classList.toggle('balloon-right', side === 'right');
+          var inset = Math.round(gutter - bw - clear);
+          if (inset < 8) inset = 8;
           var x = side === 'left' ? inset : stageW - inset - bw;
           btn.style.position = 'absolute';
           btn.style.left = x + 'px';
@@ -1536,6 +1600,13 @@
         if (live.textContent === 'Try again!') live.textContent = '';
       }
 
+      function flashYell() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        yell.classList.remove('pop');
+        void yell.offsetWidth;
+        yell.classList.add('pop');
+      }
+
       function showTryAgain() {
         tryAgainUntil = Date.now() + 3500;
         yell.textContent = 'Try again!';
@@ -1544,6 +1615,7 @@
         if (!instruction.dataset.modeLine) instruction.dataset.modeLine = instruction.textContent;
         instruction.textContent = 'Try again!';
         live.textContent = 'Try again!';
+        flashYell();
         clearTimeout(tryAgainTimer);
         tryAgainTimer = setTimeout(function tick() {
           var left = tryAgainUntil - Date.now();
@@ -1563,10 +1635,7 @@
         var right = place.level === 1 ? index === item.answer : word.toLowerCase() === item.aux.toLowerCase();
         var btn = document.querySelector('#screen-play .opt[data-i="' + index + '"]');
         if (!right) {
-          if (btn) {
-            btn.classList.add('wrong');
-            if (modeNow() === 'balloons') releaseBalloon(btn);
-          }
+          if (btn) btn.classList.add('wrong');
           state.misses += 1;
           showTryAgain();
           if (state.misses >= 2) {
@@ -1593,6 +1662,7 @@
         });
         yell.textContent = 'Yes!';
         yell.hidden = false;
+        flashYell();
         promptEl.hidden = false;
         promptEl.className = 'prompt sent';
         if (place.level === 1) {
