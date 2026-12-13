@@ -1164,8 +1164,24 @@
         return stage.dataset.canvas === '1920' ? 1920 : 1280;
       }
 
+      function viewSize() {
+        var w = window.innerWidth || 0;
+        var h = window.innerHeight || 0;
+        var root = document.documentElement;
+        if (root && root.clientWidth) w = w ? Math.min(w, root.clientWidth) : root.clientWidth;
+        if (root && root.clientHeight) h = h ? Math.min(h, root.clientHeight) : root.clientHeight;
+        var box = document.getElementById('fit');
+        if (box && box.clientWidth) w = Math.min(w, box.clientWidth);
+        if (box && box.clientHeight) h = Math.min(h, box.clientHeight);
+        var vv = window.visualViewport;
+        if (vv && vv.width) w = Math.min(w, vv.width);
+        if (vv && vv.height) h = Math.min(h, vv.height);
+        return { w: Math.max(1, Math.floor(w)), h: Math.max(1, Math.floor(h)) };
+      }
+
       function chooseCanvas() {
-        var scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        var view = viewSize();
+        var scale = Math.min(view.w / 1920, view.h / 1080);
         return scale >= 0.9 ? 1920 : 1280;
       }
 
@@ -1274,6 +1290,7 @@
         titleScreen.hidden = name !== 'title';
         mapScreen.hidden = name !== 'map';
         playScreen.hidden = name !== 'play' && name !== 'clear';
+        fit();
       }
 
       function applyStones() {
@@ -2169,10 +2186,12 @@
       }
 
       function fit() {
+        var view = viewSize();
         var canvas = chooseCanvas();
         var width = canvas === 1920 ? 1920 : 1280;
         var height = canvas === 1920 ? 1080 : 800;
-        var scale = Math.min(window.innerWidth / width, window.innerHeight / height);
+        var scale = Math.min((view.w - 1) / width, (view.h - 1) / height);
+        if (!isFinite(scale) || scale <= 0) scale = 1;
         stage.dataset.canvas = String(canvas);
         stage.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
         if (canvas !== canvasNow) {
@@ -2294,6 +2313,16 @@
         });
       }
       window.addEventListener('resize', fit);
+      window.addEventListener('orientationchange', fit);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', fit);
+        window.visualViewport.addEventListener('scroll', fit);
+      }
+      if (window.ResizeObserver) {
+        var fitObserver = new ResizeObserver(function () { fit(); });
+        fitObserver.observe(document.documentElement);
+      }
+      window.addEventListener('load', fit);
       fit();
       showScreen('title');
     })();
